@@ -70,7 +70,7 @@ export function init(): void {
   }
   SHOWN_SECTIONS.filter((x) => x.id !== sec).forEach((x, i) => {
     const a = document.createElement('a');
-    a.href = x.list ? x.list.path : '/#' + x.id; a.setAttribute('role', 'menuitem');
+    a.href = x.list ? x.list.path : x.quran ? x.quran.path : '/#' + x.id; a.setAttribute('role', 'menuitem');
     a.className = 'ms-sec' + (i === 0 ? ' first' : '');
     a.textContent = x.en + ' →';
     pop.appendChild(a);

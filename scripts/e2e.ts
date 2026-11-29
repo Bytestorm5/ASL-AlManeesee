@@ -2,7 +2,8 @@
    Chromium. Self-contained — its own build directory, its own empty local
    bucket, its own password — so it runs the same on a laptop and in CI.
 
-     npm run test:e2e
+     npm run test:e2e        (MUTUN_EXAMPLE=1: the test reads the same
+                             example-build config the build it tests uses)
 
    1. builds the site with the example matn compiled in;
    2. starts `wrangler dev` on that build with a fresh R2 state;
@@ -10,13 +11,14 @@
    4. checks the pages a reader and an editor depend on, failing on any
       console error or failed request. */
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { ADMIN_PATH } from '../src/config/site.ts';
 import { LECTURES, lectureHref } from '../src/lectures/index.ts';
-import { SHOWN_LISTS, SHOWN_SECTIONS } from '../src/config/sections.ts';
+import { SHOWN_LISTS, SHOWN_QURAN, SHOWN_SECTIONS } from '../src/config/sections.ts';
+import type { Recitation } from '../src/quran/types.ts';
 
 const PORT = Number(process.env.E2E_PORT || 8790);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -63,6 +65,13 @@ async function open(page: Page, url: string): Promise<string[]> {
 let worker: ChildProcess | undefined;
 try {
   await run('npx', ['astro', 'build', '--outDir', outDir], { MUTUN_EXAMPLE: '1' });
+  /* the fixture's Qurʾān "recitation" (tones), into the bucket the worker will serve */
+  const RECITATION = JSON.parse(await readFile(path.join(root, 'fixtures/quran-recitation.json'), 'utf8')) as Recitation;
+  for (const a of Object.values(RECITATION.surahs)) {
+    const key = RECITATION.audio.replace(/^\/media\//, '') + a.file;
+    await run('npx', ['wrangler', 'r2', 'object', 'put', `asl-almaneesee/${key}`, '--file', path.join('fixtures/quran', a.file),
+      '--content-type', 'audio/mp4', '--local', '--persist-to', path.join(work, 'state')]);
+  }
   /* Run wrangler itself (not through npx) as the head of its own process
      group, so stopping it below also stops the workerd it starts. */
   worker = spawn(path.join(root, 'node_modules/.bin/wrangler'), ['dev', '--port', String(PORT), '--assets', outDir,
@@ -105,6 +114,31 @@ try {
     check(await page.locator(`#sec-${firstList.id}`).isVisible() && !(await page.locator('#sec-mutun').isVisible()), `the ${firstList.en} tab swaps the list`);
   }
 
+  // ── the Qurʾān: the list, a sūrah, and the text following the recitation ──
+  if (SHOWN_QURAN) {
+    problems = await open(page, '/quran');
+    check(problems.length === 0, `/quran loads cleanly ${problems.join(' | ')}`);
+    check(await page.locator('.qi-row').count() === 114, '/quran lists the 114 sūrahs');
+    await page.fill('#qiFind', 'ikhlas');
+    check(await page.locator('.qi-row:not([hidden])').count() === 1, 'the search finds a sūrah by name, without its marks');
+    problems = await open(page, '/quran/112');
+    check(problems.length === 0, `/quran/112 loads cleanly ${problems.join(' | ')}`);
+    check(await page.locator('.qr-basmalah').count() === 1 && await page.locator('.ay').count() === 4, 'a sūrah shows its basmalah and its āyāt');
+    check(await page.locator('#qrPlayer').isVisible(), 'a recited sūrah has its player');
+    await page.click('.qp-main');
+    await page.waitForFunction(() => document.querySelector('.ay.on, .qr-basmalah.on'), null, { timeout: 8000 }).catch(() => undefined);
+    check(await page.locator('.ay.on, .qr-basmalah.on').count() === 1, 'the āyah being recited is lit');
+    await page.click('#a3');
+    await page.click('.qr-pop [data-p="play"]');
+    await page.waitForTimeout(800);
+    check(await page.locator('#a3.on').count() === 1, 'tapping an āyah plays from it');
+    await page.click('.qp-main');
+    problems = await open(page, '/quran/2');
+    check(problems.length === 0 && await page.locator('.ay').count() === 286, `a sūrah with no recording yet is its text alone (286 āyāt) ${problems.join(' | ')}`);
+    const map = await (await fetch(`${ORIGIN}/sitemap.xml`)).text();
+    check(map.includes('/quran/114<'), 'the sitemap lists the sūrahs');
+  }
+
   const written = LECTURES.find((l) => l.written);
   if (written) {
     await open(page, lectureHref(written));
@@ -137,7 +171,7 @@ try {
     check((h.headers.get('x-robots-tag') ?? '').includes('noindex, nofollow')
       && h.headers.get('referrer-policy') === 'no-referrer', `${ADMIN_PATH}${t} is served noindex, nofollow, no-referrer`);
   }
-  const publicPages = ['/', ...SHOWN_LISTS.map((x) => x.list.path), ...LECTURES.filter((l) => l.written).map(lectureHref), '/guide', '/privacy', '/robots.txt', '/sitemap.xml', '/manifest.webmanifest', '/sw.js'];
+  const publicPages = ['/', ...SHOWN_LISTS.map((x) => x.list.path), ...(SHOWN_QURAN ? ['/quran', '/quran/1'] : []), ...LECTURES.filter((l) => l.written).map(lectureHref), '/guide', '/privacy', '/robots.txt', '/sitemap.xml', '/manifest.webmanifest', '/sw.js'];
   const named = [];
   for (const u of publicPages) if ((await (await fetch(ORIGIN + u)).text()).includes(ADMIN_PATH)) named.push(u);
   check(named.length === 0, `no public page names the admin path ${named.join(' ')}`);

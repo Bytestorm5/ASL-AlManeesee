@@ -3,3 +3,9 @@ declare module 'cloudflare:workers' {
     ADMIN_PASSWORD: string;
   }
 }
+
+/* Vite's raw-text import, as the pages use it for the Qurʾān text. */
+declare module '*?raw' {
+  const text: string;
+  export default text;
+}

@@ -30,6 +30,14 @@ so a change to one is a deploy.
 | `lectures/al-qabul.json` | al-Qabūl, a Friday khuṭbah (`/lectures/al-qabul`) | The Shaykh's text, prepared and delivered at the AMJA Imams' Conference in Dallas, 15 Rabīʿ al-Awwal 1448 AH. The Arabic is his, with typographic tidy-ups only (three missing or stray stops and spaces, and the muṣḥaf vowels on Āl ʿImrān 36); the US-English translation under each paragraph is written for this site. |
 | `lectures/al-iman-bil-yawm-al-akhir.json` … `lectures/khitam-mashahid-al-qiyamah.json` (ten files, listed in order in `index.ts`) | Silsilat Khuṭab ʿan al-Yawm al-Ākhir, the Shaykh's ten khuṭbahs on the Last Day (`/lectures/<id>`, "The Last Day, n of 10") | The Shaykh's book of that name (Islamic University of Minnesota Press; 76 pages, undated), each khuṭbah with its first and second parts, with a US-English translation written for this site under each block. The Arabic was rebuilt from the PDF's own text, letter by letter from each glyph's position (its embedded text order is scrambled), so it is the book's, fully vowelled as printed; a missing final vowel was added where the grammar settles it, and marks lost in extraction or misprinted were put back from the printed page (e.g. النَّاسُ for النَّاَّسُ, لَا نَظْمَأُ for ل انَظْمَأُ, دُولَارٍ for دُوَلارٍ). The āyāt are set in the book in the King Fahd Complex's muṣḥaf fonts; each was identified word by word from those fonts against the Qurʾān.com word data and written in the site's ordinary vowelled script, without pause marks, and every one of the 144 was then read beside the printed page. Quotations in « », references under āyāt in the book's form; English āyāt follow Sahih International, trimmed to the words quoted. |
 
+`quran/` holds the Qurʾān section's data (`docs/quran-recitation.md`):
+
+| File | What | Source |
+| --- | --- | --- |
+| `quran/quran-uthmani.txt` | The Qurʾān's text, Uthmani script with pause marks, rubʿ and sajdah signs | Tanzil Project (tanzil.net), Tanzil Quran Text (Uthmani, Version 1.1), CC BY 3.0, downloaded with its marks options. Verbatim, notice included: its terms forbid changing it. The pages split the basmalah off each sūrah's first āyah to set it on its own line, as the muṣḥaf does. |
+| `quran/pages.json` | Where each of the Madinah muṣḥaf's 604 pages begins, [sūrah, āyah] | Tanzil's metadata (quran-data.xml), CC BY 3.0 |
+| `quran/recitation.json` | The Shaykh's recitation: where each sūrah's audio is and when each āyah begins and ends | Written by `scripts/quran-timings.ts` from `tools/quran-align`'s output, checked by ear where it flags an āyah |
+
 English house style for these texts: the familiar Arabic terms stay in
 Arabic rather than being translated, wherever the Arabic uses them: ṣalāh,
 duʿāʾ, dhikr, īmān, taqwā, Jannah, Jahannam, Shayṭān, ṣadaqah, tawbah,

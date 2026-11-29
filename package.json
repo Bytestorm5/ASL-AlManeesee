@@ -18,7 +18,7 @@
     "types": "wrangler types",
     "check": "wrangler types && astro check && tsc -p src/worker && tsc -p src/sw && tsc -p tests && tsc -p scripts",
     "test": "wrangler types && vitest run",
-    "test:e2e": "node scripts/e2e.ts",
+    "test:e2e": "MUTUN_EXAMPLE=1 node scripts/e2e.ts",
     "pdf": "node scripts/generate-pdfs.ts"
   },
   "dependencies": {

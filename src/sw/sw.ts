@@ -20,6 +20,10 @@ const RUNTIME = 'asl-runtime-' + __SW_VERSION__;
    re-fetching it can cost hundreds of megabytes. Only the versioned
    shell/runtime caches are swept. */
 const AUDIO_CACHE = 'asl-audio';
+/* The Qurʾān sūrahs a reader saved (src/client/quran/offline.ts), with the
+   sūrah pages they belong to: kept the same way, in a cache of their own so
+   the mutūn's "Delete downloads" never takes them. */
+const QURAN_CACHE = 'asl-quran';
 
 /* The pages among the precached files, for the navigation rule further down.
    Only these are served from the cache first; anything else that returns
@@ -43,7 +47,7 @@ sw.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys
-        .filter((k) => k !== SHELL && k !== RUNTIME && k !== AUDIO_CACHE)
+        .filter((k) => k !== SHELL && k !== RUNTIME && k !== AUDIO_CACHE && k !== QURAN_CACHE)
         .map((k) => caches.delete(k))))
       .then(() => sw.clients.claim()),
   );
@@ -66,21 +70,25 @@ async function serveAudio(req: Request): Promise<Response> {
   const range = req.headers.get('range');
   if (!range) return cached;
   try {
-    const buf = await cached.arrayBuffer();
+    /* A Blob slice reads only the bytes asked for: a sūrah can run to 60 MB,
+       and the player asks for a range at every seek. */
+    const blob = await cached.blob();
+    const size = blob.size;
     const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
-    let start = m[1] ? parseInt(m[1], 10) : 0;
-    let end = m[2] ? parseInt(m[2], 10) : buf.byteLength - 1;
-    if (!isFinite(start) || start < 0 || start >= buf.byteLength) start = 0;
-    if (!isFinite(end) || end >= buf.byteLength) end = buf.byteLength - 1;
-    if (end < start) end = buf.byteLength - 1;
-    const body = buf.slice(start, end + 1);
+    let start = m[1] ? parseInt(m[1], 10) : NaN;
+    let end = m[2] ? parseInt(m[2], 10) : size - 1;
+    if (!m[1] && m[2]) { start = Math.max(0, size - parseInt(m[2], 10)); end = size - 1; } // bytes=-N: the last N
+    if (!isFinite(start) || start < 0 || start >= size) start = 0;
+    if (!isFinite(end) || end >= size) end = size - 1;
+    if (end < start) end = size - 1;
+    const body = blob.slice(start, end + 1);
     return new Response(body, {
       status: 206,
       statusText: 'Partial Content',
       headers: {
-        'Content-Type': cached.headers.get('Content-Type') || 'audio/mp4',
-        'Content-Length': String(body.byteLength),
-        'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`,
+        'Content-Type': cached.headers.get('Content-Type') || blob.type || 'audio/mp4',
+        'Content-Length': String(body.size),
+        'Content-Range': `bytes ${start}-${end}/${size}`,
         'Accept-Ranges': 'bytes',
       },
     });

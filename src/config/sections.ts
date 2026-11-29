@@ -10,12 +10,17 @@
    reword a section here and every page follows. A section marked `hidden` is
    left out of every switch, menu and page (SHOWN_SECTIONS) until the line is
    removed; the tests refuse an entry in one, and a hidden list's page
-   forwards to the first shown list. */
+   forwards to the first shown list.
+
+   The Qurʾān is a section of its own kind: the Shaykh's recitation of the
+   whole Qurʾān, heard sūrah by sūrah with the text following him
+   (src/quran/, pages /quran and /quran/<n>). */
 import type { LectureKind } from '../lectures/types.ts';
+import { WITH_EXAMPLE } from './example.ts';
 
 export type TextSectionId = 'mutun' | 'shuruh';
 export type ListSectionId = 'khutab' | 'kutub' | 'lectures';
-export type SectionId = TextSectionId | ListSectionId;
+export type SectionId = TextSectionId | ListSectionId | 'quran';
 
 export interface Section {
   id: SectionId;
@@ -36,6 +41,8 @@ export interface Section {
   /** A list from the lecture registry: the kinds it holds, its page, and
       what one and several of them are called ("khuṭbah", "khuṭbahs"). */
   list?: { kinds: readonly LectureKind[]; path: string; one: string; many: string };
+  /** The Qurʾān recitation's own page. */
+  quran?: { path: string };
 }
 
 export const SECTIONS: readonly Section[] = [
@@ -63,6 +70,23 @@ export const SECTIONS: readonly Section[] = [
       title: 'His explanations are being prepared',
       text: 'The Shaykh has explained many of the classical mutūn. Each explanation will appear here with its matn, ready to read and to memorize, as soon as it is published.',
     },
+  },
+  {
+    id: 'quran',
+    ar: 'الْقُرْآنُ الْكَرِيمُ',
+    arShort: 'الْقُرْآنُ',
+    en: 'The Qurʾān',
+    short: 'Qurʾān',
+    /* Until the Shaykh's recitation is uploaded (content/quran/recitation.json);
+       remove this line then. A build with the development fixtures shows it,
+       so it can be worked on and tested first. */
+    hidden: !WITH_EXAMPLE,
+    lead: 'The whole Qurʾān in the Shaykh’s recitation, Ḥafṣ ʿan ʿĀṣim, with the text following him āyah by āyah.',
+    empty: {
+      title: 'His recitation is being prepared',
+      text: 'The Shaykh’s recitation of the whole Qurʾān is being prepared. Each sūrah will appear here, to listen to with the text following him, as it is published.',
+    },
+    quran: { path: '/quran' },
   },
   {
     id: 'khutab',
@@ -117,8 +141,21 @@ export type ListSection = Section & { id: ListSectionId; list: NonNullable<Secti
 export function isListSection(s: Section): s is ListSection {
   return !!s.list;
 }
+/** The Qurʾān recitation's section. */
+export type QuranSection = Section & { id: 'quran'; quran: NonNullable<Section['quran']> };
+export function isQuranSection(s: Section): s is QuranSection {
+  return !!s.quran;
+}
+/** A section that lists mutūn from the poem registry (His Poems, His Explanations). */
+export function isTextSection(s: Section): s is Section & { id: TextSectionId } {
+  return !s.list && !s.quran;
+}
+
 /** The shown list sections, in order. */
 export const SHOWN_LISTS: readonly ListSection[] = SHOWN_SECTIONS.filter(isListSection);
+
+/** The Qurʾān section, when it is shown. */
+export const SHOWN_QURAN: QuranSection | undefined = SHOWN_SECTIONS.find(isQuranSection);
 
 export function sectionById(id: SectionId): Section {
   return SECTIONS.find((s) => s.id === id)!;

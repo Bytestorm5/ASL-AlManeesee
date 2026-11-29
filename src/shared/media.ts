@@ -51,6 +51,20 @@ export function recordingKey(set: string, bayt: number, reciter: string, ext: st
   return `${RECORDINGS_PREFIX}${set}/${bayt}/${reciter}/${stamp}.${ext}`;
 }
 
+/* The Qurʾān recitation: quran/<recitation>/v<k>/<sūrah, 3 digits>.<ext>, one
+   file per sūrah (src/quran/recitation.ts). A re-encoding goes to a new v<k>,
+   so the bytes behind a URL never change either. */
+export const QURAN_PREFIX = 'quran/';
+const QURAN_KEY_RE = /^quran\/([a-z0-9-]+)\/v(\d+)\/(\d{3})\.(m4a|mp3)$/;
+export interface QuranKey { recitation: string; version: number; surah: number; ext: string }
+export function parseQuranKey(key: string): QuranKey | null {
+  const m = QURAN_KEY_RE.exec(String(key || ''));
+  if (!m) return null;
+  const surah = parseInt(m[3]!, 10);
+  if (surah < 1 || surah > 114) return null;
+  return { recitation: m[1]!, version: parseInt(m[2]!, 10), surah, ext: m[4]! };
+}
+
 /** The URL a stored object is served at. Keys are path-safe by construction. */
 export function mediaUrl(key: string): string {
   return '/media/' + key.split('/').map(encodeURIComponent).join('/');

@@ -162,6 +162,22 @@ describe('recordings', () => {
   it('never serves anything but a recording from /media/', async () => {
     await env.STORE.put('data/poem/example.json', '{}');
     expect((await call('/media/data/poem/example.json')).status).toBe(404);
+    await env.STORE.put('quran/example/v1/notes.json', '{}');
+    expect((await call('/media/quran/example/v1/notes.json')).status).toBe(404);
+    await env.STORE.put('quran/example/v1/115.m4a', 'x');
+    expect((await call('/media/quran/example/v1/115.m4a')).status).toBe(404);
+  });
+
+  it('serves a sūrah of the Qurʾān recitation with byte ranges', async () => {
+    const bytes = new Uint8Array(500).map((_, i) => i % 7);
+    await env.STORE.put('quran/example/v1/112.m4a', bytes, { httpMetadata: { contentType: 'audio/mp4' } });
+    const whole = await call('/media/quran/example/v1/112.m4a');
+    expect(whole.status).toBe(200);
+    expect(whole.headers.get('content-type')).toBe('audio/mp4');
+    expect(whole.headers.get('cache-control')).toContain('immutable');
+    const part = await call('/media/quran/example/v1/112.m4a', { headers: { range: 'bytes=100-' } });
+    expect(part.status).toBe(206);
+    expect(part.headers.get('content-range')).toBe('bytes 100-499/500');
   });
 });
 

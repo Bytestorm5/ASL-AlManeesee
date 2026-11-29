@@ -1,0 +1,70 @@
+---
+/* /quran — the Shaykh's recitation of the whole Qurʾān: every sūrah, with
+   "continue listening" and a search box (src/client/quran/list.ts). One list
+   of the 114, with a heading where each juzʾ begins; a sūrah opens on its
+   own page (/quran/<n>). While the section is hidden this page forwards to
+   Home (integrations/site-output.ts). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sectionById } from '../config/sections.ts';
+import { SURAHS, surahHref } from '../quran/surahs.ts';
+import { RECITATION, RECITED, audioUrl, duration, surahAudio } from '../quran/recitation.ts';
+import '../styles/guide.css';
+import '../styles/quran.css';
+import '../styles/theme.css';
+
+const sec = sectionById('quran');
+const total = Object.values(RECITATION.surahs).reduce((t, a) => t + a.dur, 0);
+const rows = SURAHS.map((s, i) => {
+  const a = surahAudio(s.n);
+  return {
+    s,
+    audio: a,
+    juzHead: i === 0 || SURAHS[i - 1]!.juz !== s.juz ? s.juz : 0,
+    meta: [`${s.ayat} āyāt`, s.place, a ? duration(a.dur) : 'text only for now'].join(' · '),
+  };
+});
+const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECITATION.riwayah}), with the text following the recitation āyah by āyah.`;
+---
+<BaseLayout title="The Qurʾān" description={description} bodyClass="qr-body">
+<div class="qr">
+<div class="gbar"><div class="gbar-inner">
+  <a class="gback" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a>
+  <span class="t qr-bar-t">The Qurʾān</span>
+</div></div>
+
+<header class="qi-head">
+  <h1>
+    <span class="qr-name" lang="ar" dir="rtl">{sec.ar}</span>
+    <span class="qr-en">The Noble Qurʾān</span>
+  </h1>
+  <p class="qi-lead">Recited by {RECITATION.reciter}, in the riwāyah of {RECITATION.riwayah}. Open a sūrah to listen with its text following the recitation āyah by āyah, to repeat an āyah while memorising, or to save it for listening offline.</p>
+  <div class="qr-facts">114 sūrahs · 6,236 āyāt{RECITED > 0 && RECITED < 114 && ` · ${RECITED} recited so far`}{RECITED > 0 && ` · ${duration(total)}`}</div>
+  <div class="qi-cont qr-acts" id="qiCont" hidden></div>
+</header>
+
+<main class="qi">
+  <div class="qi-find" role="search">
+    <input id="qiFind" type="search" placeholder="Find a sūrah by name or number" aria-label="Find a sūrah by name or number" autocomplete="off" enterkeyhint="search">
+  </div>
+  <ol class="qi-list">
+    {rows.map(({ s, audio, juzHead, meta }) => (
+      <>
+        {juzHead > 0 && <li class="qi-juz" aria-hidden="true">Juzʾ {juzHead}</li>}
+        <li class="qi-row" data-n={s.n} data-en={s.en} data-ar={s.ar} data-mean={s.meaning} data-src={audio ? audioUrl(audio) : undefined}>
+          <a href={surahHref(s.n)}>
+            <span class="qi-n">{s.n}</span>
+            <span class="qi-t">
+              <span class="qi-en">{s.en}{s.meaning !== s.en && <span class="qr-mean-i"> · {s.meaning}</span>}</span>
+              <span class="qi-m">{meta}<span class="qi-saved" hidden> · <span class="ok">saved</span></span></span>
+            </span>
+            <span class="qi-ar" lang="ar" dir="rtl">{s.ar}</span>
+          </a>
+        </li>
+      </>
+    ))}
+  </ol>
+  <p class="qi-none" id="qiNone" hidden>No sūrah by that name or number.</p>
+</main>
+</div>
+<script>import '../client/entries/quran.ts';</script>
+</BaseLayout>

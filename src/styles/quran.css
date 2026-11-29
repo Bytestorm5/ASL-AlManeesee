@@ -1,0 +1,203 @@
+/* The Qurʾān pages (src/pages/quran.astro, src/pages/quran/[n].astro): the
+   guide's bar (guide.css) over the sūrah list, or over a sūrah's text with
+   the recitation player docked at the bottom. Colours are tokens only; dark
+   mode follows from them, with the few overrides in theme.css. */
+@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ScheherazadeNew.woff2") format("woff2");}
+@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ScheherazadeNewB.woff2") format("woff2");}
+
+.qr{--qr-fs:1.72rem; --qr-max:760px}
+.qr[data-size="s"]{--qr-fs:1.42rem}
+.qr[data-size="l"]{--qr-fs:2.15rem}
+@media (min-width:700px){
+  .qr{--qr-fs:1.95rem}
+  .qr[data-size="s"]{--qr-fs:1.6rem}
+  .qr[data-size="l"]{--qr-fs:2.45rem}
+}
+.qr .gbar-inner{gap:10px}
+.qr-bar-t{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qr-aa{flex:0 0 auto; cursor:pointer; min-width:40px; min-height:34px; border-radius:18px; border:1px solid var(--paper-edge);
+  background:var(--surface); color:var(--madder); font:700 .95rem/1 "Montserrat",sans-serif; -webkit-tap-highlight-color:transparent}
+.qr-aa small{font-size:.68em}
+.qr-aa:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+
+main#qrMain{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
+.qr-body.qp-on main#qrMain{padding-bottom:190px}
+
+/* ── the sūrah's head ── */
+.qr-head{text-align:center; padding:26px 0 8px}
+.qr-head h1{margin:0; font-weight:400}
+.qr-name{display:block; font-family:"Scheherazade New","Amiri",serif; font-weight:700; color:var(--madder);
+  font-size:clamp(2.3rem,9vw,3.1rem); line-height:1.6}
+.qr-en{display:block; font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; font-size:1.42rem; line-height:1.25; color:var(--ink)}
+.qr-mean{display:block; font-weight:500; font-style:italic; font-size:1.05rem; color:var(--ink-soft)}
+.qr-facts{font-family:"Montserrat",sans-serif; font-size:.72rem; font-weight:600; color:var(--sage); margin-top:10px;
+  font-variant-numeric:tabular-nums}
+.qr-by{color:var(--ink-soft); font-size:1rem; line-height:1.45; max-width:520px; margin:4px auto 0}
+.qr-acts{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px}
+.qr-btn{display:inline-flex; align-items:center; gap:7px; cursor:pointer; text-decoration:none;
+  font-family:"Montserrat",sans-serif; font-size:.78rem; font-weight:700; color:var(--on-accent); background:var(--madder);
+  border:1px solid var(--madder); border-radius:22px; padding:9px 17px; min-height:40px; -webkit-tap-highlight-color:transparent;
+  transition:background .15s, border-color .15s, color .15s}
+.qr-btn svg{width:17px; height:17px; flex:0 0 auto}
+@media (hover:hover){.qr-btn:hover{background:var(--madder-soft); border-color:var(--madder-soft)}}
+.qr-btn-q{color:var(--madder); background:var(--surface); border-color:var(--paper-edge)}
+@media (hover:hover){.qr-btn-q:hover{background:var(--paper-2); border-color:var(--gilt)}}
+.qr-btn:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+.qr-btn[disabled]{cursor:default; opacity:.75}
+.qr-btn.saved{color:var(--ok-text); background:var(--ok-bg); border-color:transparent}
+.qr-btn.confirm{color:var(--err-text); background:var(--err-bg); border-color:transparent}
+
+/* ── the text ── */
+.qr-text{font-family:"Scheherazade New","Amiri",serif; font-size:var(--qr-fs); line-height:2.3; color:var(--ink);
+  margin-top:18px; font-feature-settings:normal}
+.qr-basmalah{text-align:center; margin:0 0 .35em; font-size:1.08em; border-radius:.4em; transition:background .25s}
+.qr-pg{margin:0; text-align:justify; text-align-last:start}
+.ay{cursor:pointer; border-radius:.32em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  transition:background .25s, box-shadow .25s; -webkit-tap-highlight-color:transparent; scroll-margin:96px 0 200px}
+@media (hover:hover){.ay:hover{background:var(--paper-2); box-shadow:0 0 0 .1em var(--paper-2)}}
+.ay.on, .qr-basmalah.on{background:var(--rose); box-shadow:0 0 0 .12em var(--rose)}
+.ay.pick{background:var(--rose-hi); box-shadow:0 0 0 .12em var(--rose-hi)}
+.an{color:var(--gilt-deep); white-space:nowrap}
+.ay:target{background:var(--rose-hi); box-shadow:0 0 0 .12em var(--rose-hi)}
+/* where one page of the muṣḥaf ends, and where a juzʾ begins */
+.qr-pn, .qr-juz{display:flex; align-items:center; gap:12px; direction:ltr;
+  font-family:"Montserrat",sans-serif; font-size:.66rem; font-weight:700; color:var(--sage); line-height:1;
+  font-variant-numeric:tabular-nums}
+.qr-pn{margin:.55em 0 .75em}
+.qr-pn::before, .qr-pn::after, .qr-juz::before, .qr-juz::after{content:""; flex:1 1 auto; height:1px; background:var(--paper-edge)}
+.qr-pn span{min-width:1.6em; text-align:center}
+.qr-juz{margin:.6em 0 .9em; letter-spacing:.16em; text-transform:uppercase; color:var(--gilt-deep)}
+.qr-juz span{border:1px solid var(--paper-edge); border-radius:20px; padding:6px 12px; background:var(--surface)}
+
+.qr-nav{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:26px}
+.qr-nav-a{display:block; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--paper-edge);
+  border-radius:12px; padding:11px 14px; font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; font-size:1.08rem; line-height:1.3}
+.qr-nav-a small{display:block; font-family:"Montserrat",sans-serif; font-size:.64rem; font-weight:700; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--sage)}
+.qr-nav-a.next{text-align:right}
+@media (hover:hover){.qr-nav-a:hover{border-color:var(--gilt)}}
+.qr-nav-a:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+.qr-src{font-family:"Montserrat",sans-serif; font-size:.68rem; line-height:1.6; color:var(--sage); text-align:center; margin:22px auto 0; max-width:520px}
+.qr-src a{color:var(--madder)}
+
+/* ── the player, docked at the bottom ── */
+.qr-player{position:fixed; left:0; right:0; bottom:0; z-index:40; background:var(--surface);
+  border-top:1px solid var(--paper-edge); box-shadow:0 -2px 6px rgba(11,61,110,.05), 0 -12px 28px rgba(11,61,110,.08);
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+.qp-inner{max-width:var(--qr-max); margin:0 auto; padding:9px 16px 8px}
+.qp-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-family:"Montserrat",sans-serif}
+.qp-now{font-size:.76rem; font-weight:700; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qp-now b{color:var(--madder); font-weight:700}
+.qp-time{flex:0 0 auto; font-size:.7rem; font-weight:600; color:var(--sage); font-variant-numeric:tabular-nums}
+.qp-seek{display:block; width:100%; margin:6px 0 2px; height:22px; accent-color:var(--madder); cursor:pointer; background:transparent}
+.qp-ctl{display:flex; align-items:center; justify-content:space-between; max-width:360px; margin:0 auto}
+.qp-b{position:relative; flex:0 0 auto; width:46px; height:46px; display:grid; place-items:center; cursor:pointer; border:0; border-radius:50%;
+  background:transparent; color:var(--ink-soft); -webkit-tap-highlight-color:transparent; transition:background .15s, color .15s}
+.qp-b svg{width:24px; height:24px}
+@media (hover:hover){.qp-b:hover{background:var(--paper-2); color:var(--madder)}}
+.qp-b:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+.qp-b[aria-pressed="true"]{background:var(--rose); color:var(--madder)}
+.qp-badge{position:absolute; top:3px; right:1px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:var(--madder);
+  color:var(--on-accent); font:700 .58rem/17px "Montserrat",sans-serif; font-style:normal; text-align:center}
+.qp-main{width:58px; height:58px; background:var(--madder); color:var(--on-accent); box-shadow:0 2px 4px rgba(11,61,110,.12), 0 6px 16px rgba(11,61,110,.16)}
+.qp-main svg{width:28px; height:28px}
+@media (hover:hover){.qp-main:hover{background:var(--madder-soft); color:var(--on-accent)}}
+.qp-main .i-pause, .qr-player.playing .qp-main .i-play{display:none}
+.qr-player.playing .qp-main .i-pause{display:block}
+.qp-spin{position:absolute; inset:-4px; border-radius:50%; border:3px solid transparent; border-top-color:var(--gilt);
+  opacity:0; pointer-events:none}
+.qr-player.waiting .qp-spin{opacity:1; animation:qp-spin .9s linear infinite}
+@keyframes qp-spin{to{transform:rotate(360deg)}}
+.qp-more{position:relative}
+.qp-rate{position:absolute; top:2px; right:-2px; font:700 .56rem/1 "Montserrat",sans-serif; color:var(--madder);
+  background:var(--rose); border-radius:8px; padding:2px 4px}
+.qp-msg{margin:4px 0 2px; text-align:center; font-family:"Montserrat",sans-serif; font-size:.74rem; font-weight:600; color:var(--err-text)}
+.qp-msg.calm{color:var(--ink-soft)}
+
+/* "Back to the āyah", when the reader has scrolled away from it */
+.qr-follow{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(150px + env(safe-area-inset-bottom,0px)); z-index:41;
+  cursor:pointer; border:1px solid var(--paper-edge); border-radius:20px; background:var(--surface); color:var(--madder);
+  font:700 .74rem/1 "Montserrat",sans-serif; padding:10px 16px; box-shadow:var(--shadow)}
+.qr-follow:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+
+/* the menu an āyah opens when tapped */
+.qr-pop{position:absolute; z-index:45; min-width:208px; background:var(--surface); border:1px solid var(--paper-edge); border-radius:14px;
+  box-shadow:var(--shadow-card); padding:6px; font-family:"Montserrat",sans-serif}
+.qr-pop-t{font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--sage); padding:6px 10px 4px}
+.qr-pop button{display:flex; align-items:center; gap:10px; width:100%; cursor:pointer; border:0; background:transparent; border-radius:9px;
+  padding:10px; color:var(--ink); font:600 .82rem/1.2 "Montserrat",sans-serif; text-align:left; -webkit-tap-highlight-color:transparent}
+.qr-pop button svg{width:18px; height:18px; flex:0 0 auto; color:var(--madder)}
+@media (hover:hover){.qr-pop button:hover{background:var(--paper-2)}}
+.qr-pop button:focus-visible{outline:2px solid var(--focus); outline-offset:-2px}
+
+/* listening options: a sheet from the bottom */
+.qo-ov{position:fixed; inset:0; z-index:60; background:rgba(6,32,58,.42); display:flex; align-items:flex-end; justify-content:center}
+.qo{width:100%; max-width:520px; max-height:88vh; overflow:auto; background:var(--surface); border-radius:18px 18px 0 0;
+  padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px)); box-shadow:0 -10px 40px rgba(0,0,0,.22); font-family:"Montserrat",sans-serif}
+.qo h2{margin:2px 0 10px; font:700 1rem/1.3 "Montserrat",sans-serif; color:var(--ink)}
+.qo-row{padding:11px 0; border-top:1px solid var(--paper-edge)}
+.qo-l{display:block; font-size:.78rem; font-weight:700; color:var(--ink); margin-bottom:7px}
+.qo-l small{display:block; font-weight:500; color:var(--sage); font-size:.72rem; margin-top:2px}
+.qo-seg{display:flex; flex-wrap:wrap; gap:3px; padding:3px; border-radius:20px; background:var(--paper-2); border:1px solid var(--paper-edge); width:max-content; max-width:100%}
+.qo-seg button{cursor:pointer; min-height:32px; padding:4px 12px; border:0; border-radius:16px; background:transparent; color:var(--ink-soft);
+  font:700 .72rem/1 "Montserrat",sans-serif; -webkit-tap-highlight-color:transparent; font-variant-numeric:tabular-nums}
+.qo-seg button[aria-pressed="true"]{background:var(--surface); color:var(--madder); box-shadow:0 1px 3px rgba(11,61,110,.14)}
+.qo-seg button:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+.qo-range{display:flex; align-items:center; gap:8px; margin-top:9px; font-size:.76rem; color:var(--ink-soft); font-weight:600}
+.qo-range input{width:72px; min-height:34px; border:1px solid var(--paper-edge); border-radius:9px; padding:4px 8px; background:var(--paper);
+  color:var(--ink); font:600 .82rem "Montserrat",sans-serif; font-variant-numeric:tabular-nums}
+.qo-sw{display:flex; align-items:center; justify-content:space-between; gap:14px; cursor:pointer}
+.qo-sw .qo-l{margin:0}
+.qo-sw input{appearance:none; -webkit-appearance:none; flex:0 0 auto; width:44px; height:26px; border-radius:13px; background:var(--paper-edge);
+  position:relative; cursor:pointer; transition:background .15s; margin:0}
+.qo-sw input::after{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:var(--surface);
+  box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .15s}
+.qo-sw input:checked{background:var(--madder)}
+.qo-sw input:checked::after{transform:translateX(18px)}
+.qo-sw input:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+.qo-done{display:block; width:100%; margin-top:12px; cursor:pointer; border:0; border-radius:22px; padding:12px; background:var(--madder);
+  color:var(--on-accent); font:700 .82rem "Montserrat",sans-serif}
+.qo-done:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){
+  .ay, .qr-basmalah, .qp-b, .qr-btn{transition:none}
+  .qr-player.waiting .qp-spin{animation-duration:2.4s}
+}
+
+/* ── /quran: the sūrahs ── */
+.qi-head{text-align:center; padding:30px 18px 4px; max-width:var(--qr-max); margin:0 auto}
+.qi-head h1{margin:0; font-weight:400}
+.qi-head .qr-name{font-size:clamp(2.2rem,9vw,3rem)}
+.qi-head .qr-en{font-size:1.5rem}
+.qi-lead{color:var(--ink-soft); max-width:540px; margin:8px auto 0; font-size:1.04rem; line-height:1.5}
+.qi{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
+.qi-cont{margin:18px 0 0}
+.qi-find{display:flex; gap:8px; align-items:center; margin:18px 0 6px; position:sticky; top:calc(env(safe-area-inset-top,0px) + 56px); z-index:5;
+  background:var(--paper); padding:8px 0}
+.qi-find input{flex:1 1 auto; min-width:0; min-height:42px; border:1px solid var(--paper-edge); border-radius:21px; padding:8px 16px;
+  background:var(--surface); color:var(--ink); font:500 .9rem "Montserrat",sans-serif}
+.qi-find input::placeholder{color:var(--sage)}
+.qi-find input:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+.qi-list{list-style:none; margin:0; padding:0}
+.qi-juz{font-family:"Montserrat",sans-serif; font-size:.64rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--gilt-deep); padding:16px 4px 6px}
+.qi-row a{display:grid; grid-template-columns:40px 1fr auto; align-items:center; gap:12px; text-decoration:none; color:var(--ink);
+  padding:10px 6px; border-top:1px solid var(--paper-edge); -webkit-tap-highlight-color:transparent}
+@media (hover:hover){.qi-row a:hover{background:var(--surface-2)}}
+.qi-row a:focus-visible{outline:2px solid var(--focus); outline-offset:-2px; border-radius:8px}
+.qi-n{width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:var(--rose); color:var(--madder);
+  font:700 .74rem/1 "Montserrat",sans-serif; font-variant-numeric:tabular-nums}
+.qi-t{min-width:0}
+.qi-en{display:block; font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; font-size:1.14rem; line-height:1.25}
+.qi-m{display:block; font-family:"Montserrat",sans-serif; font-size:.66rem; font-weight:600; color:var(--sage); margin-top:2px;
+  font-variant-numeric:tabular-nums}
+.qi-m .ok{color:var(--ok-text)}
+.qi-ar{font-family:"Scheherazade New","Amiri",serif; font-size:1.5rem; line-height:1.3; color:var(--madder); text-align:right}
+.qi-none{color:var(--ink-soft); text-align:center; padding:20px 0; font-size:1.02rem}
+.qp-of{color:var(--sage); font-weight:600}
+.qr-mean-i{font-weight:500; font-style:italic; color:var(--ink-soft); font-size:.92em}
+.qi-cont{margin-top:16px}
+.qi-cont[hidden]{display:none}
+.qr-btn[hidden], .qo-range[hidden], .qr-player[hidden], .qr-follow[hidden]{display:none}
+/* the save button alone shows only where saving is possible */
+.qr-acts[data-save]:not(:has(.qr-btn:not([hidden]))){display:none}

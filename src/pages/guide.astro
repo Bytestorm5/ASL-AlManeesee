@@ -5,7 +5,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, siteHost } from '../config/site.ts';
 import { listedPoems } from '../client/page.ts';
-import { SHOWN_SECTIONS, isListSection, type TextSectionId } from '../config/sections.ts';
+import { SHOWN_QURAN, SHOWN_SECTIONS, isListSection, isQuranSection, type TextSectionId } from '../config/sections.ts';
+import { RECITATION, RECITED } from '../quran/recitation.ts';
 import { countOf, lecturesIn } from '../lectures/index.ts';
 import '../styles/guide.css';
 import '../styles/theme.css';
@@ -13,6 +14,7 @@ import '../styles/theme.css';
 const poems = listedPoems();
 /* What each section holds right now, for "The sections" below. */
 const sections = SHOWN_SECTIONS.map((s) => {
+  if (isQuranSection(s)) return { s, status: RECITED === 114 ? 'All 114 sūrahs' : RECITED ? `${RECITED} of the 114 sūrahs so far` : 'Being prepared' };
   if (isListSection(s)) {
     const n = lecturesIn(s.id).length;
     return { s, status: n ? countOf(s, n) : 'Being prepared' };
@@ -72,12 +74,33 @@ const orgHost = SITE.org.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, 
       <p class="lede">The Shaykh’s work in {partsWord} parts. A section with nothing published yet says so, and fills in as it is published.</p>
       <div class="rows">
         {sections.map(({ s, status }) => (
-          <div><b>{s.en}</b><span>{s.lead} <i>{status}.</i>{s.list && <> Every one is on the <a href={s.list.path}>{s.en}</a> page, newest first: a recording plays there, a YouTube one opens on YouTube, and one on a matn here links to it.</>}</span></div>
+          <div><b>{s.en}</b><span>{s.lead} <i>{status}.</i>{s.list && <> Every one is on the <a href={s.list.path}>{s.en}</a> page, newest first: a recording plays there, a YouTube one opens on YouTube, and one on a matn here links to it.</>}{s.quran && <> Every sūrah is on <a href={s.quran.path}>{s.en}</a> page; see <i>The Qurʾān</i> below.</>}</span></div>
         ))}
         <div><b>A written khuṭbah or book</b><span>Opens on its own page: the Shaykh’s Arabic paragraph by paragraph, with the English translation under each. Tap an entry in its contents or summary at the top to jump to that section. Āyāt are set apart in green with their reference; aḥādīth and sayings in a shaded box. The <b><bdi>ع + EN</bdi> · <bdi>ع</bdi> · <bdi>EN</bdi></b> switch at the top shows both, Arabic only, or English only (an āyah or a ḥadīth keeps its Arabic even then), and is remembered on this device. The English keeps the familiar Arabic terms as they are: ṣalāh, duʿāʾ, dhikr, īmān, taqwā, Jannah. A khuṭbah that has so far come only in English translation shows that alone, with its translator named, and has no switch.</span></div>
       </div>
     </div>
   </details>
+
+  {SHOWN_QURAN && (
+  <details class="g">
+    <summary><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.4 5 8.3 4.3 5.5 4.3c-.9 0-1.7.1-2.5.3v14.2c.8-.2 1.6-.3 2.5-.3 2.8 0 4.9.7 6.5 2.2 1.6-1.5 3.7-2.2 6.5-2.2.9 0 1.7.1 2.5.3V4.6c-.8-.2-1.6-.3-2.5-.3-2.8 0-4.9.7-6.5 2.2z"/><path d="M12 6.5v14.2"/></svg></span><span class="sm-t">The Qurʾān</span><span class="chev">›</span></summary>
+    <div class="g-body">
+      <p class="lede">The whole Qurʾān in {RECITATION.reciter}’s recitation ({RECITATION.riwayah}), the text following him āyah by āyah.</p>
+      <div class="rows">
+        <div><b>Open a sūrah</b><span><a href={SHOWN_QURAN.quran.path}>The Qurʾān</a> lists all 114, with a heading where each juzʾ begins. Find one by its name, in English or Arabic, or its number. A sūrah not recited yet shows its text alone.</span></div>
+        <div><b>The text</b><span>The Uthmani script with its pause marks, the basmalah on its own line, and a paragraph to each page of the Madinah muṣḥaf, its page number under it. <b>Aa</b> in the top bar makes the text smaller or larger.</span></div>
+        <div><b>Following along</b><span>Press ▶ in the player at the bottom. The āyah he is reciting is shaded, and kept in view as he goes on. Scroll away and he keeps reciting; <b>Back to the āyah</b> brings you to him again.</span></div>
+        <div><b>Tap an āyah</b><span><b>Play from here</b> · <b>Repeat this āyah</b> · <b>Copy the āyah</b> (with its sūrah and number).</span></div>
+        <div><b>The player</b><span>⟲ repeats the āyah being recited until you tap it again · ⏮ ⏭ the previous or next āyah (⏮ goes back to the start of this one first) · the slider moves through the sūrah.</span></div>
+        <div><b>Listening options</b><span>The sliders button, right of ▶: <b>Speed</b> 0.75×–1.5× · <b>Hear each āyah</b> once, or 2, 3, 5 or 10 times before the next · <b>Pause after each āyah</b>, to recite it back yourself (3 seconds, or as long as the āyah) · <b>Repeat</b> one āyah or a stretch of āyāt, from one to another · <b>Follow the recitation</b> · <b>Go on to the next sūrah</b>. Kept on this device.</span></div>
+        <div><b>With the screen off</b><span>The recitation carries on, sūrah after sūrah, and the lock screen or headphones can pause it or move to the previous or next āyah.</span></div>
+        <div><b>Continue listening</b><span>The Qurʾān list and Home take you back to the sūrah and āyah where you stopped.</span></div>
+        <div><b>Offline</b><span><b>Save for offline</b> under a sūrah’s name keeps it on this device, its size shown first; tap again to delete it. Saved sūrahs are marked in the list, and stay saved when the app updates.</span></div>
+        <div><b>The text’s source</b><span>The Tanzil Project’s Uthmani text (tanzil.net), used unmodified.</span></div>
+      </div>
+    </div>
+  </details>
+  )}
 
   <details class="g">
     <summary><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg></span><span class="sm-t">The mutūn</span><span class="chev">›</span></summary>

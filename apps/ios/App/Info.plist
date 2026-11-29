@@ -44,6 +44,13 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Recitations (the Qurʾān sūrah by sūrah, a matn's Listen & Repeat) keep
+	     playing with the screen locked or another app in front; AppDelegate
+	     sets the audio session to match. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>WKAppBoundDomains</key>

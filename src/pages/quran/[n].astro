@@ -1,0 +1,146 @@
+---
+/* /quran/<n> — one sūrah: its text, set as the muṣḥaf sets it (the basmalah
+   on its own line, the āyāt running on, a paragraph to each page of the
+   Madinah muṣḥaf), and the Shaykh's recitation of it with the text following
+   him (src/client/quran/player.ts). The sūrah's timings ride in the page as
+   JSON, so a page saved for offline plays with nothing else to fetch.
+
+   Built for every sūrah while the Qurʾān section is shown; a sūrah not yet
+   recited is its text alone. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SHOWN_QURAN } from '../../config/sections.ts';
+import { JUZ_STARTS, SURAHS, arabicDigits, surah as surahOf, surahHref, surahTitle } from '../../quran/surahs.ts';
+import { PAGE_STARTS, TEXT_SOURCE, surahText } from '../../quran/text.ts';
+import { RECITATION, audioUrl, duration, surahAudio } from '../../quran/recitation.ts';
+import '../../styles/guide.css';
+import '../../styles/quran.css';
+import '../../styles/theme.css';
+
+export function getStaticPaths() {
+  return SHOWN_QURAN ? SURAHS.map((s) => ({ params: { n: String(s.n) } })) : [];
+}
+
+const n = Number(Astro.params.n);
+const s = surahOf(n)!;
+const text = surahText(n);
+const audio = surahAudio(n);
+const prev = surahOf(n - 1);
+const next = surahOf(n + 1);
+
+/* The juzʾ this sūrah runs through, and where in it a new one begins. */
+const juzAt = new Map<number, number>();
+JUZ_STARTS.forEach(([js, ja], i) => { if (js === n && ja > 1) juzAt.set(ja, i + 1); });
+const lastJuz = juzAt.size ? Math.max(...juzAt.values()) : s.juz;
+const juzSpan = lastJuz > s.juz ? `Juzʾ ${s.juz}–${lastJuz}` : `Juzʾ ${s.juz}`;
+
+/* The āyāt by muṣḥaf page: each page a paragraph. */
+const pageAt = new Map<number, number>();
+PAGE_STARTS.forEach(([ps, pa], i) => { if (ps === n) pageAt.set(pa, i + 1); });
+let firstPage = 1;
+PAGE_STARTS.forEach(([ps, pa], i) => { if (ps < n || (ps === n && pa === 1)) firstPage = i + 1; });
+interface Para { page: number; juz?: number; ayat: { a: number; text: string }[] }
+const paras: Para[] = [];
+text.ayat.forEach((t, i) => {
+  const a = i + 1;
+  const newPage = pageAt.get(a);
+  const newJuz = juzAt.get(a);
+  if (!paras.length || (newPage && a > 1) || newJuz) paras.push({ page: newPage ?? paras.at(-1)?.page ?? firstPage, juz: newJuz, ayat: [] });
+  paras.at(-1)!.ayat.push({ a, text: t });
+});
+/* a page's number goes after its last paragraph (a juzʾ can begin mid-page) */
+const pageEnds = paras.map((p, i) => paras[i + 1]?.page !== p.page);
+
+/* What the player needs, in the page. */
+const data = audio ? {
+  s: n,
+  en: s.en,
+  ar: s.ar,
+  ayat: s.ayat,
+  reciter: RECITATION.reciter,
+  src: audioUrl(audio),
+  bytes: audio.bytes,
+  dur: audio.dur,
+  intro: audio.intro ?? null,
+  starts: audio.ayat.map((x) => x[0]),
+  ends: audio.ayat.map((x) => x[1]),
+  next: next && surahAudio(next.n) ? { n: next.n, en: next.en } : null,
+} : null;
+const json = data ? JSON.stringify(data).replace(/</g, '\\u003c') : '';
+const mb = audio ? (audio.bytes / 1048576).toFixed(audio.bytes < 10485760 ? 1 : 0) : '';
+const title = surahTitle(s);
+const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
+  + (audio ? `, recited by ${RECITATION.reciter} (${RECITATION.riwayah}), with the text following the recitation āyah by āyah.` : `, in the Uthmani script.`);
+---
+<BaseLayout title={`${title} · The Qurʾān`} description={description} bodyClass="qr-body">
+<div class="qr" data-s={n}>
+<div class="gbar"><div class="gbar-inner">
+  <a class="gback" href="/quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>The Qurʾān</a>
+  <span class="t qr-bar-t" id="qrBarT">{s.en}</span>
+  <button type="button" class="qr-aa" id="qrAa" aria-label="Text size" title="Text size"><span aria-hidden="true">A<small>A</small></span></button>
+</div></div>
+
+<main id="qrMain" data-s={n}>
+  <header class="qr-head">
+    <h1>
+      <span class="qr-name" lang="ar" dir="rtl">سُورَةُ {s.ar}</span>
+      <span class="qr-en">{title}{s.meaning !== s.en && <span class="qr-mean">{s.meaning}</span>}</span>
+    </h1>
+    <div class="qr-facts">Sūrah {n} · {s.place} · {s.ayat} āyāt · {juzSpan}</div>
+    {audio ? (
+      <>
+        <div class="qr-by">Recited by {RECITATION.reciter} · {RECITATION.riwayah} · {duration(audio.dur)}</div>
+        <div class="qr-acts" data-save>
+          <button type="button" class="qr-btn qr-btn-q" data-act="save" data-mb={mb} hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Save for offline · {mb} MB</span></button>
+        </div>
+      </>
+    ) : (
+      <div class="qr-by">The Shaykh’s recitation of this sūrah is being prepared. Its text is here to read.</div>
+    )}
+  </header>
+
+  <article class="qr-text" lang="ar" dir="rtl" aria-label={title}>
+    {text.basmalah && <p class="qr-basmalah" data-a="0">{text.basmalah}</p>}
+    {paras.map((p, i) => (
+      <>
+        {p.juz && <div class="qr-juz" id={`juz${p.juz}`}><span lang="en" dir="ltr">Juzʾ {p.juz}</span></div>}
+        <p class="qr-pg" data-pg={p.page}>
+          {p.ayat.map(({ a, text: t }) => (
+            <><span class="ay" id={`a${a}`} data-a={a}>{t}&nbsp;<span class="an">{'۝' + arabicDigits(a)}</span></span>{' '}</>
+          ))}
+        </p>
+        {pageEnds[i] && <div class="qr-pn" aria-hidden="true"><span>{p.page}</span></div>}
+      </>
+    ))}
+  </article>
+
+  <nav class="qr-nav" aria-label="Sūrahs">
+    {prev ? <a class="qr-nav-a prev" href={surahHref(prev.n)}><small>Sūrah {prev.n}</small>{prev.en}</a> : <span></span>}
+    {next ? <a class="qr-nav-a next" href={surahHref(next.n)}><small>Sūrah {next.n}</small>{next.en}</a> : <span></span>}
+  </nav>
+  <p class="qr-src">The Qurʾān’s text: <a href={TEXT_SOURCE.url} rel="noopener">{TEXT_SOURCE.name}</a>, {TEXT_SOURCE.version}, used unmodified under its terms.</p>
+  {data && <script type="application/json" id="qrData" set:html={json}></script>}
+</main>
+
+{data && (
+  <div class="qr-player" id="qrPlayer" role="region" aria-label="Recitation player" hidden>
+    <div class="qp-inner">
+      <div class="qp-top">
+        <span class="qp-now" id="qpNow" aria-live="off"></span>
+        <span class="qp-time" id="qpTime">0:00</span>
+      </div>
+      <input class="qp-seek" id="qpSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the sūrah">
+      <div class="qp-ctl">
+        <button type="button" class="qp-b qp-loop" data-act="loop" aria-pressed="false" aria-label="Repeat this āyah" title="Repeat this āyah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg><i class="qp-badge" hidden></i></button>
+        <button type="button" class="qp-b" data-act="prev" aria-label="Previous āyah" title="Previous āyah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5.5v13L9.5 12z" fill="currentColor"/></svg></button>
+        <button type="button" class="qp-b qp-main" data-act="toggle" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg><i class="qp-spin" aria-hidden="true"></i></button>
+        <button type="button" class="qp-b" data-act="next" aria-label="Next āyah" title="Next āyah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5.5v13L14.5 12z" fill="currentColor"/></svg></button>
+        <button type="button" class="qp-b qp-more" data-act="opts" aria-label="Listening options" title="Listening options" aria-haspopup="dialog"><span class="qp-rate" id="qpRate" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      </div>
+      <p class="qp-msg" id="qpMsg" role="status" hidden></p>
+    </div>
+  </div>
+)}
+<button type="button" class="qr-follow" id="qrFollow" hidden>Back to the āyah</button>
+</div>
+<script>import '../../client/entries/quran-surah.ts';</script>
+</BaseLayout>

@@ -47,6 +47,14 @@ menu link or guide entry until that line is removed (the tests refuse an
 entry in a hidden section), and a hidden list's page forwards to the first
 shown list (`dist/_redirects`).
 
+## The Qurʾān
+`/quran` and `/quran/<n>` (src/pages/quran*, src/quran/, src/client/quran/)
+play the Shaykh's recitation of the whole Qurʾān with the text following him
+āyah by āyah. The text is Tanzil's (content/quran/quran-uthmani.txt) and must
+stay verbatim; the timings are content/quran/recitation.json, made by
+tools/quran-align and scripts/quran-timings.ts. The section is hidden until
+the audio is uploaded; docs/quran-recitation.md has the whole pipeline.
+
 ## One reading page
 `src/pages/[poem].astro` + `src/client/reading/render.ts` render every matn.
 Feature modules under `src/client/` export `init()` and are called, in order,

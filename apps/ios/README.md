@@ -25,6 +25,10 @@ How the shell works:
   dark mode (`Assets.xcassets`).
 - If the very first launch happens with no network, a retry screen is shown
   (after one successful load the service worker takes over).
+- Recitations keep playing with the screen locked or the app in the background
+  (`UIBackgroundModes: audio`, and the audio session set to playback/spoken
+  audio in `AppDelegate.swift`); the lock screen shows the page's Media Session
+  controls. This needs a new binary (1.0.1), not just a site deploy.
 
 ## Before the first build
 

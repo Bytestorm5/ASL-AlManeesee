@@ -1,18 +1,13 @@
 import { REGISTRY } from './registry.ts';
 import { EXAMPLE_POEM } from './example.ts';
+import { WITH_EXAMPLE } from '../config/example.ts';
 import type { PoemConfig } from './types.ts';
 
 export type * from './types.ts';
 export { ACCENTS } from './types.ts';
 
-/* Replaced at build time: by Vite (astro.config.ts) for the pages, and by
-   Wrangler (`--define`) for the worker. Where nothing defines it — a Node
-   script such as `npm run pdf` — the same MUTUN_EXAMPLE=1 switch the build
-   uses turns it on; otherwise it stays off. */
-declare const __INCLUDE_EXAMPLE__: boolean | undefined;
-const withExample = typeof __INCLUDE_EXAMPLE__ !== 'undefined'
-  ? __INCLUDE_EXAMPLE__ === true
-  : (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.MUTUN_EXAMPLE === '1';
+/* The example matn is a development fixture (src/config/example.ts). */
+const withExample = WITH_EXAMPLE;
 
 /** Every registered matn, drafts included. */
 export const ALL_POEMS: readonly PoemConfig[] = withExample ? [...REGISTRY, EXAMPLE_POEM] : REGISTRY;
@@ -74,7 +69,7 @@ export function explanationBayts(p: PoemConfig): number[] {
 export const RESERVED_IDS = new Set([
   'admin', 'not-an-admin', 'api', 'media', 'guide', 'privacy', 'fonts', 'brand', 'pdf', 'index',
   'sw', 'manifest', 'robots', 'sitemap', '404', '_astro', 'offline', 'audio',
-  'lectures', 'shuruh', 'mutun', 'khutab', 'kutub', 'khutbahs', 'books',
+  'lectures', 'shuruh', 'mutun', 'khutab', 'kutub', 'khutbahs', 'books', 'quran',
 ]);
 export function registryProblems(list: readonly PoemConfig[] = ALL_POEMS): string[] {
   const out: string[] = [];

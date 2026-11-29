@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { ADMIN_PATH, SITE } from '../src/config/site.ts';
 import { ALL_POEMS, POEMS } from '../src/poems/index.ts';
-import { SECTIONS, SHOWN_LISTS, isListSection } from '../src/config/sections.ts';
+import { SECTIONS, SHOWN_LISTS, SHOWN_QURAN, isListSection, isQuranSection } from '../src/config/sections.ts';
 
 const NOINDEX = '  X-Robots-Tag: noindex, nofollow';
 const NOREFERRER = '  ! Referrer-Policy\n  Referrer-Policy: no-referrer';
@@ -69,15 +69,20 @@ function redirectsFile(): string {
   // A hidden list section's page (an old link to /lectures, say) goes to the first shown list.
   const first = SHOWN_LISTS[0]?.list.path;
   for (const s of SECTIONS.filter(isListSection)) if (s.hidden && first && s.list.path !== first) lines.push(`${s.list.path} ${first} 302`);
+  // The Qurʾān's pages, while the section is hidden, go to Home.
+  for (const s of SECTIONS.filter(isQuranSection)) if (s.hidden) lines.push(`${s.quran.path} / 302`, `${s.quran.path}/* / 302`);
   return lines.join('\n') + '\n';
 }
 
 /* What the service worker stores on install, so the site opens with no
    connection: every page a reader can reach, the bundles and styles they
    load, the fonts and icons. Not the admin tools (edited and reloaded — one
-   launch stale there is a real confusion), not drafts, not the PDFs. */
+   launch stale there is a real confusion), not drafts, not the PDFs, and not
+   the 114 sūrah pages: a sūrah is kept once it has been opened, or with its
+   audio when it is saved for offline (src/client/quran/offline.ts). */
 function precacheable(url: string): boolean {
   if (url === '/sw.js' || url.startsWith(ADMIN_PATH) || url.startsWith('/pdf/') || url === '/404') return false;
+  if (/^\/quran\/\d+$/.test(url) || (url === '/quran' && !SHOWN_QURAN)) return false;
   if (/^\/_(headers|redirects)$/.test(url) || /\.(md|map|txt|xml)$/.test(url)) return false;
   if (url.endsWith('.json') && !url.endsWith('.webmanifest')) return false;
   const drafts = new Set(ALL_POEMS.filter((p) => p.draft).map((p) => '/' + p.id));

@@ -420,3 +420,7 @@ html[data-boot] #boot{display:grid; place-items:center; position:fixed; inset:0;
 /* Empty collection: while no matn is listed the page shows a calm "being
    prepared" card where the matn list goes (the .prep-card styles above). */
 .home-main .prep{margin:0 auto; padding:0 14px}
+/* the Qurʾān panel: "continue listening" above a few sūrahs */
+.qh-cont[hidden]{display:none}
+.lec-row.qh-cont{border-color:var(--madder); background:var(--surface)}
+.lec-row.qh-cont .lr-en{color:var(--madder); font-weight:700}

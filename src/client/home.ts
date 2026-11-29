@@ -9,6 +9,7 @@
    draw. */
 import { baytLabel, baytRef, esc, listedPoems, lsGet, lsJSON, lsSet, poemHref } from './page.ts';
 import { SECTIONS, SHOWN_LISTS } from '../config/sections.ts';
+import { getLast, lastHref } from './quran/store.ts';
 
 interface MatnMeta { en: string; cls: string }
 /** asl-mz-prog-<id>, written by memorize mode. s: 1 = learning, 2 = memorized. */
@@ -83,8 +84,20 @@ function sectionSwitch(): void {
   window.addEventListener('hashchange', () => { const h = alias(location.hash.slice(1)); if (ids.includes(h)) show(h); });
 }
 
+/* The Qurʾān panel's "continue listening", from where the sūrah page left off. */
+function quranContinue(): void {
+  const row = document.getElementById('qhCont') as HTMLAnchorElement | null;
+  const last = getLast();
+  if (!row || !last || !last.en) return;
+  row.href = lastHref(last);
+  row.innerHTML = '<span class="lr-top"><span class="lr-en">Continue listening: Sūrat ' + esc(last.en) + '</span></span>'
+    + '<span class="lr-meta">From āyah ' + last.a + '</span>';
+  row.hidden = false;
+}
+
 export function init(): void {
   sectionSwitch();
+  quranContinue();
   const META: Record<string, MatnMeta> = {};
   for (const p of listedPoems()) META[p.id] = { en: p.shortEn, cls: 'm-' + p.accent };
   const todayY = fmt(new Date());
