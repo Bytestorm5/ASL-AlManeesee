@@ -1,0 +1,6 @@
+# Downloaded by fetch_assets.py, and local test data and results
+assets/
+.venv/
+data/
+results/
+__pycache__/

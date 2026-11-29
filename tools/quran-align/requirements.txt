@@ -1,0 +1,5 @@
+# Python 3.10+. Also needs the ffmpeg command-line tool (apt-get install ffmpeg) to decode audio.
+numpy>=1.26
+onnxruntime>=1.17
+# only for tools/dequantize_onnx.py (optional fp32 variant of the model)
+# onnx>=1.15
