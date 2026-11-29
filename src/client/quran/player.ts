@@ -104,6 +104,8 @@ class Player {
   private lastSaved = 0;
   /** The āyah the clock was in at the last tick, to notice an āyah's end passed by. */
   private lastTickA = -1;
+  /** When the page was last scrolled for the reader, so one scroll is not cut short by the next. */
+  private lastReadScroll = 0;
 
   private readonly els: {
     now: HTMLElement; time: HTMLElement; seek: HTMLInputElement; msg: HTMLElement; follow: HTMLElement;
@@ -389,7 +391,7 @@ class Player {
       this.updateLoopBtn();
       if (a > 0 && !this.audio.paused) { this.follow(a); this.updateMediaMeta(a); }
       if (a > 0 && this.loaded && Date.now() - this.lastSaved > 1500) { setLast(this.d.s, a, this.d.en); this.lastSaved = Date.now(); }
-    }
+    } else if (a > 0) this.keepReadingPoint(t);
     this.els.time.textContent = fmt(t) + ' / ' + fmt(this.d.dur);
     if (!this.seekDragging) this.els.seek.value = String(Math.round((t / this.d.dur) * 1000));
   }
@@ -435,10 +437,19 @@ class Player {
       if (this.cur > 0) this.scrollToAyah(this.cur, true);
     });
   }
+  /** The part of the screen the text is seen in: below the top bar, above the player. */
+  private area(): { top: number; bottom: number; h: number } {
+    const bar = document.querySelector('.gbar')?.getBoundingClientRect().bottom ?? 0;
+    const player = this.player.getBoundingClientRect().top || innerHeight;
+    const top = Math.max(0, bar) + 8, bottom = Math.min(innerHeight, player) - 8;
+    return { top, bottom, h: Math.max(1, bottom - top) };
+  }
+  /** The whole āyah is in that part; one taller than it, its start near the top. */
   private inView(el: HTMLElement): boolean {
     const r = el.getBoundingClientRect();
-    const bottom = innerHeight - (this.player.getBoundingClientRect().height || 0);
-    return r.top >= 70 && r.top <= bottom - 50;
+    const { top, bottom, h } = this.area();
+    if (r.height > h * 0.82) return r.top >= top - 2 && r.top <= top + h * 0.12;
+    return r.top >= top - 2 && r.bottom <= bottom + 2;
   }
   private updateFollowChip(): void {
     const el = this.cur > 0 ? this.ayEls[this.cur - 1] : null;
@@ -451,20 +462,48 @@ class Player {
     if (Date.now() - this.userScrolledAt < 8000) { this.updateFollowChip(); return; }
     this.scrollToAyah(a, false);
   }
+  private smoothScroll(by: number): void {
+    if (Math.abs(by) < 2) return;
+    this.lastReadScroll = Date.now(); // let it finish before the reading point moves the page again
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: scrollY + by, behavior: reduce || document.hidden ? 'auto' : 'smooth' });
+  }
+  /** Bring an āyah into view: near the top, so what follows it shows below. */
   private scrollToAyah(a: number, force: boolean): void {
     const el = a > 0 ? this.ayEls[a - 1] : this.basmalah;
     if (!el || (!force && this.inView(el))) return;
     const r = el.getBoundingClientRect();
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: scrollY + r.top - innerHeight * 0.28, behavior: reduce || document.hidden ? 'auto' : 'smooth' });
+    const { top, h } = this.area();
+    const at = top + Math.max(6, Math.min(h * 0.16, h - r.height - 6));
+    this.smoothScroll(r.top - at);
     this.els.follow.hidden = true;
+  }
+  /* An āyah taller than the screen is read down as he recites it: the point he
+     has reached (by time, through the āyah) is kept in the upper part. */
+  private keepReadingPoint(t: number): void {
+    const a = this.cur;
+    if (a < 1 || !this.prefs.follow || this.audio.paused || document.hidden) return;
+    if (Date.now() - this.lastReadScroll < 1200 || Date.now() - this.userScrolledAt < 8000) return;
+    const el = this.ayEls[a - 1];
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const { top, h } = this.area();
+    if (r.height <= h * 0.82) return;
+    const st = this.d.starts[a - 1]!, en = this.d.ends[a - 1]!;
+    const f = Math.min(1, Math.max(0, (t - st) / Math.max(0.5, en - st)));
+    const y = r.top + f * r.height;
+    if (y > top + h * 0.7) this.smoothScroll(y - (top + h * 0.3));
   }
 
   /* ── events ─────────────────────────────────────────────────────────── */
   private seekDragging = false;
   private wireAudio(): void {
     const au = this.audio;
-    au.addEventListener('play', () => { this.paintState(); this.startFrames(); this.armBoundary(); this.updateMediaMeta(Math.max(1, this.ayahAt(this.audio.currentTime))); });
+    au.addEventListener('play', () => {
+      this.paintState(); this.startFrames(); this.armBoundary();
+      this.updateMediaMeta(Math.max(1, this.ayahAt(this.audio.currentTime)));
+      if (this.cur > 0) this.follow(this.cur);
+    });
     au.addEventListener('playing', () => { this.player.classList.remove('waiting'); this.paintState(); this.armBoundary(); this.say(''); });
     au.addEventListener('pause', () => { this.paintState(); clearTimeout(this.boundaryTimer); if (this.cur > 0) setLast(this.d.s, this.cur, this.d.en); });
     au.addEventListener('waiting', () => this.player.classList.add('waiting'));
