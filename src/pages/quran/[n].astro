@@ -11,13 +11,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SHOWN_QURAN } from '../../config/sections.ts';
 import { JUZ_STARTS, SURAHS, arabicDigits, surah as surahOf, surahHref, surahTitle } from '../../quran/surahs.ts';
 import { PAGE_STARTS, TEXT_SOURCE, surahText } from '../../quran/text.ts';
-import { RECITATION, audioUrl, duration, surahAudio } from '../../quran/recitation.ts';
+import { RECITATION, RECITED, audioUrl, duration, surahAudio } from '../../quran/recitation.ts';
 import '../../styles/guide.css';
 import '../../styles/quran.css';
 import '../../styles/theme.css';
 
+/* Every sūrah while the section is shown. While it is hidden, the pages are
+   still built once the recitation has a sūrah, for checking before it is
+   shown: reachable by their address, kept out of search, linked from nowhere
+   (integrations/site-output.ts). */
 export function getStaticPaths() {
-  return SHOWN_QURAN ? SURAHS.map((s) => ({ params: { n: String(s.n) } })) : [];
+  return SHOWN_QURAN || RECITED > 0 ? SURAHS.map((s) => ({ params: { n: String(s.n) } })) : [];
 }
 
 const n = Number(Astro.params.n);
@@ -71,7 +75,7 @@ const title = surahTitle(s);
 const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
   + (audio ? `, recited by ${RECITATION.reciter} (${RECITATION.riwayah}), with the text following the recitation āyah by āyah.` : `, in the Uthmani script.`);
 ---
-<BaseLayout title={`${title} · The Qurʾān`} description={description} bodyClass="qr-body">
+<BaseLayout title={`${title} · The Qurʾān`} description={description} bodyClass="qr-body" noindex={!SHOWN_QURAN}>
 <div class="qr" data-s={n}>
 <div class="gbar"><div class="gbar-inner">
   <a class="gback" href="/quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>The Qurʾān</a>

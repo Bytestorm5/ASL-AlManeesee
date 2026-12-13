@@ -3,9 +3,10 @@
    "continue listening" and a search box (src/client/quran/list.ts). One list
    of the 114, with a heading where each juzʾ begins; a sūrah opens on its
    own page (/quran/<n>). While the section is hidden this page forwards to
-   Home (integrations/site-output.ts). */
+   Home, or, once the recitation has a sūrah, is served for preview, noindex
+   and linked from nowhere (integrations/site-output.ts). */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { sectionById } from '../config/sections.ts';
+import { SHOWN_QURAN, sectionById } from '../config/sections.ts';
 import { SURAHS, surahHref } from '../quran/surahs.ts';
 import { RECITATION, RECITED, audioUrl, duration, surahAudio } from '../quran/recitation.ts';
 import '../styles/guide.css';
@@ -25,7 +26,7 @@ const rows = SURAHS.map((s, i) => {
 });
 const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECITATION.riwayah}), with the text following the recitation āyah by āyah.`;
 ---
-<BaseLayout title="The Qurʾān" description={description} bodyClass="qr-body">
+<BaseLayout title="The Qurʾān" description={description} bodyClass="qr-body" noindex={!SHOWN_QURAN}>
 <div class="qr">
 <div class="gbar"><div class="gbar-inner">
   <a class="gback" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a>

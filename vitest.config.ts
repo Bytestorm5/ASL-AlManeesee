@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [
     cloudflareTest({
       wrangler: { configPath: './wrangler.jsonc' },
-      miniflare: { bindings: { ADMIN_PASSWORD: 'test-password' } },
+      miniflare: { bindings: { ADMIN_PASSWORD: 'test-password', QURAN_UPLOAD_TOKEN: 'test-upload-token' } },
     }),
   ],
   test: { include: ['tests/**/*.test.ts'] },

@@ -27,6 +27,7 @@
      `npm run dev:example` turns it on with --define. */
   "define": { "__INCLUDE_EXAMPLE__": "false" }
 
-  /* Secrets (not in this file): ADMIN_PASSWORD — npx wrangler secret put ADMIN_PASSWORD
+  /* Secrets (not in this file): ADMIN_PASSWORD — npx wrangler secret put ADMIN_PASSWORD;
+     QURAN_UPLOAD_TOKEN, for adding the Qurʾān recitation (scripts/quran-upload.ts).
      Locally they come from .dev.vars (see .dev.vars.example). */
 }

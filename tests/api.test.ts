@@ -168,6 +168,27 @@ describe('recordings', () => {
     expect((await call('/media/quran/example/v1/115.m4a')).status).toBe(404);
   });
 
+  it('adds a sūrah of the Qurʾān recitation only with the upload token, and never replaces one', async () => {
+    const body = new Uint8Array(300).map((_, i) => i % 11);
+    const put = (key: string, auth?: string, b: Uint8Array = body) => call(`/api/quran-audio/${key}`, {
+      method: 'PUT', body: b, headers: { 'content-type': 'audio/mp4', 'content-length': String(b.byteLength), ...(auth ? { authorization: `Bearer ${auth}` } : {}) },
+    });
+    expect((await put('quran/menesi/v1/001.m4a')).status).toBe(401);
+    expect((await put('quran/menesi/v1/001.m4a', 'nope')).status).toBe(401);
+    expect((await put('mutun/example/1/x/1.mp3', 'test-upload-token')).status).toBe(400);
+    expect((await put('quran/menesi/v1/115.m4a', 'test-upload-token')).status).toBe(400);
+    const ok = await put('quran/menesi/v1/001.m4a', 'test-upload-token');
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as { url: string }).url).toBe('/media/quran/menesi/v1/001.m4a');
+    const served = await call('/media/quran/menesi/v1/001.m4a');
+    expect(served.headers.get('content-type')).toBe('audio/mp4');
+    expect([...new Uint8Array(await served.arrayBuffer())]).toEqual([...body]);
+    expect((await put('quran/menesi/v1/001.m4a', 'test-upload-token', new Uint8Array(5))).status).toBe(409);
+    expect((await env.STORE.head('quran/menesi/v1/001.m4a'))?.size).toBe(300);
+    // the admin password works too
+    expect((await put('quran/menesi/v1/002.m4a', 'test-password')).status).toBe(200);
+  });
+
   it('serves a sūrah of the Qurʾān recitation with byte ranges', async () => {
     const bytes = new Uint8Array(500).map((_, i) => i % 7);
     await env.STORE.put('quran/example/v1/112.m4a', bytes, { httpMetadata: { contentType: 'audio/mp4' } });

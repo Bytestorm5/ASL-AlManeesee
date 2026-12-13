@@ -45,12 +45,23 @@ development fixture (`npm run dev:example`, the tests) shows it, playing
    node scripts/quran-timings.ts --timings /path/to/timings --audio /path/to/encoded
    ```
 
-5. **Upload** the encoded files to R2 under the folder `content/quran/recitation.json`
-   names (`audio`, e.g. `quran/menesi/v1/`), with content type `audio/mp4`:
+5. **Upload** the encoded files. The worker takes them at
+   `PUT /api/quran-audio/<key>`, create-only, gated by its `QURAN_UPLOAD_TOKEN`
+   secret (or the admin password); the script sends every timed sūrah the
+   site does not serve yet, after checking each file is the one that was
+   timed, and can be run again after a failure:
 
    ```bash
-   npx wrangler r2 object put asl-almaneesee/quran/menesi/v1/001.m4a --file /path/to/encoded/001.m4a --content-type audio/mp4 --remote
+   npx wrangler secret put QURAN_UPLOAD_TOKEN     # once; any long random string
+   QURAN_UPLOAD_TOKEN=… node scripts/quran-upload.ts --audio /path/to/encoded
    ```
+
+   Deploy the timings (step 4) and upload in either order: a sūrah whose
+   file is not up yet says so when played.
+
+   While the section is still hidden, the recited sūrahs can already be
+   opened by their address (`/quran`, `/quran/1`): built for checking,
+   `noindex`, and linked from nowhere.
 
 6. **Show the section**: remove the `hidden` line of the `quran` section in
    `src/config/sections.ts`, check, test and deploy. The User Guide's Qurʾān

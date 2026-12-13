@@ -14,7 +14,7 @@ import type { Recitation, SurahAudio } from './types.ts';
 export type { Recitation, SurahAudio } from './types.ts';
 
 /** The recitation this build plays: the Shaykh's, or the development fixture's. */
-export const RECITATION: Recitation = (WITH_EXAMPLE ? fixture : shaykh) as Recitation;
+export const RECITATION: Recitation = (WITH_EXAMPLE ? fixture : shaykh) as unknown as Recitation;
 
 export function surahAudio(n: number): SurahAudio | undefined {
   return RECITATION.surahs[String(n)];

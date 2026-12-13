@@ -9,6 +9,7 @@ import { poems } from './routes/poems.ts';
 import { qiraat } from './routes/qiraat.ts';
 import { switches } from './routes/switches.ts';
 import { recordings } from './routes/recordings.ts';
+import { quran } from './routes/quran.ts';
 
 const app = new Hono<AppEnv>();
 
@@ -34,6 +35,7 @@ app.route('/api', poems);
 app.route('/api', qiraat);
 app.route('/api', switches);
 app.route('/api', recordings);
+app.route('/api', quran);
 
 app.on(['GET', 'HEAD'], '/media/*', serveMedia);
 
