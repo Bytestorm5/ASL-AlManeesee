@@ -137,6 +137,9 @@ try {
     await page.click('.qr-pop [data-p="mark"]');
     await open(page, '/quran/112');
     check(await page.locator('#a2 .bm-mark').count() === 1, 'a bookmarked āyah keeps its ribbon');
+    await page.click('#qrBmBtn');
+    check(await page.locator('#qrBmN').textContent() === '1' && await page.locator('.qb-row').count() === 1, 'the top bar’s ribbon button lists every bookmark');
+    await page.keyboard.press('Escape');
     check(await page.locator('#qpMsg').textContent().then((t) => /stopped at āyah/.test(t ?? '')), 'a sūrah opens where the reader stopped');
     await open(page, '/quran#bookmarks');
     check(await page.locator('.qi-mark').count() === 1, 'the Bookmarks tab lists it');

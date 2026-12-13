@@ -15,6 +15,7 @@
 import { esc } from '../page.ts';
 import { EACH, RATES, clearPosition, getPrefs, setLast, setPosition, setPrefs, type QuranPrefs } from './store.ts';
 import { wireAyahMenu } from './ayah-menu.ts';
+import { wireBookmarkMenu } from './bookmark-menu.ts';
 import { resumeAyah, showAyah, trackReading } from './position.ts';
 import * as offline from './offline.ts';
 
@@ -64,6 +65,7 @@ function textOnly(): void {
   const s = Number(main.dataset.s);
   const en = document.getElementById('qrBarT')?.textContent?.trim() || '';
   wireAyahMenu(main, { s, en });
+  wireBookmarkMenu({ current: () => s, goTo: (a) => { history.replaceState(null, '', `#a${a}`); showAyah(main, a); } });
   const r = resumeAyah(s);
   if (r?.from === 'kept') showAyah(main, r.a);
   trackReading(() => ({ main, s }), () => false);
@@ -155,6 +157,7 @@ class Player {
       if (r.from === 'kept') this.offerRestart(r.a);
     }
     trackReading(() => ({ main: this.main, s: this.d.s }), () => this.loaded);
+    wireBookmarkMenu({ current: () => this.d.s, goTo: (a) => { this.say(''); this.cue(a, !this.audio.paused); } });
   }
 
   /** "You stopped at āyah 45 · From the beginning". */

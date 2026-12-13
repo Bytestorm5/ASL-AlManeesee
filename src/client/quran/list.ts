@@ -6,6 +6,8 @@
 import { esc } from '../page.ts';
 import { bookmarkHref, getBookmarks, getLast, getPositions, lastHref, removeBookmark } from './store.ts';
 import { savedSet } from './offline.ts';
+import { BOOKMARKS_CHANGED } from './store.ts';
+import { wireBookmarkMenu } from './bookmark-menu.ts';
 
 /** Lower case, without diacritics or vowel marks, so "baqara" finds al-Baqarah and بقره finds البَقَرَة. */
 export function fold(s: string): string {
@@ -44,6 +46,8 @@ export function init(): void {
 
   wireTabs();
   drawBookmarks();
+  wireBookmarkMenu();
+  document.addEventListener(BOOKMARKS_CHANGED, drawBookmarks);
 
   // saved for offline
   void savedSet().then((have) => {
@@ -114,7 +118,6 @@ function drawBookmarks(): void {
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>').join('');
   list.querySelectorAll<HTMLButtonElement>('.qi-unmark').forEach((btn) => btn.addEventListener('click', () => {
     removeBookmark(Number(btn.dataset.s), Number(btn.dataset.a));
-    drawBookmarks();
     document.getElementById('qiTabMarks')?.focus();
   }));
 }

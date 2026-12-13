@@ -48,6 +48,9 @@ export function clearPosition(s: number): void {
    and its opening words, so a list can show them without the text. */
 export interface QuranBookmark { s: number; a: number; en: string; text: string; at: number }
 const BM_KEY = 'asl-quran-bm';
+/** Fired on document when a bookmark is added or removed, so counts can follow. */
+export const BOOKMARKS_CHANGED = 'asl-quran-bm-changed';
+const announce = () => document.dispatchEvent(new Event(BOOKMARKS_CHANGED));
 export function getBookmarks(): QuranBookmark[] {
   const v = lsJSON<QuranBookmark[]>(BM_KEY);
   return (Array.isArray(v) ? v : [])
@@ -61,9 +64,11 @@ export function addBookmark(b: Omit<QuranBookmark, 'at'>): void {
   const all = getBookmarks().filter((x) => !(x.s === b.s && x.a === b.a));
   all.push({ ...b, at: Date.now() });
   lsSet(BM_KEY, JSON.stringify(all));
+  announce();
 }
 export function removeBookmark(s: number, a: number): void {
   lsSet(BM_KEY, JSON.stringify(getBookmarks().filter((x) => !(x.s === s && x.a === a))));
+  announce();
 }
 export function bookmarkHref(b: { s: number; a: number }): string {
   return `/quran/${b.s}#a${b.a}`;
