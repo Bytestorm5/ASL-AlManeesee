@@ -124,6 +124,7 @@ try {
     problems = await open(page, '/quran/112');
     check(problems.length === 0, `/quran/112 loads cleanly ${problems.join(' | ')}`);
     check(await page.locator('.qr-basmalah').count() === 1 && await page.locator('.ay').count() === 4, 'a sūrah shows its basmalah and its āyāt');
+    check(await page.locator('.qr-sheet .qr-band').count() === 1 && await page.locator('.qr-sheet').count() === await page.locator('.qr-sheet .qr-folio').count(), 'a sūrah is set as muṣḥaf pages: its band on the first, a page number on each');
     check(await page.locator('#qrPlayer').isVisible(), 'a recited sūrah has its player');
     await page.click('.qp-main');
     await page.waitForFunction(() => document.querySelector('.ay.on, .qr-basmalah.on'), null, { timeout: 8000 }).catch(() => undefined);

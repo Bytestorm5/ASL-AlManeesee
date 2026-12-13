@@ -51,8 +51,19 @@ text.ayat.forEach((t, i) => {
   if (!paras.length || (newPage && a > 1) || newJuz) paras.push({ page: newPage ?? paras.at(-1)?.page ?? firstPage, juz: newJuz, ayat: [] });
   paras.at(-1)!.ayat.push({ a, text: t });
 });
-/* a page's number goes after its last paragraph (a juzʾ can begin mid-page) */
-const pageEnds = paras.map((p, i) => paras[i + 1]?.page !== p.page);
+/* The muṣḥaf's pages, each set as a sheet: the sūrah and the juzʾ at its
+   head, its number at its foot, its paragraphs between (more than one where
+   a juzʾ begins mid-page). The first sheet opens with the sūrah's band and
+   its basmalah, as the muṣḥaf sets them. */
+const juzOf = (a: number) => JUZ_STARTS.filter(([js, ja]) => js < n || (js === n && ja <= a)).length;
+interface Sheet { page: number; juz: number; paras: Para[] }
+const sheets: Sheet[] = [];
+for (const p of paras) {
+  const last = sheets.at(-1);
+  if (last && last.page === p.page) last.paras.push(p);
+  else sheets.push({ page: p.page, juz: juzOf(p.ayat[0]!.a), paras: [p] });
+}
+const nameAr = `سُورَةُ ${s.ar}`;
 
 /* What the player needs, in the page. */
 const data = audio ? {
@@ -87,7 +98,6 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
 <main id="qrMain" data-s={n}>
   <header class="qr-head">
     <h1>
-      <span class="qr-name" lang="ar" dir="rtl">سُورَةُ {s.ar}</span>
       <span class="qr-en">{title}{s.meaning !== s.en && <span class="qr-mean">{s.meaning}</span>}</span>
     </h1>
     <div class="qr-facts">Sūrah {n} · {s.place} · {s.ayat} āyāt · {juzSpan}</div>
@@ -104,17 +114,25 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
   </header>
 
   <article class="qr-text" lang="ar" dir="rtl" aria-label={title}>
-    {text.basmalah && <p class="qr-basmalah" data-a="0">{text.basmalah}</p>}
-    {paras.map((p, i) => (
-      <>
-        {p.juz && <div class="qr-juz" id={`juz${p.juz}`}><span lang="en" dir="ltr">Juzʾ {p.juz}</span></div>}
-        <p class="qr-pg" data-pg={p.page}>
-          {p.ayat.map(({ a, text: t }) => (
-            <><span class="ay" id={`a${a}`} data-a={a}>{t}&nbsp;<span class="an">{'۝' + arabicDigits(a)}</span></span>{' '}</>
+    {sheets.map((sh, i) => (
+      <div class="qr-sheet" data-pg={sh.page}>
+        <div class="qr-run" aria-hidden="true"><span>{nameAr}</span><span>الجُزْءُ {arabicDigits(sh.juz)}</span></div>
+        <div class="qr-frame">
+          {i === 0 && <div class="qr-band"><span class="qr-bname">{nameAr}</span></div>}
+          {i === 0 && text.basmalah && <p class="qr-basmalah" data-a="0">{text.basmalah}</p>}
+          {sh.paras.map((p) => (
+            <>
+              {p.juz && <div class="qr-juz" id={`juz${p.juz}`}><span lang="en" dir="ltr">Juzʾ {p.juz}</span></div>}
+              <p class="qr-pg">
+                {p.ayat.map(({ a, text: t }) => (
+                  <><span class="ay" id={`a${a}`} data-a={a}>{t}&nbsp;<span class="an">{'۝' + arabicDigits(a)}</span></span>{' '}</>
+                ))}
+              </p>
+            </>
           ))}
-        </p>
-        {pageEnds[i] && <div class="qr-pn" aria-hidden="true"><span>{p.page}</span></div>}
-      </>
+        </div>
+        <div class="qr-folio" aria-hidden="true"><span>{arabicDigits(sh.page)}</span></div>
+      </div>
     ))}
   </article>
 
