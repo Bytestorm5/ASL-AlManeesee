@@ -248,6 +248,8 @@ A 26-hour khatmah therefore takes about 30–40 minutes. al-Baqarah peaks at abo
 * `validate.py`, `run_validation.sh`, `tools/fetch_gt.py`, `tools/make_test_sets.py`,
   `tools/summarize.py`: validation.
 * `tools/peek.py`: what the model hears in a stretch of audio.
+* `tools/hidden_pause.py`: boundaries that may start a word late (a longer pause hidden in the
+  āyah before than the gap chosen); confirm each with `tools/peek.py`.
 * `tools/dequantize_onnx.py`: optional fp32 variant of the model (same accuracy here, slower).
 
 ## Licences

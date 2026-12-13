@@ -35,9 +35,21 @@ development fixture (`npm run dev:example`, the tests) shows it, playing
    nohup .venv/bin/python batch_align.py /path/to/encoded /path/to/timings > /path/to/timings/batch.log 2>&1 &
    ```
 
-3. **Listen** to the āyāt in `/path/to/timings/review.tsv`, `high` priority
-   first (typically under 1% of āyāt). Fix any wrong boundary in that sūrah's
-   `NNN.json` by hand.
+3. **Review.** Check the āyāt in `/path/to/timings/review.tsv`, `high`
+   priority first. What review of the first 61 sūrahs found:
+   * an āyah of letter names alone (الٓمٓ, حمٓ, طسٓمٓ …) is always flagged and
+     is almost always right: confirm it sits between the basmalah and a pause;
+   * a melodic opening (سَبَّحَ لِلَّهِ …) flags as a text mismatch and is right;
+   * the flags rarely catch the one real fault, an āyah that starts a word
+     late because the aligner chose a short gap over a longer pause inside the
+     āyah before. Find those with `tools/hidden_pause.py <audio> <NNN.json>`
+     and confirm each with `tools/peek.py`, the window starting inside the
+     hidden pause (about 1 in 1,000 boundaries);
+   * a steady low sound before a start, after edited-in silence, is room tone,
+     not his voice.
+
+   Fix a wrong boundary in that sūrah's `NNN.json` by hand, and say why in a
+   `corrections` list in the same file.
 
 4. **Write the timings** into the site:
 
