@@ -36,7 +36,7 @@ development fixture (`npm run dev:example`, the tests) shows it, playing
    ```
 
 3. **Review.** Check the āyāt in `/path/to/timings/review.tsv`, `high`
-   priority first. What review of the first 61 sūrahs found:
+   priority first. What review of all 114 sūrahs found:
    * an āyah of letter names alone (الٓمٓ, حمٓ, طسٓمٓ …) is always flagged and
      is almost always right: confirm it sits between the basmalah and a pause;
    * a melodic opening (سَبَّحَ لِلَّهِ …) flags as a text mismatch and is right;
@@ -45,6 +45,10 @@ development fixture (`npm run dev:example`, the tests) shows it, playing
      āyah before. Find those with `tools/hidden_pause.py <audio> <NNN.json>`
      and confirm each with `tools/peek.py`, the window starting inside the
      hidden pause (about 1 in 1,000 boundaries);
+   * the same fault once came from a ghunnah: the quiet nasal of an āyah's
+     first word (وَكُنَّا, 74:46) read as the pause before it, so the start
+     fell a second late. `tools/peek.py` from the real pause shows the word
+     beginning there;
    * a steady low sound before a start, after edited-in silence, is room tone,
      not his voice.
 
