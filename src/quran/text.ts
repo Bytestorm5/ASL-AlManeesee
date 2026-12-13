@@ -1,13 +1,14 @@
 /* The Qurʾān text, read at build time only (the pages import it; no client
-   bundle does): Tanzil's Uthmani text with its pause marks, rubʿ and sajdah
-   signs, kept verbatim in content/quran/quran-uthmani.txt with its notice.
+   bundle does): the King Fahd Glorious Qurʾān Printing Complex's Ḥafṣ text,
+   version 3.0, with its pause marks, rubʿ and sajdah signs, kept verbatim in
+   content/quran/kfgqpc-hafs.json (made from the Complex's own document by
+   tools/quran-text/kfgqpc.py, which only cuts it into āyāt). It is set in the
+   Complex's own typeface, which it is written for (src/styles/quran.css).
 
-   Tanzil writes the basmalah at the head of the first āyah of every sūrah
-   but al-Fātiḥah (where it is āyah 1) and al-Tawbah (which has none). The
-   muṣḥaf sets it on a line of its own above the sūrah, and so do the pages:
-   it is split off here, the āyah's own words left as they are. */
-import raw from '../../content/quran/quran-uthmani.txt?raw';
-import pages from '../../content/quran/pages.json';
+   The document sets the basmalah on a line of its own above every sūrah but
+   al-Fātiḥah (where it is āyah 1) and al-Tawbah (which has none), as the
+   muṣḥaf does, and so do the pages. */
+import data from '../../content/quran/kfgqpc-hafs.json';
 import { SURAHS } from './surahs.ts';
 
 export interface SurahText {
@@ -17,51 +18,41 @@ export interface SurahText {
   ayat: string[];
 }
 
-/** Tanzil's source line and terms of use, shown wherever the text is. */
+interface Source {
+  source: { name: string; url: string; version: string; file: string; sha256: string };
+  surahs: SurahText[];
+  pages: [number, number][];
+}
+const SOURCE = data as unknown as Source;
+
+/** Where the text comes from, shown wherever the text is. */
 export const TEXT_SOURCE = {
-  name: 'Tanzil Project',
-  url: 'https://tanzil.net',
-  version: 'Tanzil Quran Text (Uthmani, Version 1.1)',
-  license: 'Creative Commons Attribution 3.0',
+  name: SOURCE.source.name,
+  url: SOURCE.source.url,
+  version: SOURCE.source.version,
 };
 
-let parsed: SurahText[] | null = null;
+let checked = false;
 
-function parse(): SurahText[] {
-  const bySurah: string[][] = SURAHS.map(() => []);
-  for (const line of raw.split('\n')) {
-    const m = /^(\d+)\|(\d+)\|(.+)$/.exec(line.trim());
-    if (!m) continue;
-    const s = +m[1]!, a = +m[2]!;
-    const list = bySurah[s - 1];
-    if (!list || a !== list.length + 1) throw new Error(`quran-uthmani.txt: unexpected ${s}:${a}`);
-    list.push(m[3]!);
-  }
-  const fatihah1 = bySurah[0]?.[0];
-  if (!fatihah1) throw new Error('quran-uthmani.txt: no text');
-  return SURAHS.map((s, i) => {
-    const ayat = bySurah[i]!;
-    if (ayat.length !== s.ayat) throw new Error(`quran-uthmani.txt: sūrah ${s.n} has ${ayat.length} āyāt, expected ${s.ayat}`);
-    if (s.n === 1 || s.n === 9) return { basmalah: null, ayat };
-    /* the basmalah's four words, as this sūrah writes them: after a sūrah that
-       ends on a bāʾ (al-Sharḥ, al-ʿAlaq) Tanzil marks the bāʾ of بِسْمِ with a
-       shaddah, for the two joined in waṣl */
-    const words = ayat[0]!.split(' ');
-    const basmalah = words.slice(0, 4).join(' ');
-    if (basmalah.replace(/\u0651/g, '') !== fatihah1.replace(/\u0651/g, '')) throw new Error(`quran-uthmani.txt: sūrah ${s.n} does not open with the basmalah`);
-    return { basmalah, ayat: [words.slice(4).join(' '), ...ayat.slice(1)] };
+function check(): void {
+  if (SOURCE.surahs.length !== SURAHS.length) throw new Error(`kfgqpc-hafs.json: ${SOURCE.surahs.length} sūrahs`);
+  SURAHS.forEach((s, i) => {
+    const t = SOURCE.surahs[i]!;
+    if (t.ayat.length !== s.ayat) throw new Error(`kfgqpc-hafs.json: sūrah ${s.n} has ${t.ayat.length} āyāt, expected ${s.ayat}`);
+    if ((t.basmalah === null) !== (s.n === 1 || s.n === 9)) throw new Error(`kfgqpc-hafs.json: sūrah ${s.n}'s basmalah`);
   });
+  checked = true;
 }
 
 /** The text of sūrah n (1–114). */
 export function surahText(n: number): SurahText {
-  parsed ??= parse();
-  const t = parsed[n - 1];
+  if (!checked) check();
+  const t = SOURCE.surahs[n - 1];
   if (!t) throw new Error(`no sūrah ${n}`);
   return t;
 }
 
-/* The muṣḥaf's pages (the Madinah muṣḥaf's 604, from Tanzil's metadata):
-   where each one begins. The reading page breaks its text into paragraphs
-   there, so a reader who memorises by the page finds the same breaks. */
-export const PAGE_STARTS: readonly (readonly [number, number])[] = pages as [number, number][];
+/* The muṣḥaf's pages (the Complex's 604): where each one begins. The reading
+   page breaks its text into paragraphs there, so a reader who memorises by
+   the page finds the same breaks. */
+export const PAGE_STARTS: readonly (readonly [number, number])[] = SOURCE.pages;

@@ -103,7 +103,10 @@ To check a flagged āyah, listen to it, or print what the model hears:
    encoder may have heard EveryAyah, so treat the other-reciter numbers as optimistic).
 3. **Text.** Tanzil Uthmani, verbatim: it is the model's own vocabulary, so there is no lossy
    normalisation. The basmalah Tanzil puts in front of āyah 1 is removed. Tatweel before a dagger
-   alif is made optional, because the training text sometimes has it.
+   alif is made optional, because the training text sometimes has it. This is the aligner's text
+   only: the site shows the King Fahd Complex's (`content/quran/kfgqpc-hafs.json`). Both number the
+   āyāt the same way (the Kufan count, 6,236), and the timings are by āyah number, so they hold
+   for either.
 4. **Forced alignment.** A Viterbi over a CTC graph of the whole sūrah, banded to 2,048 states that
    follow the best state, so memory and time are linear in the audio length (al-Baqarah: 25 s, 0.4 GB).
    The graph adds:

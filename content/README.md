@@ -34,9 +34,14 @@ so a change to one is a deploy.
 
 | File | What | Source |
 | --- | --- | --- |
-| `quran/quran-uthmani.txt` | The Qurʾān's text, Uthmani script with pause marks, rubʿ and sajdah signs | Tanzil Project (tanzil.net), Tanzil Quran Text (Uthmani, Version 1.1), CC BY 3.0, downloaded with its marks options. Verbatim, notice included: its terms forbid changing it. The pages split the basmalah off each sūrah's first āyah to set it on its own line, as the muṣḥaf does. |
-| `quran/pages.json` | Where each of the Madinah muṣḥaf's 604 pages begins, [sūrah, āyah] | Tanzil's metadata (quran-data.xml), CC BY 3.0 |
+| `quran/kfgqpc-hafs.json` | The Qurʾān's text, Uthmani script with pause marks, rubʿ and sajdah signs; each sūrah's basmalah line; where each of the muṣḥaf's 604 pages begins, [sūrah, āyah] | The King Fahd Glorious Qurʾān Printing Complex, Madinah (qurancomplex.gov.sa/fonts): its Ḥafṣ package 3.0, `KFGQPC Hafs V30.docx` (the file records the document's SHA-256). Verbatim: `tools/quran-text/kfgqpc.py` only cuts the document into āyāt at its ۝ marks and reads its page breaks. |
 | `quran/recitation.json` | The Shaykh's recitation: where each sūrah's audio is and when each āyah begins and ends | Written by `scripts/quran-timings.ts` from `tools/quran-align`'s output, checked by ear where it flags an āyah |
+
+The text is set in the Complex's own typeface from the same package,
+`public/fonts/quran/KFGQPC-Hafs-V30.ttf` (`KFGQPC Hafs V30.ttf`, renamed
+only). Its licence, inside the font, lets anyone use, copy and distribute it
+free of charge, but not sell, modify or convert it: it is served exactly as
+published, never subset or turned into WOFF2.
 
 English house style for these texts: the familiar Arabic terms stay in
 Arabic rather than being translated, wherever the Arabic uses them: ṣalāh,

@@ -1,8 +1,10 @@
 /* The 114 sūrahs: their names, how many āyāt each has (in the Kufan count
    of Ḥafṣ ʿan ʿĀṣim, as in the Madinah muṣḥaf), whether it is Makkī or
-   Madanī, and the juzʾ it begins in. The counts, the Makkī/Madanī
-   classification and the juzʾ starts are Tanzil's metadata (tanzil.net,
-   quran-data.xml, CC BY 3.0); the names are written in this site's
+   Madanī, and the juzʾ it begins in. The counts are those of the King Fahd
+   Complex's text (content/quran/kfgqpc-hafs.json), and each juzʾ starts at
+   one of its rubʿ signs (۞) or at a sūrah's first āyah: tests/quran.test.ts
+   checks both against it. The Makkī/Madanī classification is the Madinah
+   muṣḥaf's, as its index gives it; the names are written in this site's
    transliteration and vowelling. */
 
 export interface Surah {

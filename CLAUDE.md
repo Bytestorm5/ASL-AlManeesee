@@ -50,10 +50,14 @@ shown list (`dist/_redirects`).
 ## The Qurʾān
 `/quran` and `/quran/<n>` (src/pages/quran*, src/quran/, src/client/quran/)
 play the Shaykh's recitation of the whole Qurʾān with the text following him
-āyah by āyah. The text is Tanzil's (content/quran/quran-uthmani.txt) and must
-stay verbatim; the timings are content/quran/recitation.json, made by
-tools/quran-align and scripts/quran-timings.ts. The section is hidden until
-the audio is uploaded; docs/quran-recitation.md has the whole pipeline.
+āyah by āyah. The text is the King Fahd Complex's Ḥafṣ text
+(content/quran/kfgqpc-hafs.json, made from its document by
+tools/quran-text/kfgqpc.py) and must stay verbatim; it is set in the
+Complex's typeface (public/fonts/quran/), which its licence forbids
+altering, so never subset or convert it. The timings are
+content/quran/recitation.json, made by tools/quran-align and
+scripts/quran-timings.ts. The section is hidden until the audio is
+uploaded; docs/quran-recitation.md has the whole pipeline.
 
 ## One reading page
 `src/pages/[poem].astro` + `src/client/reading/render.ts` render every matn.

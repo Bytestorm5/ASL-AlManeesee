@@ -96,6 +96,8 @@ function redirectsFile(quranPreviewing: boolean): string {
 function precacheable(url: string): boolean {
   if (url === '/sw.js' || url.startsWith(ADMIN_PATH) || url.startsWith('/pdf/') || url === '/404') return false;
   if (/^\/quran\/\d+$/.test(url) || (url === '/quran' && !SHOWN_QURAN)) return false;
+  // the Qurʾān's typeface: only once the Qurʾān is shown (a reader who opens it keeps it anyway)
+  if (url.startsWith('/fonts/quran/') && !SHOWN_QURAN) return false;
   if (/^\/_(headers|redirects)$/.test(url) || /\.(md|map|txt|xml)$/.test(url)) return false;
   if (url.endsWith('.json') && !url.endsWith('.webmanifest')) return false;
   const drafts = new Set(ALL_POEMS.filter((p) => p.draft).map((p) => '/' + p.id));

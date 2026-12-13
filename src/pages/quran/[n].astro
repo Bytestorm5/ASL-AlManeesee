@@ -1,8 +1,8 @@
 ---
 /* /quran/<n> — one sūrah: its text, set as the muṣḥaf sets it (the basmalah
    on its own line, the āyāt running on, a paragraph to each page of the
-   Madinah muṣḥaf), and the Shaykh's recitation of it with the text following
-   him (src/client/quran/player.ts). The sūrah's timings ride in the page as
+   King Fahd Complex's muṣḥaf), and the Shaykh's recitation of it with the
+   text following him (src/client/quran/player.ts). The sūrah's timings ride in the page as
    JSON, so a page saved for offline plays with nothing else to fetch.
 
    Built for every sūrah while the Qurʾān section is shown; a sūrah not yet
@@ -122,7 +122,7 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
     {prev ? <a class="qr-nav-a prev" href={surahHref(prev.n)}><small>Sūrah {prev.n}</small>{prev.en}</a> : <span></span>}
     {next ? <a class="qr-nav-a next" href={surahHref(next.n)}><small>Sūrah {next.n}</small>{next.en}</a> : <span></span>}
   </nav>
-  <p class="qr-src">The Qurʾān’s text: <a href={TEXT_SOURCE.url} rel="noopener">{TEXT_SOURCE.name}</a>, {TEXT_SOURCE.version}, used unmodified under its terms.</p>
+  <p class="qr-src">The Qurʾān’s text and its typeface: <a href={TEXT_SOURCE.url} rel="noopener">{TEXT_SOURCE.name}</a> ({TEXT_SOURCE.version}), both used unmodified.</p>
   {data && <script type="application/json" id="qrData" set:html={json}></script>}
 </main>
 

@@ -4,14 +4,20 @@
    mode follows from them, with the few overrides in theme.css. */
 @font-face{font-family:'Scheherazade New';font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ScheherazadeNew.woff2") format("woff2");}
 @font-face{font-family:'Scheherazade New';font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ScheherazadeNewB.woff2") format("woff2");}
+/* The Qurʾān's own typeface: the King Fahd Complex's Uthmanic Ḥafṣ, which its
+   text (content/quran/kfgqpc-hafs.json) is written for. Its licence allows it
+   to be used and passed on but never altered, so the file is served exactly
+   as the Complex publishes it (no WOFF2, no subset). Its letters sit smaller
+   in the em than Scheherazade's, hence the larger sizes below. */
+@font-face{font-family:'KFGQPC Hafs';font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/quran/KFGQPC-Hafs-V30.ttf") format("truetype");}
 
-.qr{--qr-fs:1.72rem; --qr-max:760px}
-.qr[data-size="s"]{--qr-fs:1.42rem}
-.qr[data-size="l"]{--qr-fs:2.15rem}
+.qr{--qr-fs:1.95rem; --qr-max:760px}
+.qr[data-size="s"]{--qr-fs:1.6rem}
+.qr[data-size="l"]{--qr-fs:2.4rem}
 @media (min-width:700px){
-  .qr{--qr-fs:1.95rem}
-  .qr[data-size="s"]{--qr-fs:1.6rem}
-  .qr[data-size="l"]{--qr-fs:2.45rem}
+  .qr{--qr-fs:2.2rem}
+  .qr[data-size="s"]{--qr-fs:1.8rem}
+  .qr[data-size="l"]{--qr-fs:2.75rem}
 }
 .qr .gbar-inner{gap:10px}
 .qr-bar-t{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -48,7 +54,7 @@ main#qrMain{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
 .qr-btn.confirm{color:var(--err-text); background:var(--err-bg); border-color:transparent}
 
 /* ── the text ── */
-.qr-text{font-family:"Scheherazade New","Amiri",serif; font-size:var(--qr-fs); line-height:2.3; color:var(--ink);
+.qr-text{font-family:"KFGQPC Hafs","Scheherazade New","Amiri",serif; font-size:var(--qr-fs); line-height:2.2; color:var(--ink);
   margin-top:18px; font-feature-settings:normal}
 .qr-basmalah{text-align:center; margin:0 0 .35em; font-size:1.08em; border-radius:.4em; transition:background .25s}
 .qr-pg{margin:0; text-align:justify; text-align-last:start}
@@ -230,7 +236,7 @@ main#qrMain{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
   text-decoration:none; color:var(--ink); padding:10px 6px}
 @media (hover:hover){.qi-mark a:hover{background:var(--surface-2)}}
 .qi-mark a:focus-visible{outline:2px solid var(--focus); outline-offset:-2px; border-radius:8px}
-.qi-snip{display:block; font-family:"Scheherazade New","Amiri",serif; font-size:1.18rem; line-height:1.6; color:var(--ink-soft);
+.qi-snip{display:block; font-family:"KFGQPC Hafs","Scheherazade New","Amiri",serif; font-size:1.32rem; line-height:1.6; color:var(--ink-soft);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right}
 .qi-unmark{flex:0 0 auto; width:40px; height:40px; display:grid; place-items:center; cursor:pointer; border:0; border-radius:50%;
   background:transparent; color:var(--sage); -webkit-tap-highlight-color:transparent}
@@ -266,7 +272,7 @@ main#qrMain{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
 .qb-en{display:block; font-size:.76rem; font-weight:600}
 .qb-en b{font-weight:700}
 .qb-en i{font-style:normal; font-weight:700; font-size:.62rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gilt-deep); margin-left:4px}
-.qb-snip{display:block; font-family:"Scheherazade New","Amiri",serif; font-size:1.05rem; line-height:1.55; color:var(--ink-soft);
+.qb-snip{display:block; font-family:"KFGQPC Hafs","Scheherazade New","Amiri",serif; font-size:1.18rem; line-height:1.55; color:var(--ink-soft);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right}
 .qb-empty{margin:0; padding:16px 14px; font-size:.76rem; line-height:1.55; color:var(--ink-soft); text-align:center}
 .qb-all{flex:0 0 auto; display:block; padding:11px 14px; border-top:1px solid var(--paper-edge); font-size:.74rem; font-weight:700;
