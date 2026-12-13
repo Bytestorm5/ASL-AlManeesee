@@ -1,6 +1,7 @@
 /* Tapping an āyah of a sūrah's page opens a small menu: play from it and
-   repeat it (where the sūrah is recited), bookmark it, copy it. Bookmarked
-   āyāt carry a ribbon after their number. Used by the player
+   repeat it (where the sūrah is recited), bookmark it, copy it. A bookmarked
+   āyah's end sign is highlighted (.ay.bm in quran.css); nothing is added to
+   the text itself. Used by the player
    (src/client/quran/player.ts) and, on a sūrah with no recitation yet, on
    its own (src/client/quran/position.ts). */
 import { esc } from '../page.ts';
@@ -18,22 +19,16 @@ const ICONS = {
 /** The āyah's own words, without its number. */
 export function ayahText(el: HTMLElement): string {
   const clone = el.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('.an, .bm-mark').forEach((x) => x.remove());
+  clone.querySelectorAll('.an').forEach((x) => x.remove());
   return (clone.textContent || '').replace(/ /g, ' ').trim();
 }
 
-/** Show or hide the ribbon on one āyah. */
+/** Mark one āyah as bookmarked, or not: its end sign is highlighted. */
 export function showMark(el: HTMLElement, on: boolean): void {
   el.classList.toggle('bm', on);
-  const have = el.querySelector('.bm-mark');
-  if (on && !have) {
-    const m = document.createElement('span');
-    m.className = 'bm-mark';
-    m.setAttribute('role', 'img');
-    m.setAttribute('aria-label', 'bookmarked');
-    m.innerHTML = ICONS.marked;
-    el.appendChild(m);
-  } else if (!on && have) have.remove();
+  const sign = el.querySelector('.an');
+  if (on) sign?.setAttribute('title', 'Bookmarked');
+  else sign?.removeAttribute('title');
 }
 
 export interface AyahMenuOptions {
@@ -47,7 +42,7 @@ export interface AyahMenuOptions {
   bottomInset?: () => number;
 }
 
-/** Wire one sūrah's text: its ribbons now, and its menu on every tap. */
+/** Wire one sūrah's text: its bookmarks now, and its menu on every tap. */
 export function wireAyahMenu(main: HTMLElement, o: AyahMenuOptions): void {
   for (const el of main.querySelectorAll<HTMLElement>('.ay')) showMark(el, isBookmarked(o.s, Number(el.dataset.a)));
   let pop: HTMLElement | null = null;

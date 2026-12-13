@@ -210,9 +210,18 @@ main#qrMain{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
 /* the save button alone shows only where saving is possible */
 .qr-acts[data-save]:not(:has(.qr-btn:not([hidden]))){display:none}
 
-/* bookmarks: the ribbon after a bookmarked āyah's number */
-.bm-mark{display:inline-block; width:.5em; height:.62em; margin-inline-start:.06em; vertical-align:.42em; color:var(--madder); line-height:0}
-.bm-mark svg{width:100%; height:100%; display:block}
+/* bookmarks: a bookmarked āyah's end sign is set on an accent disc. Nothing is
+   added to the text (a mark of the reader's is not part of the rasm), and the
+   disc is drawn behind the sign without taking any room, so no line moves.
+   It sits on the sign's own centre: .92em down from the top of its box,
+   a little right of the middle. */
+.ay.bm .an{position:relative; z-index:0; color:var(--on-accent)}
+.ay.bm .an::before{content:""; position:absolute; z-index:-1; left:50%; top:.92em; width:.98em; height:1.06em;
+  transform:translate(-52%,-50%); border-radius:50%; background:var(--madder)}
+@media (forced-colors:active){
+  .ay.bm .an{forced-color-adjust:none; color:HighlightText}
+  .ay.bm .an::before{background:Highlight}
+}
 /* "You stopped at āyah 45 · From the beginning", in the player */
 .qp-link{cursor:pointer; border:0; background:transparent; padding:2px 0; color:var(--madder); font:inherit; font-weight:700;
   text-decoration:underline; text-underline-offset:2px; -webkit-tap-highlight-color:transparent}

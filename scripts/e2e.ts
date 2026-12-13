@@ -136,7 +136,7 @@ try {
     await page.click('#a2');
     await page.click('.qr-pop [data-p="mark"]');
     await open(page, '/quran/112');
-    check(await page.locator('#a2 .bm-mark').count() === 1, 'a bookmarked āyah keeps its ribbon');
+    check(await page.locator('#a2.bm').count() === 1 && await page.locator('.qr-text .ay svg').count() === 0, 'a bookmarked āyah keeps its end sign highlighted, with nothing added to the text');
     await page.click('#qrBmBtn');
     check(await page.locator('#qrBmN').textContent() === '1' && await page.locator('.qb-row').count() === 1, 'the top bar’s ribbon button lists every bookmark');
     await page.keyboard.press('Escape');
