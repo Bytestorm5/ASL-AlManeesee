@@ -1,8 +1,8 @@
 ---
 /* /quran — the Shaykh's recitation of the whole Qurʾān: every sūrah, with
    "continue listening" and a search box (src/client/quran/list.ts). One list
-   of the 114, with a heading where each juzʾ begins; a sūrah opens on its
-   own page (/quran/<n>). While the section is hidden this page forwards to
+   at a time behind a switch: the 114, with a heading where each juzʾ begins,
+   or the reader's bookmarks; a sūrah opens on its own page (/quran/<n>). While the section is hidden this page forwards to
    Home, or, once the recitation has a sūrah, is served for preview, noindex
    and linked from nowhere (integrations/site-output.ts). */
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -44,6 +44,15 @@ const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECI
 </header>
 
 <main class="qi">
+  <div class="qi-tabs" role="tablist" aria-label="The Qurʾān">
+    <button type="button" role="tab" id="qiTabSurahs" aria-controls="qiSurahs" aria-selected="true" data-tab="surahs">Sūrahs</button>
+    <button type="button" role="tab" id="qiTabMarks" aria-controls="qiMarks" aria-selected="false" tabindex="-1" data-tab="marks">Bookmarks<i class="qi-tab-n" id="qiMarkCount" hidden></i></button>
+  </div>
+  <div id="qiMarks" role="tabpanel" aria-labelledby="qiTabMarks" hidden>
+    <ul class="qi-marks" id="qiMarkList"></ul>
+    <p class="qi-none" id="qiMarksNone">No bookmarks yet. Tap an āyah in any sūrah and choose <b>Bookmark this āyah</b>; it will be listed here.</p>
+  </div>
+  <div id="qiSurahs" role="tabpanel" aria-labelledby="qiTabSurahs">
   <div class="qi-find" role="search">
     <input id="qiFind" type="search" placeholder="Find a sūrah by name or number" aria-label="Find a sūrah by name or number" autocomplete="off" enterkeyhint="search">
   </div>
@@ -56,7 +65,7 @@ const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECI
             <span class="qi-n">{s.n}</span>
             <span class="qi-t">
               <span class="qi-en">{s.en}{s.meaning !== s.en && <span class="qr-mean-i"> · {s.meaning}</span>}</span>
-              <span class="qi-m">{meta}<span class="qi-saved" hidden> · <span class="ok">saved</span></span></span>
+              <span class="qi-m">{meta}<span class="qi-at" hidden></span><span class="qi-saved" hidden> · <span class="ok">saved</span></span></span>
             </span>
             <span class="qi-ar" lang="ar" dir="rtl">{s.ar}</span>
           </a>
@@ -65,6 +74,7 @@ const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECI
     ))}
   </ol>
   <p class="qi-none" id="qiNone" hidden>No sūrah by that name or number.</p>
+  </div>
 </main>
 </div>
 <script>import '../client/entries/quran.ts';</script>

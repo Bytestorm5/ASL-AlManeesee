@@ -1,6 +1,7 @@
-/* What the Qurʾān pages keep on the device: where the reader last listened,
-   and how they like to listen. Both live in localStorage, like the rest of
-   the reader's progress; nothing leaves the device. */
+/* What the Qurʾān pages keep on the device: where the reader stopped (the
+   last sūrah, and in each sūrah its āyah), the āyāt they bookmarked, and how
+   they like to listen. All in localStorage, like the rest of the reader's
+   progress; nothing leaves the device. */
 import { lsJSON, lsSet } from '../page.ts';
 
 /** Where the reader last was: sūrah (and its name), āyah, and when. */
@@ -17,6 +18,60 @@ export function setLast(s: number, a: number, en?: string): void {
 /** The link back to it. */
 export function lastHref(l: QuranLast): string {
   return `/quran/${l.s}` + (l.a > 1 ? `#a${l.a}` : '');
+}
+
+/* Where the reader stopped in each sūrah: the āyah last heard, or read down
+   to. A sūrah opens there again; hearing it to its end clears it. */
+export interface QuranPosition { a: number; at: number }
+const POS_KEY = 'asl-quran-pos';
+export function getPositions(): Record<string, QuranPosition> {
+  const v = lsJSON<Record<string, QuranPosition>>(POS_KEY);
+  const out: Record<string, QuranPosition> = {};
+  if (v && typeof v === 'object') {
+    for (const [k, p] of Object.entries(v)) if (p && Number.isInteger(p.a) && p.a >= 1) out[k] = p;
+  }
+  return out;
+}
+export function getPosition(s: number): QuranPosition | null {
+  return getPositions()[String(s)] ?? null;
+}
+export function setPosition(s: number, a: number): void {
+  const all = getPositions();
+  if (a <= 1) delete all[String(s)]; else all[String(s)] = { a, at: Date.now() };
+  lsSet(POS_KEY, JSON.stringify(all));
+}
+export function clearPosition(s: number): void {
+  setPosition(s, 0);
+}
+
+/* Bookmarked āyāt, in the order of the muṣḥaf. Each keeps its sūrah's name
+   and its opening words, so a list can show them without the text. */
+export interface QuranBookmark { s: number; a: number; en: string; text: string; at: number }
+const BM_KEY = 'asl-quran-bm';
+export function getBookmarks(): QuranBookmark[] {
+  const v = lsJSON<QuranBookmark[]>(BM_KEY);
+  return (Array.isArray(v) ? v : [])
+    .filter((b) => b && Number.isInteger(b.s) && b.s >= 1 && b.s <= 114 && Number.isInteger(b.a) && b.a >= 1)
+    .sort((x, y) => x.s - y.s || x.a - y.a);
+}
+export function isBookmarked(s: number, a: number): boolean {
+  return getBookmarks().some((b) => b.s === s && b.a === a);
+}
+export function addBookmark(b: Omit<QuranBookmark, 'at'>): void {
+  const all = getBookmarks().filter((x) => !(x.s === b.s && x.a === b.a));
+  all.push({ ...b, at: Date.now() });
+  lsSet(BM_KEY, JSON.stringify(all));
+}
+export function removeBookmark(s: number, a: number): void {
+  lsSet(BM_KEY, JSON.stringify(getBookmarks().filter((x) => !(x.s === s && x.a === a))));
+}
+export function bookmarkHref(b: { s: number; a: number }): string {
+  return `/quran/${b.s}#a${b.a}`;
+}
+/** The opening words of an āyah, for a list: up to `words` words. */
+export function openingWords(text: string, words = 7): string {
+  const w = text.replace(/\u00A0/g, ' ').trim().split(/\s+/);
+  return w.slice(0, words).join(' ') + (w.length > words ? ' …' : '');
 }
 
 /** How the reader listens. */

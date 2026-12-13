@@ -133,6 +133,13 @@ try {
     await page.waitForTimeout(800);
     check(await page.locator('#a3.on').count() === 1, 'tapping an āyah plays from it');
     await page.click('.qp-main');
+    await page.click('#a2');
+    await page.click('.qr-pop [data-p="mark"]');
+    await open(page, '/quran/112');
+    check(await page.locator('#a2 .bm-mark').count() === 1, 'a bookmarked āyah keeps its ribbon');
+    check(await page.locator('#qpMsg').textContent().then((t) => /stopped at āyah/.test(t ?? '')), 'a sūrah opens where the reader stopped');
+    await open(page, '/quran#bookmarks');
+    check(await page.locator('.qi-mark').count() === 1, 'the Bookmarks tab lists it');
     problems = await open(page, '/quran/2');
     check(problems.length === 0 && await page.locator('.ay').count() === 286, `a sūrah with no recording yet is its text alone (286 āyāt) ${problems.join(' | ')}`);
     const map = await (await fetch(`${ORIGIN}/sitemap.xml`)).text();

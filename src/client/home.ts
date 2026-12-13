@@ -9,7 +9,7 @@
    draw. */
 import { baytLabel, baytRef, esc, listedPoems, lsGet, lsJSON, lsSet, poemHref } from './page.ts';
 import { SECTIONS, SHOWN_LISTS } from '../config/sections.ts';
-import { getLast, lastHref } from './quran/store.ts';
+import { bookmarkHref, getBookmarks, getLast, lastHref } from './quran/store.ts';
 
 interface MatnMeta { en: string; cls: string }
 /** asl-mz-prog-<id>, written by memorize mode. s: 1 = learning, 2 = memorized. */
@@ -184,17 +184,19 @@ export function init(): void {
   }
 }
 
-// ---- bookmarks across all mutūn ----
+// ---- bookmarks across all mutūn, then the Qurʾān's ----
+type Mark = { poem: string; n: number } | { s: number; a: number; en: string };
 function bookmarksCard(META: Record<string, MatnMeta>): void {
   const wrapEl = document.getElementById('bmWrap');
   if (!wrapEl) return;
-  const marks: { poem: string; n: number }[] = [];
+  const marks: Mark[] = [];
   for (const p of listedPoems()) {
     const arr = lsJSON<unknown>('asl-bm-' + p.id);
     if (Array.isArray(arr)) {
       arr.map(Number).filter((n) => n > 0).sort((a, b) => a - b).forEach((n) => marks.push({ poem: p.id, n }));
     }
   }
+  for (const b of getBookmarks()) marks.push({ s: b.s, a: b.a, en: b.en });
   if (!marks.length) return;
   // Collapsed by default, and only the first few rows once opened: a list
   // this long sits right above the matn list.
@@ -204,7 +206,15 @@ function bookmarksCard(META: Record<string, MatnMeta>): void {
   card.innerHTML = '<button type="button" class="bm-head" aria-expanded="false">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg>' +
     'Your bookmarks<span class="bm-count">' + marks.length + '</span><span class="bm-chev" aria-hidden="true">▾</span></button>';
-  function rowFor(m: { poem: string; n: number }): HTMLAnchorElement {
+  function rowFor(m: Mark): HTMLAnchorElement {
+    if ('s' in m) {
+      const q = document.createElement('a');
+      q.className = 'bm-row bm-quran';
+      q.href = bookmarkHref(m);
+      q.innerHTML = '<span class="bm-dot"></span><span class="bm-body">' +
+        '<span class="bm-t"><b>The Qurʾān</b> · ' + esc(m.en) + ' ' + m.s + ':' + m.a + '</span></span><span class="bm-n">' + m.a + '</span>';
+      return q;
+    }
     const meta = META[m.poem]!;
     const ch = chapterOf(m.poem, m.n);
     const a = document.createElement('a');

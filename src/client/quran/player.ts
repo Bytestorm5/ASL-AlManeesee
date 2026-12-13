@@ -13,7 +13,9 @@
    every frame while the page is visible, and on its own timeupdate events
    (and a timer for the next boundary) while it is not. */
 import { esc } from '../page.ts';
-import { EACH, RATES, getPrefs, setLast, setPrefs, type QuranPrefs } from './store.ts';
+import { EACH, RATES, clearPosition, getPrefs, setLast, setPosition, setPrefs, type QuranPrefs } from './store.ts';
+import { wireAyahMenu } from './ayah-menu.ts';
+import { resumeAyah, showAyah, trackReading } from './position.ts';
 import * as offline from './offline.ts';
 
 interface SurahData {
@@ -36,12 +38,6 @@ const LEAD = 0.12;
 /** After an āyah's last sound, this much of its silence is kept before a repeat or a pause. */
 const TAIL = 0.25;
 
-const ICONS = {
-  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
-  loop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>',
-  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-};
 
 function fmt(sec: number): string {
   if (!isFinite(sec) || sec < 0) sec = 0;
@@ -57,8 +53,20 @@ export function init(): void {
   wireTextSize(root, prefs);
 
   const player = document.getElementById('qrPlayer');
-  if (!player || !document.getElementById('qrData')) return; // a sūrah not recited yet: text only
+  if (!player || !document.getElementById('qrData')) { textOnly(); return; } // a sūrah not recited yet
   new Player(root, player, prefs).start();
+}
+
+/** A sūrah with no recitation yet: its menu (bookmark, copy) and its kept place. */
+function textOnly(): void {
+  const main = document.getElementById('qrMain');
+  if (!main) return;
+  const s = Number(main.dataset.s);
+  const en = document.getElementById('qrBarT')?.textContent?.trim() || '';
+  wireAyahMenu(main, { s, en });
+  const r = resumeAyah(s);
+  if (r?.from === 'kept') showAyah(main, r.a);
+  trackReading(() => ({ main, s }), () => false);
 }
 
 /** The "Aa" button: three text sizes, kept on the device. */
@@ -140,9 +148,26 @@ class Player {
     this.wireMediaSession();
     this.showRate();
     this.paint(0);
-    // #a12: start from that āyah when Listen is pressed
-    const m = /^#a(\d+)$/.exec(location.hash);
-    if (m) this.cue(Math.min(+m[1]!, this.d.ayat), false);
+    // #a12, or where the reader stopped: ready to play from there
+    const r = resumeAyah(this.d.s);
+    if (r) {
+      this.cue(Math.min(r.a, this.d.ayat), false);
+      if (r.from === 'kept') this.offerRestart(r.a);
+    }
+    trackReading(() => ({ main: this.main, s: this.d.s }), () => this.loaded);
+  }
+
+  /** "You stopped at āyah 45 · From the beginning". */
+  private offerRestart(a: number): void {
+    this.els.msg.innerHTML = `You stopped at āyah ${a} · <button type="button" class="qp-link" data-act="restart">From the beginning</button>`;
+    this.els.msg.classList.add('calm');
+    this.els.msg.hidden = false;
+  }
+  private restart(): void {
+    clearPosition(this.d.s);
+    this.say('');
+    this.cue(this.d.intro || this.basmalah ? 0 : 1, !this.audio.paused);
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   /* ── the sūrah in the page ───────────────────────────────────────────── */
@@ -156,7 +181,13 @@ class Player {
     this.handled = -1;
     this.loop = null;
     this.updateLoopBtn();
-    this.main.addEventListener('click', (e) => this.onTextClick(e));
+    wireAyahMenu(this.main, {
+      s: this.d.s,
+      en: this.d.en,
+      onPlay: (a) => { this.loop = null; this.updateLoopBtn(); this.cue(a, true); },
+      onRepeat: (a) => { this.loop = { from: a, to: a }; this.updateLoopBtn(); this.cue(a, true); },
+      bottomInset: () => this.player.offsetHeight || 0,
+    });
     this.wireSave();
   }
 
@@ -326,8 +357,15 @@ class Player {
       if (this.gapTimer) return;
       if (this.audio.currentTime < this.d.dur - 0.1) { void this.audio.play().catch(() => undefined); return; }
     }
+    clearPosition(this.d.s); // heard to its end: next time it starts from the beginning
     if (this.prefs.cont && this.d.next) { void this.goNext(); return; }
     this.paintState();
+  }
+
+  /** Where the reader is: the last sūrah overall, and this sūrah's place. */
+  private keepPlace(a: number): void {
+    setLast(this.d.s, a, this.d.en);
+    setPosition(this.d.s, a);
   }
   /** Load the next sūrah into this page and carry on. */
   private async goNext(): Promise<void> {
@@ -390,7 +428,7 @@ class Player {
         : `${esc(this.d.en)} · ${opening ? 'The opening' : 'Ready'}`;
       this.updateLoopBtn();
       if (a > 0 && !this.audio.paused) { this.follow(a); this.updateMediaMeta(a); }
-      if (a > 0 && this.loaded && Date.now() - this.lastSaved > 1500) { setLast(this.d.s, a, this.d.en); this.lastSaved = Date.now(); }
+      if (a > 0 && this.loaded && Date.now() - this.lastSaved > 1500) { this.keepPlace(a); this.lastSaved = Date.now(); }
     } else if (a > 0) this.keepReadingPoint(t);
     this.els.time.textContent = fmt(t) + ' / ' + fmt(this.d.dur);
     if (!this.seekDragging) this.els.seek.value = String(Math.round((t / this.d.dur) * 1000));
@@ -505,7 +543,7 @@ class Player {
       if (this.cur > 0) this.follow(this.cur);
     });
     au.addEventListener('playing', () => { this.player.classList.remove('waiting'); this.paintState(); this.armBoundary(); this.say(''); });
-    au.addEventListener('pause', () => { this.paintState(); clearTimeout(this.boundaryTimer); if (this.cur > 0) setLast(this.d.s, this.cur, this.d.en); });
+    au.addEventListener('pause', () => { this.paintState(); clearTimeout(this.boundaryTimer); if (this.cur > 0 && !this.audio.ended) this.keepPlace(this.cur); });
     au.addEventListener('waiting', () => this.player.classList.add('waiting'));
     au.addEventListener('seeking', () => { this.seeking = true; });
     au.addEventListener('seeked', () => { this.seeking = false; this.tick(); this.armBoundary(); this.updatePosition(); });
@@ -533,6 +571,7 @@ class Player {
       else if (act === 'next') this.step(1);
       else if (act === 'loop') this.toggleLoop();
       else if (act === 'opts') this.openOptions();
+      else if (act === 'restart') this.restart();
     });
     const seek = this.els.seek;
     seek.addEventListener('input', () => {
@@ -560,77 +599,6 @@ class Player {
     }
     this.updateLoopBtn();
     this.armBoundary();
-  }
-
-  /* ── tapping an āyah ─────────────────────────────────────────────────── */
-  private pop: HTMLElement | null = null;
-  private onTextClick(e: MouseEvent): void {
-    const el = (e.target as Element).closest<HTMLElement>('.ay');
-    if (!el || !this.main.contains(el)) return;
-    const sel = getSelection();
-    if (sel && !sel.isCollapsed && sel.toString().trim()) return; // selecting text, not tapping
-    const a = Number(el.dataset.a);
-    if (!a) return;
-    this.openPop(el, a, e.clientX, e.clientY, e.detail === 0);
-  }
-  private closePop(): void {
-    this.pop?.remove();
-    this.pop = null;
-    this.main.querySelector('.ay.pick')?.classList.remove('pick');
-  }
-  private openPop(el: HTMLElement, a: number, x: number, y: number, byKeyboard: boolean): void {
-    this.closePop();
-    el.classList.add('pick');
-    const pop = document.createElement('div');
-    pop.className = 'qr-pop';
-    pop.setAttribute('role', 'menu');
-    pop.innerHTML = `<div class="qr-pop-t">${esc(this.d.en)} ${this.d.s}:${a}</div>`
-      + `<button type="button" role="menuitem" data-p="play">${ICONS.play}Play from here</button>`
-      + `<button type="button" role="menuitem" data-p="loop">${ICONS.loop}Repeat this āyah</button>`
-      + `<button type="button" role="menuitem" data-p="copy">${ICONS.copy}Copy the āyah</button>`;
-    document.body.appendChild(pop);
-    const w = pop.offsetWidth, h = pop.offsetHeight;
-    const left = Math.max(10, Math.min(x - w / 2, innerWidth - w - 10));
-    const below = y + 18 + h < innerHeight - (this.player.offsetHeight || 0);
-    pop.style.left = left + scrollX + 'px';
-    pop.style.top = (below ? y + 18 : y - h - 18) + scrollY + 'px';
-    this.pop = pop;
-    if (byKeyboard) pop.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
-    pop.addEventListener('click', (ev) => {
-      const b = (ev.target as Element).closest<HTMLElement>('[data-p]');
-      if (!b) return;
-      ev.stopPropagation();
-      const what = b.dataset.p;
-      if (what === 'play') { this.closePop(); this.loop = null; this.updateLoopBtn(); this.cue(a, true); }
-      else if (what === 'loop') { this.closePop(); this.loop = { from: a, to: a }; this.updateLoopBtn(); this.cue(a, true); }
-      else if (what === 'copy') { void this.copyAyah(el, a, b); }
-    });
-    const away = (ev: Event) => {
-      if (this.pop && ev.target instanceof Node && this.pop.contains(ev.target)) return;
-      if (ev.type === 'keydown' && (ev as KeyboardEvent).key !== 'Escape') return;
-      this.closePop();
-      removeEventListener('pointerdown', away, true);
-      removeEventListener('keydown', away, true);
-      removeEventListener('scroll', away, true);
-    };
-    setTimeout(() => {
-      addEventListener('pointerdown', away, true);
-      addEventListener('keydown', away, true);
-      addEventListener('scroll', away, true);
-    }, 0);
-  }
-  private async copyAyah(el: HTMLElement, a: number, btn: HTMLElement): Promise<void> {
-    const clone = el.cloneNode(true) as HTMLElement;
-    clone.querySelector('.an')?.remove();
-    const text = (clone.textContent || '').replace(/ /g, ' ').trim();
-    const line = `${text} ﴿${a}﴾\n— ${this.d.en} ${this.d.s}:${a}`;
-    try {
-      await navigator.clipboard.writeText(line);
-      btn.innerHTML = ICONS.check + 'Copied';
-    } catch {
-      btn.textContent = 'Could not copy';
-    }
-    setTimeout(() => this.closePop(), 900);
   }
 
   /* ── listening options ───────────────────────────────────────────────── */

@@ -5,7 +5,7 @@
    app-style top bar + bottom tab navigation. */
 import { SITE } from '../config/site.ts';
 import { SHOWN_SECTIONS, isListSection, isQuranSection, isTextSection, type ListSectionId, type SectionId, type TextSectionId } from '../config/sections.ts';
-import { getLast, lastHref } from './quran/store.ts';
+import { bookmarkHref, getBookmarks, getLast, lastHref } from './quran/store.ts';
 import { countOf, lectureDate, lectureHref, lectureKind, lecturesIn } from '../lectures/index.ts';
 import { getPoem, sectionOf } from '../poems/index.ts';
 import type { AslOfflineStatus } from './globals.d.ts';
@@ -945,9 +945,12 @@ function shell(): void {
   function openMarginaliaSheet(): void {
     if (margSheet) { closeMargSheet(); return; }
     const entries = marginaliaEntries();
+    const quranMarks = getBookmarks();
     let body: string;
-    if (!entries.length) {
+    if (!entries.length && !quranMarks.length) {
       body = '<div class="as-empty">No bookmarks or notes yet.<br>Tap a verse’s ribbon to bookmark it, or its pencil to add a note — they’ll show up here.</div>';
+    } else if (!entries.length) {
+      body = '';
     } else {
       body = entries.map((e) => {
         const snippet = e.note ? '<span class="as-marg-note">' + esc(e.note.slice(0, 90)) + '</span>' : '';
@@ -958,6 +961,12 @@ function shell(): void {
           '</a>';
       }).join('');
     }
+    // the Qurʾān's bookmarks, after the mutūn's, in the same list
+    body += quranMarks.map((b) =>
+      '<a class="as-marg-row" href="' + esc(bookmarkHref(b)) + '">' +
+      '<span class="as-marg-ic">' + MARG_IC + '</span>' +
+      '<span class="as-marg-body"><span class="as-marg-t"><b>The Qurʾān</b> · ' + esc(b.en) + ' ' + b.s + ':' + b.a + '</span>' +
+      '<span class="as-marg-note" lang="ar" dir="rtl">' + esc(b.text) + '</span></span></a>').join('');
     const s = makeSheet('Marginalia — your bookmarks and notes',
       '<div class="as-grip"></div><div class="as-head">Marginalia</div>' + body, 'marginalia');
     margSheet = s;
