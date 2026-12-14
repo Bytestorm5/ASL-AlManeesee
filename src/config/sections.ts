@@ -16,7 +16,6 @@
    whole Qurʾān, heard sūrah by sūrah with the text following him
    (src/quran/, pages /quran and /quran/<n>). */
 import type { LectureKind } from '../lectures/types.ts';
-import { WITH_EXAMPLE } from './example.ts';
 
 export type TextSectionId = 'mutun' | 'shuruh';
 export type ListSectionId = 'khutab' | 'kutub' | 'lectures';
@@ -77,10 +76,6 @@ export const SECTIONS: readonly Section[] = [
     arShort: 'الْقُرْآنُ',
     en: 'The Qurʾān',
     short: 'Qurʾān',
-    /* Until the Shaykh's recitation is uploaded (content/quran/recitation.json);
-       remove this line then. A build with the development fixtures shows it,
-       so it can be worked on and tested first. */
-    hidden: !WITH_EXAMPLE,
     lead: 'The whole Qurʾān in the Shaykh’s recitation, Ḥafṣ ʿan ʿĀṣim, with the text following him āyah by āyah.',
     empty: {
       title: 'His recitation is being prepared',

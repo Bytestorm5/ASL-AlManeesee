@@ -77,8 +77,7 @@ Each quarter of a ḥizb is named in the page's outer margin
 begins one); the text's ۞ is drawn over in CSS, never replaced.
 The timings are
 content/quran/recitation.json, made by tools/quran-align and
-scripts/quran-timings.ts. The section is hidden until the audio is
-uploaded; docs/quran-recitation.md has the whole pipeline.
+scripts/quran-timings.ts; docs/quran-recitation.md has the whole pipeline.
 
 ## One reading page
 `src/pages/[poem].astro` + `src/client/reading/render.ts` render every matn.

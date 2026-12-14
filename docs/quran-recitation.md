@@ -12,10 +12,11 @@ by āyah. Three things make it up:
 | When each āyah starts and ends in each sūrah's file | `content/quran/recitation.json` | `scripts/quran-timings.ts`, from the aligner |
 | The audio, one file per sūrah | R2, `quran/menesi/v<k>/NNN.m4a`, served at `/media/quran/…` | uploading; a new encoding goes to a new `v<k>` |
 
-The section stays hidden (`hidden` in `src/config/sections.ts`; its pages
-forward to Home) until the recitation is uploaded. A build with the
-development fixture (`npm run dev:example`, the tests) shows it, playing
-`fixtures/quran/` (tones, not a recitation).
+The section is shown: all 114 sūrahs are recited and uploaded. (Before
+that it was hidden, with `hidden` on the `quran` section in
+`src/config/sections.ts`.) A build with the development fixture
+(`npm run dev:example`, the tests) plays `fixtures/quran/` (tones, not a
+recitation) instead.
 
 ## Bringing in the recordings
 
