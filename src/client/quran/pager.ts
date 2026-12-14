@@ -359,6 +359,7 @@ function layout(): void {
     stopAnim();
     if (keep) turnTo(keep, false);
   }
+  refit();
 }
 
 /** Note the pages showing (telling the player, which may offer to go back
@@ -430,9 +431,10 @@ function onScroll(): void {
 /* A browser may set the typeface a little wider than the browser its lines
    were measured in (tools/quran-text/line-widths.ts); a line that comes out
    wider than its page is made that much smaller, so none runs over. Done
-   once the typeface has loaded, and only for the muṣḥaf's lines. */
+   once the typeface has loaded, and only for the muṣḥaf's lines; again
+   whenever the pages change size (refit, below). A line not on view (width
+   0) is left as it is. */
 async function fitLines(text: HTMLElement): Promise<void> {
-  if (text.dataset.fit !== undefined) return;
   try {
     await document.fonts.load('20px "KFGQPC Hafs"');
   } catch { /* measured as it stands */ }
@@ -450,6 +452,19 @@ async function fitLines(text: HTMLElement): Promise<void> {
     ln.style.setProperty('--s', (s / over[i]! * 0.998).toFixed(4));
   });
   text.dataset.fit = '';
+}
+
+/* A line set to fit at one size need not fit at another: where a browser
+   places glyphs on whole pixels, a line's width does not scale exactly with
+   its size. So the lines are measured again (only ever made smaller, never
+   larger) whenever the pages change size or a font finishes loading. */
+let refitFrame = 0;
+function refit(): void {
+  if (refitFrame || !strip) return;
+  refitFrame = requestAnimationFrame(() => {
+    refitFrame = 0;
+    if (strip && paged() && strip.dataset.fit !== undefined) void fitLines(strip);
+  });
 }
 
 function onKey(e: KeyboardEvent): void {
@@ -500,6 +515,7 @@ export function bind(qr: HTMLElement, main: HTMLElement, pg?: number): void {
     const player = document.getElementById('qrPlayer');
     if (bar) ro?.observe(bar);
     if (player) ro?.observe(player);
+    document.fonts?.addEventListener?.('loadingdone', refit);
   }
 }
 

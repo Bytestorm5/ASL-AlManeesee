@@ -130,9 +130,10 @@ try {
     const lines = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.ln')].map((l) => {
       const r = document.createRange();
       r.selectNodeContents(l);
-      return r.getBoundingClientRect().width / l.getBoundingClientRect().width;
+      return { f: r.getBoundingClientRect().width / l.getBoundingClientRect().width, at: `page ${l.closest<HTMLElement>('.qr-sheet')?.dataset.pg}${l.closest('.qr-x') ? ', another sūrah' : ''}, --s ${l.style.getPropertyValue('--s') || '1'}: ${(l.textContent ?? '').slice(0, 24)}…` };
     }));
-    check(lines.length > 0 && lines.every((f) => f <= 1.003), `each of the muṣḥaf's lines fits the page (${lines.length} lines, widest ${Math.max(...lines).toFixed(3)})`);
+    const widest = lines.reduce((a, b) => (b.f > a.f ? b : a), { f: 0, at: '' });
+    check(lines.length > 0 && widest.f <= 1.003, `each of the muṣḥaf's lines fits the page (${lines.length} lines, widest ${widest.f.toFixed(3)}${widest.f > 1.003 ? ` at ${widest.at}` : ''})`);
     check(await page.locator('#qrPlayer').isVisible(), 'a recited sūrah has its player');
     await page.click('.qp-main');
     await page.waitForFunction(() => document.querySelector('.ay.on, .qr-basmalah.on'), null, { timeout: 8000 }).catch(() => undefined);
