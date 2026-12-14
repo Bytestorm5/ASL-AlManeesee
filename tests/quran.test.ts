@@ -4,6 +4,7 @@ import { PAGE_STARTS, TEXT_SOURCE, surahText } from '../src/quran/text.ts';
 import { lineText, surahLines } from '../src/quran/lines.ts';
 import { MEASURE, setLines } from '../src/quran/fit.ts';
 import { QUARTER_SURAHS, quarterAt, quarterName, quarterStarts } from '../src/quran/quarters.ts';
+import { PAGES, mushafPage, stripPages, surahPages } from '../src/quran/pages.ts';
 import lineWidths from '../content/quran/line-widths.json';
 import fontUrl from '../public/fonts/quran/KFGQPC-Hafs-V30.ttf?inline';
 import { parseQuranKey } from '../src/shared/media.ts';
@@ -87,6 +88,32 @@ describe('the Qurʾān text', () => {
       expect(pieces.filter((p) => p.first).map((p) => p.a), `sūrah ${s.n}`).toEqual(t.ayat.map((_, i) => i + 1));
     }
     expect(perPage.slice(1)).toEqual([8, 8, ...new Array<number>(602).fill(15)]);
+  });
+  it('sets the 604 pages whole, a sūrah beginning part way down a page under the end of the one before', () => {
+    expect(PAGES).toBe(604);
+    for (let p = 1; p <= PAGES; p++) {
+      const pg = mushafPage(p);
+      const lines = pg.blocks.reduce((n, b) => n + b.lines.length + (b.head ? (surahText(b.s).basmalah ? 2 : 1) : 0), 0);
+      expect(lines, `page ${p}`).toBe(p <= 2 ? 8 : 15);
+      expect(pg.blocks.map((b) => b.s), `page ${p}`).toEqual([...pg.blocks.map((b) => b.s)].sort((x, y) => x - y));
+    }
+    // al-Māʾidah begins on page 106, under the end of an-Nisāʾ, as printed
+    expect(mushafPage(106).blocks.map((b) => [b.s, b.head])).toEqual([[4, false], [5, true]]);
+    expect(mushafPage(604).blocks.map((b) => b.s)).toEqual([112, 113, 114]);
+    // a juzʾ is headed on the page it begins on, at its top (juzʾ 2, 2:142) or part way down (juzʾ 4, at 3:93's ۞)
+    expect([mushafPage(22).juz, mushafPage(22).begins]).toEqual([2, { juz: 2, top: true }]);
+    expect([mushafPage(61).juz, mushafPage(62).juz, mushafPage(62).begins]).toEqual([3, 4, { juz: 4, top: false }]);
+    // a sūrah's page sets its pages and a pair of facing pages either side, whole pairs, odd pages on the right
+    for (const s of SURAHS) {
+      const [first, last] = surahPages(s.n);
+      const [from, to] = stripPages(s.n);
+      expect(from % 2, `sūrah ${s.n}`).toBe(1);
+      expect(to % 2, `sūrah ${s.n}`).toBe(0);
+      expect(from <= Math.max(1, first - 2) && to >= Math.min(PAGES, last + 1), `sūrah ${s.n}`).toBe(true);
+    }
+    expect(stripPages(5)).toEqual([103, 130]);
+    expect(stripPages(1)).toEqual([1, 4]);
+    expect(stripPages(114)).toEqual([601, 604]);
   });
   it('breaks its lines where the print does', () => {
     // al-Baqarah's page 9 (2:58–61): its first line ends at shiʾtum, its third begins at khaṭāyākum

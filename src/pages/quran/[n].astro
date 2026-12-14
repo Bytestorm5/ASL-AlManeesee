@@ -1,19 +1,22 @@
 ---
 /* /quran/<n> — one sūrah: its text, set line for line as the King Fahd
-   Complex's 15-line muṣḥaf sets it (its pages, its lines, the basmalah on a
-   line of its own; src/quran/lines.ts, src/quran/fit.ts), and the Shaykh's
+   Complex's 15-line muṣḥaf sets it (its whole pages, its lines, the basmalah
+   on a line of its own; src/quran/pages.ts, src/quran/fit.ts), and the Shaykh's
    recitation of it with the text following him (src/client/quran/player.ts).
    An āyah that runs over lines is a piece (.ay) on each, sharing its data-a;
-   the first piece has its id. The sūrah's timings ride in the page as JSON,
+   the first piece has its id. The pages are turned on into the sūrahs either
+   side without leaving the page (src/client/quran/swap.ts). The sūrah's timings ride in the page as JSON,
    so a page saved for offline plays with nothing else to fetch.
 
    Built for every sūrah while the Qurʾān section is shown; a sūrah not yet
    recited is its text alone. */
+import QuranGoto from '../../components/QuranGoto.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SHOWN_QURAN } from '../../config/sections.ts';
 import { JUZ_STARTS, SURAHS, arabicDigits, surah as surahOf, surahHref, surahTitle } from '../../quran/surahs.ts';
 import { TEXT_SOURCE, surahText } from '../../quran/text.ts';
-import { MEASURE, setLines, type SetLine } from '../../quran/fit.ts';
+import { MEASURE, type SetLine } from '../../quran/fit.ts';
+import { mushafPage, stripPages } from '../../quran/pages.ts';
 import { quarterAt, quarterName, quarterNameEn } from '../../quran/quarters.ts';
 import { RECITATION, RECITED, audioUrl, duration, surahAudio } from '../../quran/recitation.ts';
 import '../../styles/guide.css';
@@ -30,50 +33,43 @@ export function getStaticPaths() {
 
 const n = Number(Astro.params.n);
 const s = surahOf(n)!;
-const text = surahText(n);
 const audio = surahAudio(n);
 const prev = surahOf(n - 1);
 const next = surahOf(n + 1);
 
-/* The juzʾ this sūrah runs through, and where in it a new one begins. */
+/* The juzʾ this sūrah runs through. */
 const juzAt = new Map<number, number>();
 JUZ_STARTS.forEach(([js, ja], i) => { if (js === n && ja > 1) juzAt.set(ja, i + 1); });
 const lastJuz = juzAt.size ? Math.max(...juzAt.values()) : s.juz;
 const juzSpan = lastJuz > s.juz ? `Juzʾ ${s.juz}–${lastJuz}` : `Juzʾ ${s.juz}`;
 
-/* The muṣḥaf's pages, each set as a sheet: the sūrah and the juzʾ at its
-   head, its number at its foot, its lines between. The first sheet opens
-   with the sūrah's band and its basmalah, a line each as in the muṣḥaf. A
-   juzʾ that begins in the sūrah is named at the head of the sheet it begins
-   on. The sheets turn right to left like a book's (src/client/quran/pager.ts);
-   on a wide screen two face each other, odd pages on the right as printed,
-   so a sūrah that starts on an even page, or ends on an odd one, has an
-   empty place (.qr-gap) beside it. */
-const juzOf = (a: number) => JUZ_STARTS.filter(([js, ja]) => js < n || (js === n && ja <= a)).length;
-interface Sheet { page: number; juz: number; begins?: { juz: number; top: boolean }; lines: SetLine[] }
-const sheets: Sheet[] = [];
-for (const line of setLines(n)) {
-  const last = sheets.at(-1);
-  if (last && last.page === line.page) last.lines.push(line);
-  else sheets.push({ page: line.page, juz: juzOf(line.pieces[0]!.a), lines: [line] });
-}
-for (const sh of sheets) {
-  sh.lines.forEach((line, i) => line.pieces.forEach((p, k) => {
-    const j = p.first ? juzAt.get(p.a) : undefined;
-    if (j) sh.begins = { juz: j, top: i === 0 && k === 0 };
-  }));
-}
+/* The muṣḥaf's pages, whole, each set as a sheet (src/quran/pages.ts): the
+   sūrah the page begins in and its juzʾ at its head, its number at its foot,
+   its fifteen lines between. A sūrah that begins on a page opens with its
+   band and its basmalah, a line each, wherever on the page it falls; the
+   other sūrahs on this sūrah's pages are set too, as printed, but only this
+   sūrah's āyāt are its own (.ay, with their ids): another's (.ax, in a
+   .qr-x with its number) can be read and tapped, which moves the page on to
+   that sūrah. The sheets run from the pair of facing pages before the
+   sūrah's first to the pair after its last, odd pages on the right as
+   printed; a page with none of the sūrah on it is shown once the script has
+   turned to the sūrah (src/client/quran/pager.ts), and turning onto one
+   moves the page on into the sūrah it holds. A juzʾ that begins on a page is
+   named at its head. */
+const [fromPg, toPg] = stripPages(n);
+const sheets = Array.from({ length: toPg - fromPg + 1 }, (_, i) => mushafPage(fromPg + i));
 const lineStyle = (l: SetLine) => l.fit && `--s:${l.fit.s};--ws:${l.fit.ws}em`;
 /* A quarter of a ḥizb that begins on a line is named in the page's outer
    margin beside it (src/quran/quarters.ts); not on al-Fātiḥah's opening page. */
-const quarterOn = (l: SetLine) => {
+const quarterOn = (m: number, l: SetLine) => {
   for (const p of l.pieces) {
-    const q = p.first && !(n === 1 && p.a === 1) ? quarterAt(n, p.a) : undefined;
+    const q = p.first && !(m === 1 && p.a === 1) ? quarterAt(m, p.a) : undefined;
     if (q) return q;
   }
   return undefined;
 };
-const nameAr = `سُورَةُ ${s.ar}`;
+const nameOf = (m: number) => `سُورَةُ ${surahOf(m)!.ar}`;
+const nameAr = nameOf(n);
 
 /* What the player needs, in the page. */
 const data = audio ? {
@@ -101,6 +97,7 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
 <div class="gbar"><div class="gbar-inner">
   <a class="gback" href="/quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>The Qurʾān</a>
   <span class="t qr-bar-t" id="qrBarT">{s.en}</span>
+  <button type="button" class="qr-gobtn" data-goto="" aria-haspopup="dialog" aria-expanded="false" aria-label="Go to a sūrah, āyah, juzʾ or page" title="Go to a sūrah, āyah, juzʾ or page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
   <button type="button" class="qr-bmbtn" id="qrBmBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Your bookmarks" title="Your bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg><i class="qr-bmn" id="qrBmN" hidden></i></button>
   <button type="button" class="qr-aa" id="qrAa" aria-label="Large print" aria-pressed="false" title="Large print"><span aria-hidden="true">A<small>A</small></span></button>
 </div></div>
@@ -125,35 +122,48 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
 
   <div class="qr-pager" id="qrPager" style={`--measure:${MEASURE}`}>
     <article class="qr-text" id="qrText" lang="ar" dir="rtl" aria-label={title} aria-roledescription="pages">
-      {sheets[0]!.page % 2 === 0 && <div class="qr-gap" aria-hidden="true"></div>}
-      {sheets.map((sh, i) => (
-        <section class={sh.page % 2 ? 'qr-sheet odd' : 'qr-sheet'} data-pg={sh.page} id={sh.begins && `juz${sh.begins.juz}`} aria-label={`Page ${sh.page}`}>
+      {sheets.map((pg) => (
+        <section class={(pg.page % 2 ? 'qr-sheet odd' : 'qr-sheet') + (pg.blocks.some((b) => b.s === n) ? '' : ' qr-br')} data-pg={pg.page} data-ss={pg.blocks.map((b) => b.s).join(' ')} id={pg.begins && `juz${pg.begins.juz}`} aria-label={`Page ${pg.page}`}>
           <div class="qr-page">
-            <div class="qr-run"><span aria-hidden="true">{nameAr}</span>{sh.begins && <span class="qr-jz" lang="en" dir="ltr">Juzʾ {sh.begins.juz}{!sh.begins.top && ' begins'}</span>}<span aria-hidden="true">الجُزْءُ {arabicDigits(sh.juz)}</span></div>
+            <div class="qr-run"><span aria-hidden="true">{nameOf(pg.blocks[0]!.s)}</span>{pg.begins && <span class="qr-jz" lang="en" dir="ltr">Juzʾ {pg.begins.juz}{!pg.begins.top && ' begins'}</span>}<span aria-hidden="true">الجُزْءُ {arabicDigits(pg.juz)}</span></div>
             <div class="qr-frame"><div class="qr-ls">
-              {i === 0 && <div class="qr-band"><span class="qr-bname">{nameAr}</span></div>}
-              {i === 0 && text.basmalah && <p class="qr-basmalah" data-a="0">{text.basmalah}</p>}
-              <p class="qr-pg">
-                {sh.lines.map((l) => {
-                  const q = quarterOn(l);
-                  return <>{q && <span class="qr-mq" aria-hidden="true" title={quarterNameEn(q)}>{quarterName(q)}</span>}<span class={l.fit ? 'ln' : 'ln c'} style={lineStyle(l)}>{l.pieces.map((p, k) => (
-                    <>{k > 0 && ' '}<span class="ay" id={p.first ? `a${p.a}` : undefined} data-a={p.a}>{p.first && p.text.startsWith('۞') ? <><span class="rb">۞</span>{p.text.slice(1)}</> : p.text}{p.last && <>&nbsp;<span class="an">{'۝' + arabicDigits(p.a)}</span></>}</span></>
-                  ))}</span>{' '}</>;
-                })}
-              </p>
+              {pg.blocks.map((b) => {
+                const own = b.s === n;
+                const bt = surahText(b.s);
+                const lines = (
+                  <p class="qr-pg">
+                    {b.lines.map((l) => {
+                      const q = quarterOn(b.s, l);
+                      return <>{q && <span class="qr-mq" aria-hidden="true" title={quarterNameEn(q)}>{quarterName(q)}</span>}<span class={l.fit ? 'ln' : 'ln c'} style={lineStyle(l)}>{l.pieces.map((p, k) => (
+                        <>{k > 0 && ' '}<span class={own ? 'ay' : 'ax'} id={own && p.first ? `a${p.a}` : undefined} data-a={p.a}>{p.first && p.text.startsWith('۞') ? <><span class="rb">۞</span>{p.text.slice(1)}</> : p.text}{p.last && <>&nbsp;<span class="an">{'۝' + arabicDigits(p.a)}</span></>}</span></>
+                      ))}</span>{' '}</>;
+                    })}
+                  </p>
+                );
+                return own ? (
+                  <>
+                    {b.head && <div class="qr-band"><span class="qr-bname">{nameAr}</span></div>}
+                    {b.head && bt.basmalah && <p class="qr-basmalah" data-a="0">{bt.basmalah}</p>}
+                    {lines}
+                  </>
+                ) : (
+                  <div class="qr-x" data-s={b.s}>
+                    {b.head && <a class="qr-band" href={surahHref(b.s)} data-s={b.s} aria-label={`Sūrah ${b.s}, ${surahOf(b.s)!.en}`}><span class="qr-bname">{nameOf(b.s)}</span></a>}
+                    {b.head && bt.basmalah && <p class="qr-basmalah">{bt.basmalah}</p>}
+                    {lines}
+                  </div>
+                );
+              })}
             </div></div>
-            <div class="qr-folio" aria-hidden="true"><span>{arabicDigits(sh.page)}</span></div>
+            <div class="qr-folio" aria-hidden="true"><span>{arabicDigits(pg.page)}</span></div>
           </div>
         </section>
       ))}
-      {sheets.at(-1)!.page % 2 === 1 && <div class="qr-gap" aria-hidden="true"></div>}
     </article>
-    {sheets.length > 1 && (
-      <div class="qr-turns">
-        <button type="button" class="qr-turn" data-turn="1" aria-label="Next page" title="Next page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <button type="button" class="qr-turn" data-turn="-1" aria-label="Previous page" title="Previous page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
-      </div>
-    )}
+    <div class="qr-turns">
+      <button type="button" class="qr-turn" data-turn="1" aria-label="Next page" title="Next page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button type="button" class="qr-turn" data-turn="-1" aria-label="Previous page" title="Previous page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
     <p class="qr-sr" id="qrPageSay" aria-live="polite"></p>
   </div>
 
@@ -186,5 +196,6 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
 )}
 <button type="button" class="qr-follow" id="qrFollow" hidden>Back to the āyah</button>
 </div>
+<QuranGoto />
 <script>import '../../client/entries/quran-surah.ts';</script>
 </BaseLayout>

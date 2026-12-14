@@ -5,6 +5,7 @@
    or the reader's bookmarks; a sūrah opens on its own page (/quran/<n>). While the section is hidden this page forwards to
    Home, or, once the recitation has a sūrah, is served for preview, noindex
    and linked from nowhere (integrations/site-output.ts). */
+import QuranGoto from '../components/QuranGoto.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SHOWN_QURAN, sectionById } from '../config/sections.ts';
 import { SURAHS, surahHref } from '../quran/surahs.ts';
@@ -31,6 +32,7 @@ const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECI
 <div class="gbar"><div class="gbar-inner">
   <a class="gback" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a>
   <span class="t qr-bar-t">The Qurʾān</span>
+  <button type="button" class="qr-gobtn" data-goto="" aria-haspopup="dialog" aria-expanded="false" aria-label="Go to a sūrah, āyah, juzʾ or page" title="Go to a sūrah, āyah, juzʾ or page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
   <button type="button" class="qr-bmbtn" id="qrBmBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Your bookmarks" title="Your bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg><i class="qr-bmn" id="qrBmN" hidden></i></button>
 </div></div>
 
@@ -55,7 +57,8 @@ const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECI
   </div>
   <div id="qiSurahs" role="tabpanel" aria-labelledby="qiTabSurahs">
   <div class="qi-find" role="search">
-    <input id="qiFind" type="search" placeholder="Find a sūrah by name or number" aria-label="Find a sūrah by name or number" autocomplete="off" enterkeyhint="search">
+    <input id="qiFind" type="search" placeholder="Sūrah name or number" aria-label="Find a sūrah by name or number" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="qi-gob" data-goto="juz" aria-haspopup="dialog" aria-expanded="false">Juzʾ, page, āyah…</button>
   </div>
   <ol class="qi-list">
     {rows.map(({ s, audio, juzHead, meta }) => (
@@ -78,5 +81,6 @@ const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECI
   </div>
 </main>
 </div>
+<QuranGoto />
 <script>import '../client/entries/quran.ts';</script>
 </BaseLayout>

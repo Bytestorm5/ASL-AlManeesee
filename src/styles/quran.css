@@ -66,8 +66,12 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
    a time (src/client/quran/pager.ts). On a wide screen two pages face each
    other (.qr[data-spread]), odd pages on the right as printed.
    A page (.qr-page) has the sūrah and the juzʾ at its head, the text in an
-   ornamental frame, and its number at its foot in a medallion. The first
-   page of a sūrah opens with its band and the basmalah, a line each.
+   ornamental frame, and its number at its foot in a medallion. A sūrah
+   opens with its band and the basmalah, a line each, wherever on the page
+   it begins; the other sūrahs on a sūrah's pages (.qr-x) are set as printed,
+   and the pages with none of the sūrah on them (.qr-br) show once the
+   script has turned the strip to the sūrah ([data-turned], when the turning
+   is the script's: pager.ts).
    Each of the muṣḥaf's lines (.ln) is a line here, filled to --measure em
    (src/quran/fit.ts: its size nudged by --s, its word spaces by --ws). The
    type is as large as lets a whole page fit the screen, between the top bar
@@ -91,6 +95,9 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
   --qf:max(min(15px, var(--qr-wb)), min(var(--qr-cap), var(--qr-wb), var(--qr-hb)))}
 @media (max-width:520px){.qr-pager{--qr-sp:3px; --qr-pp:3px; --qr-fb:9px; --qr-fp:5px}}
 @media (max-height:860px){.qr-pager{--qr-st:2px; --qr-sb:6px; --qr-rh:26px; --qr-fh:36px}}
+/* a phone on its side: one page, as wide as reads comfortably, scrolled down
+   (a whole page at a size to read cannot fit so short a screen) */
+@media (orientation:landscape) and (max-height:500px){.qr-pager{--qf:max(15px, min(var(--qr-cap), 1.75rem, var(--qr-wb)))}}
 .qr[data-spread] .qr-pager{--qr-cols:2; --qr-sp:0px}
 .qr-text{display:flex; align-items:stretch; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain;
   scrollbar-width:none; font-family:"KFGQPC Hafs","Scheherazade New","Amiri",serif; color:var(--ink); font-feature-settings:normal}
@@ -98,9 +105,9 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr-text:focus-visible{outline:2px solid var(--focus); outline-offset:-2px}
 .qr-sheet{flex:0 0 calc(100% / var(--qr-cols)); min-width:0; display:flex; flex-direction:column; align-items:center;
   padding:var(--qr-st) var(--qr-sp) var(--qr-sb); scroll-snap-align:start; scroll-snap-stop:always}
-.qr-gap{display:none}
+.qr-text:not([data-turned]) .qr-br{display:none}
+.qr-text[data-turned]{overflow-x:hidden; scroll-snap-type:none; touch-action:pan-y pinch-zoom}
 /* facing pages: the right-hand (odd) page and the left-hand page meet at the spine */
-.qr[data-spread] .qr-gap{display:block; flex:0 0 50%; scroll-snap-align:start}
 .qr[data-spread] .qr-sheet:not(.odd){scroll-snap-align:none; align-items:flex-start}
 .qr[data-spread] .qr-sheet.odd{align-items:flex-end}
 .qr[data-spread] .qr-sheet.odd .qr-page{border-top-left-radius:0; border-bottom-left-radius:0;
@@ -176,7 +183,7 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr[data-size="l"] .qr-text{display:block; overflow:visible}
 .qr[data-size="l"] .qr-sheet{padding:0 0 20px}
 .qr[data-size="l"] .qr-page{width:auto; align-self:stretch}
-.qr[data-size="l"] .qr-turns, .qr[data-size="l"] .qr-gap, .qr[data-size="l"] .qr-mq{display:none}
+.qr[data-size="l"] .qr-turns, .qr[data-size="l"] .qr-mq, .qr[data-size="l"] .qr-br, .qr[data-size="l"] .qr-x{display:none}
 .qr[data-size="l"] .qr-pager{--qr-mw:0px}
 .qr[data-size="l"] .qr-ls{font-size:var(--qr-big); width:auto; line-height:2.2}
 .qr[data-size="l"] .qr-pg{text-align:justify; text-align-last:center}
@@ -190,9 +197,15 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr-bname{position:relative; font-family:"Scheherazade New","Amiri",serif; font-weight:700; color:var(--madder);
   font-size:.86em; line-height:1.2; padding:.1em 1.2em .2em; background:var(--surface);
   border:1px solid var(--gilt-deep); border-radius:999px; box-shadow:0 0 0 4px var(--rose-hi), 0 0 0 5px var(--gilt)}
+a.qr-band{text-decoration:none; color:inherit; -webkit-tap-highlight-color:transparent}
+a.qr-band:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+@media (hover:hover){a.qr-band:hover .qr-bname{background:var(--paper-2)}}
 .qr-basmalah{text-align:center; margin:0; border-radius:.4em; transition:background .25s}
 .ay{cursor:pointer; border-radius:.32em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
   transition:background .25s, box-shadow .25s; -webkit-tap-highlight-color:transparent; scroll-margin:96px 0 200px}
+/* another sūrah's āyah on the page: tapped, it moves the page on to that sūrah (swap.ts) */
+.ax{cursor:pointer; border-radius:.32em; -webkit-box-decoration-break:clone; box-decoration-break:clone; -webkit-tap-highlight-color:transparent}
+@media (hover:hover){.ax:hover{background:var(--paper-2); box-shadow:0 0 0 .1em var(--paper-2)}}
 /* hovering any piece of an āyah shows the whole of it (ayah-menu.ts) */
 .ay.hov{background:var(--paper-2); box-shadow:0 0 0 .1em var(--paper-2)}
 .ay.on, .qr-basmalah.on{background:var(--rose); box-shadow:0 0 0 .12em var(--rose)}
@@ -235,6 +248,18 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qp-main svg{width:28px; height:28px}
 /* a short screen: the player a little tighter, so more of the page shows */
 @media (max-height:860px){.qp-inner{padding:6px 16px 5px} .qp-seek{margin:4px 0 0} .qp-main{width:52px; height:52px}}
+/* a phone on its side: the player on one row, the controls beside the slider */
+@media (orientation:landscape) and (max-height:500px){
+  .qp-inner{display:grid; grid-template-columns:auto 1fr; grid-template-areas:"ctl top" "ctl seek" "msg msg"; column-gap:18px; align-items:center;
+    max-width:900px; padding:3px 16px 2px}
+  .qp-top{grid-area:top; align-self:end}
+  .qp-seek{grid-area:seek; margin:0; align-self:start}
+  .qp-ctl{grid-area:ctl; margin:0; gap:2px}
+  .qp-msg{grid-area:msg; margin:0 0 3px}
+  .qp-b{width:42px; height:42px}
+  .qp-main{width:46px; height:46px}
+  .qr-follow{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+}
 @media (hover:hover){.qp-main:hover{background:var(--madder-soft); color:var(--on-accent)}}
 .qp-main .i-pause, .qr-player.playing .qp-main .i-play{display:none}
 .qr-player.playing .qp-main .i-pause{display:block}
@@ -390,8 +415,14 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr-bmn{position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:var(--madder);
   color:var(--on-accent); font:700 .58rem/17px "Montserrat",sans-serif; font-style:normal; text-align:center; font-variant-numeric:tabular-nums}
 .qr-bmn[hidden]{display:none}
-.qr .gbar .qr-bmbtn{margin-left:auto}
-.qr .gbar .qr-bmbtn + .qr-aa{margin-left:0}
+.qr .gbar .qr-gobtn{margin-left:auto}
+.qr .gbar .qr-gobtn + .qr-bmbtn, .qr .gbar .qr-bmbtn + .qr-aa{margin-left:0}
+.qr-gobtn{flex:0 0 auto; width:36px; height:34px; display:grid; place-items:center; cursor:pointer;
+  border-radius:18px; border:1px solid var(--paper-edge); background:var(--surface); color:var(--madder); -webkit-tap-highlight-color:transparent}
+.qr-gobtn svg{width:17px; height:17px}
+.qr-gobtn[aria-expanded="true"]{background:var(--paper-2); border-color:var(--gilt)}
+@media (hover:hover){.qr-gobtn:hover{border-color:var(--gilt); background:var(--paper-2)}}
+.qr-gobtn:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
 .qb-pop{position:fixed; z-index:50; width:min(340px, calc(100vw - 16px)); max-height:62vh; display:flex; flex-direction:column;
   background:var(--surface); border:1px solid var(--paper-edge); border-radius:14px; box-shadow:var(--shadow-card); font-family:"Montserrat",sans-serif}
 .qb-head{flex:0 0 auto; padding:12px 14px 8px; font-size:.66rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--sage);
@@ -414,3 +445,68 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
   color:var(--madder); text-decoration:none; text-align:center}
 @media (hover:hover){.qb-all:hover{background:var(--paper-2)}}
 .qb-all:focus-visible{outline:2px solid var(--focus); outline-offset:-2px}
+
+/* "Go to" (goto.ts): a sūrah, an āyah, a juzʾ or a page. A sheet from the
+   bottom on a phone, a dialog in the middle on a wider screen; one list at a
+   time behind its switch, the Āyah tab's sūrahs beside the āyāt of the one
+   picked. */
+.qi-gob{flex:0 0 auto; min-height:42px; cursor:pointer; border:1px solid var(--paper-edge); border-radius:21px; padding:8px 14px;
+  background:var(--surface); color:var(--madder); font:700 .74rem/1 "Montserrat",sans-serif; white-space:nowrap; -webkit-tap-highlight-color:transparent}
+@media (hover:hover){.qi-gob:hover{border-color:var(--gilt); background:var(--paper-2)}}
+.qi-gob:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+.qg-ov{position:fixed; inset:0; z-index:60; background:rgba(6,32,58,.42); display:flex; align-items:flex-end; justify-content:center}
+.qg{display:flex; flex-direction:column; width:100%; max-width:560px; height:min(88vh, 720px); background:var(--surface);
+  border-radius:18px 18px 0 0; box-shadow:0 -10px 40px rgba(0,0,0,.22); font-family:"Montserrat",sans-serif;
+  padding:12px 16px 0; padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (min-width:700px) and (min-height:560px){.qg-ov{align-items:center} .qg{border-radius:18px; height:min(76vh, 680px)}}
+.qg-head{display:flex; align-items:center; gap:10px; margin:2px 0 10px}
+.qg-head h2{margin:0; font:700 1rem/1.3 "Montserrat",sans-serif; color:var(--ink)}
+.qg-kbd{font:700 .62rem/1 "Montserrat",sans-serif; color:var(--sage); border:1px solid var(--paper-edge); border-radius:6px; padding:4px 6px}
+@media (pointer:coarse){.qg-kbd{display:none}}
+.qg-x{margin-left:auto; width:36px; height:36px; display:grid; place-items:center; cursor:pointer; border:0; border-radius:50%;
+  background:transparent; color:var(--ink-soft); -webkit-tap-highlight-color:transparent}
+.qg-x svg{width:18px; height:18px}
+@media (hover:hover){.qg-x:hover{background:var(--paper-2)}}
+.qg-x:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+.qg-tabs{display:grid; grid-template-columns:repeat(4, 1fr); gap:3px; padding:3px; border-radius:22px; background:var(--paper-2); border:1px solid var(--paper-edge)}
+.qg-tabs button{cursor:pointer; min-height:36px; border:0; border-radius:19px; background:transparent; color:var(--ink-soft);
+  font:700 .76rem/1 "Montserrat",sans-serif; -webkit-tap-highlight-color:transparent}
+.qg-tabs button[aria-selected="true"]{background:var(--surface); color:var(--madder); box-shadow:0 1px 3px rgba(11,61,110,.14)}
+.qg-tabs button:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+.qg-in{display:block; width:100%; min-height:44px; margin:10px 0 6px; border:1px solid var(--paper-edge); border-radius:22px; padding:8px 16px;
+  background:var(--paper); color:var(--ink); font:500 1rem "Montserrat",sans-serif}
+.qg-in::placeholder{color:var(--sage)}
+.qg-in:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+.qg-body{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; margin:0 -16px; padding:0 16px 12px; display:flex; flex-direction:column}
+.qg-list{list-style:none; margin:0; padding:0}
+.qg-row{display:grid; grid-template-columns:36px 1fr auto; align-items:center; gap:12px; padding:9px 6px; border-top:1px solid var(--paper-edge);
+  text-decoration:none; color:var(--ink); -webkit-tap-highlight-color:transparent}
+.qg-list li:first-child .qg-row{border-top:0}
+@media (hover:hover){.qg-row:hover{background:var(--surface-2)}}
+.qg-row:focus-visible{outline:2px solid var(--focus); outline-offset:-2px; border-radius:8px}
+.qg-n{width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:var(--rose); color:var(--madder);
+  font:700 .72rem/1 "Montserrat",sans-serif; font-variant-numeric:tabular-nums}
+.qg-n svg{width:18px; height:18px}
+.qg-row.direct .qg-n, .qg-row.here .qg-n{background:var(--madder); color:var(--on-accent)}
+.qg-row.direct{background:var(--paper-2); border-radius:10px}
+.qg-t{min-width:0}
+.qg-tt{display:block; font-size:.86rem; font-weight:600; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qg-tt b{font-weight:700; color:var(--madder)}
+.qg-tt i{font-weight:500; color:var(--ink-soft)}
+.qg-sub{display:block; font-size:.68rem; font-weight:600; color:var(--sage); margin-top:2px; font-variant-numeric:tabular-nums}
+.qg-ar{font-family:"Scheherazade New","Amiri",serif; font-size:1.3rem; line-height:1.3; color:var(--madder)}
+.qg-none{padding:18px 6px; color:var(--ink-soft); font-size:.86rem; text-align:center}
+/* the Āyah tab: the sūrahs, and beside them the āyāt of the one picked */
+.qg-two{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:12px}
+.qg-ss{overflow-y:auto; overscroll-behavior:contain; min-height:0}
+.qg-ss .qg-row{grid-template-columns:30px 1fr; gap:9px; padding:7px 4px}
+.qg-ss .qg-n{width:28px; height:28px; font-size:.66rem}
+.qg-ss .qg-ar{display:none}
+.qg-aa{display:flex; flex-direction:column; min-height:0; border-left:1px solid var(--paper-edge); padding-left:12px}
+.qg-aa-h{flex:0 0 auto; font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--sage); padding:6px 0 8px}
+.qg-grid{overflow-y:auto; overscroll-behavior:contain; min-height:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(42px, 1fr)); gap:5px; align-content:start; padding:2px}
+.qg-grid a{display:grid; place-items:center; height:40px; border-radius:10px; border:1px solid var(--paper-edge); text-decoration:none; color:var(--ink);
+  font:600 .78rem/1 "Montserrat",sans-serif; font-variant-numeric:tabular-nums; -webkit-tap-highlight-color:transparent}
+@media (hover:hover){.qg-grid a:hover{border-color:var(--gilt); background:var(--paper-2)}}
+.qg-grid a:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+.qg-grid a.here{background:var(--madder); border-color:var(--madder); color:var(--on-accent)}

@@ -1,0 +1,16 @@
+---
+/* What "Go to" (src/client/quran/goto.ts) finds its way by, in the page so
+   it works wherever the page does, offline too: each sūrah's names and its
+   āyāt, where each of the muṣḥaf's 604 pages begins, and where each juzʾ
+   begins. About 10 KB; read only when "Go to" is opened. */
+import { JUZ_STARTS, SURAHS } from '../quran/surahs.ts';
+import { PAGE_STARTS } from '../quran/text.ts';
+
+const data = {
+  s: SURAHS.map((s) => [s.en, s.ar, s.meaning, s.ayat]),
+  p: PAGE_STARTS.flat(),
+  j: JUZ_STARTS.flat(),
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+<script type="application/json" id="qgData" set:html={json}></script>

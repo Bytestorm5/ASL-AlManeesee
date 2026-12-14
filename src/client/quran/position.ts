@@ -18,9 +18,9 @@ function area(): { top: number; bottom: number } {
 }
 
 /** The āyah at the reading line, a fifth of the way down the text area;
-    turning pages, the first on the page showing. */
+    turning pages, the sūrah's first on the pages showing. */
 export function readingAyah(main: HTMLElement): number {
-  if (pager.paged() && pager.pageFits()) return Number(pager.currentSheet()?.querySelector<HTMLElement>('.ay')?.dataset.a) || 0;
+  if (pager.paged() && pager.pageFits()) return Number(pager.shownAyah()?.dataset.a) || 0;
   const { top, bottom } = area();
   const y = top + (bottom - top) * 0.2;
   const hit = document.elementFromPoint(innerWidth / 2, y)?.closest<HTMLElement>('.ay');
@@ -45,10 +45,16 @@ export function showAyah(main: HTMLElement, a: number): void {
   setTimeout(() => toggleAll(els, 'pick', false), 2200);
 }
 
-/** The āyah to open a sūrah at: its #a<n>, else where the reader stopped. */
-export function resumeAyah(s: number): { a: number; from: 'address' | 'kept' } | null {
+/** The āyah to open a sūrah at: its #a<n>; the sūrah's first on the page
+    a #p<n> names (the page itself is turned to by pager.ts); else where the
+    reader stopped. */
+export function resumeAyah(s: number): { a: number; from: 'address' | 'page' | 'kept' } | null {
   const m = /^#a(\d+)$/.exec(location.hash);
   if (m) return { a: +m[1]!, from: 'address' };
+  if (/^#p\d+$/.test(location.hash)) {
+    const el = pager.addressedSheet()?.querySelector<HTMLElement>('.ay');
+    return el ? { a: Number(el.dataset.a), from: 'page' } : null;
+  }
   const p = getPosition(s);
   return p && p.a > 1 ? { a: p.a, from: 'kept' } : null;
 }

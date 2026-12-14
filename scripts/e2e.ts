@@ -123,8 +123,9 @@ try {
     check(await page.locator('.qi-row:not([hidden])').count() === 1, 'the search finds a sūrah by name, without its marks');
     problems = await open(page, '/quran/112');
     check(problems.length === 0, `/quran/112 loads cleanly ${problems.join(' | ')}`);
-    check(await page.locator('.qr-basmalah').count() === 1 && await page.locator('.ay[id]').count() === 4, 'a sūrah shows its basmalah and its āyāt');
-    check(await page.locator('.qr-sheet .qr-band').count() === 1 && await page.locator('.qr-sheet').count() === await page.locator('.qr-sheet .qr-folio').count(), 'a sūrah is set as muṣḥaf pages: its band on the first, a page number on each');
+    check(await page.locator('.qr-basmalah[data-a="0"]').count() === 1 && await page.locator('.ay[id]').count() === 4, 'a sūrah shows its basmalah and its āyāt');
+    check(await page.locator('.qr-sheet .qr-band:not(a)').count() === 1 && await page.locator('.qr-sheet').count() === await page.locator('.qr-sheet .qr-folio').count(), 'a sūrah is set as muṣḥaf pages: its band on the first, a page number on each');
+    check(await page.locator('.qr-sheet[data-pg="604"] .qr-x').count() === 2, 'its page is the whole page, the sūrahs beside it included (604: al-Falaq and al-Nās)');
     await page.waitForSelector('.qr-text[data-fit]', { state: 'attached', timeout: 10000 }).catch(() => undefined);
     const lines = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.ln')].map((l) => {
       const r = document.createRange();
@@ -166,18 +167,19 @@ try {
       }).map((sh) => sh.dataset.pg).join('+');
     });
     const settle = () => page.waitForTimeout(900);
-    check(await shown() === '2', 'a sūrah opens on its first page (al-Baqarah begins on a left-hand page, 2)');
+    check(await shown() === '1+2', 'a sūrah opens on its first page, facing the page before it (al-Baqarah begins on page 2)');
     await page.click('.qr-turn[data-turn="1"]');
     await settle();
     check(await shown() === '3+4', 'the next-page button turns to the next two facing pages');
     await page.keyboard.press('ArrowRight');
     await settle();
-    check(await shown() === '2', 'the right arrow key turns back');
+    check(await shown() === '1+2', 'the right arrow key turns back');
     await page.setViewportSize({ width: 390, height: 844 });
     await settle();
+    const one = await shown();
     await page.keyboard.press('ArrowLeft');
     await settle();
-    check(await shown() === '3', 'on a phone one page shows, and the left arrow key turns to the next');
+    check(/^\d+$/.test(one) && await shown() === String(Number(one) + 1), `on a phone one page shows, and the left arrow key turns to the next (${one} → ${await shown()})`);
     const fit = await page.evaluate(() => {
       const strip = document.getElementById('qrText')!.getBoundingClientRect();
       return strip.height <= innerHeight - document.querySelector<HTMLElement>('.gbar')!.offsetHeight + 1 && document.documentElement.scrollWidth <= innerWidth;
@@ -204,6 +206,25 @@ try {
     await page.evaluate(() => { location.hash = '#a100'; });
     await settle();
     check(await shown() === '15+16', 'so does following one within the page (2:100)');
+    // a sūrah that begins part way down a page: that page is whole, and turning on crosses into the next sūrah
+    await open(page, '/quran/5');
+    await settle();
+    check(await shown() === '105+106' && await page.locator('.qr-sheet[data-pg="106"] .qr-x[data-s="4"]').count() === 1
+      && await page.locator('.qr-sheet[data-pg="106"] .qr-band:not(a)').count() === 1,
+      `al-Māʾidah opens on page 106 as the muṣḥaf has it, after the end of al-Nisāʾ (${await shown()})`);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForURL(/\/quran\/4$/, { timeout: 5000 }).catch(() => undefined);
+    await settle();
+    check(/\/quran\/4$/.test(page.url()) && await shown() === '103+104' && await page.locator('#a176').count() === 1,
+      `turning back past a sūrah's first page carries on into the one before it (${page.url()}, ${await shown()})`);
+    // the navigator: Ctrl K, a sūrah and āyah typed as 2:255
+    await page.keyboard.press('Control+k');
+    check(await page.locator('.qg-ov .qg').isVisible(), 'Ctrl K opens the navigator');
+    await page.fill('.qg-in', '2:255');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/\/quran\/2#a255$/, { timeout: 5000 }).catch(() => undefined);
+    await settle();
+    check(/\/quran\/2#a255$/.test(page.url()) && (await shown()).split('+').includes('42'), `typing 2:255 goes to Āyat al-Kursī, on page 42 (${page.url()}, ${await shown()})`);
     const map = await (await fetch(`${ORIGIN}/sitemap.xml`)).text();
     check(map.includes('/quran/114<'), 'the sitemap lists the sūrahs');
   }

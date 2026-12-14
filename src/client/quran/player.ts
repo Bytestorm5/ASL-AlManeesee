@@ -7,7 +7,9 @@
    the next, a stretch of āyāt can loop, and a silence can follow each āyah to
    recite it back. Lock-screen and headset controls go through the Media
    Session API; at a sūrah's end the next one is loaded into the same page,
-   so listening carries on with the screen off.
+   so listening carries on with the screen off. Turned onto another sūrah's
+   pages while the recitation is not playing, the page moves on into that
+   sūrah (swap.ts), and its recitation is ready to play from the page.
 
    Only the timings decide what is lit: the audio element's clock is read on
    every frame while the page is visible, and on its own timeupdate events
@@ -24,6 +26,8 @@ import * as pager from './pager.ts';
 import { wireBookmarkMenu } from './bookmark-menu.ts';
 import { resumeAyah, showAyah, trackReading } from './position.ts';
 import * as offline from './offline.ts';
+import { replaceMain, surahDoc, wireCrossing, type Cross } from './swap.ts';
+import { wireGoto } from './goto.ts';
 
 interface SurahData {
   s: number;
@@ -64,18 +68,27 @@ export function init(): void {
   new Player(root, player, prefs).start();
 }
 
-/** A sūrah with no recitation yet: its menu (bookmark, copy) and its kept place. */
+/** A sūrah with no recitation yet: its menu (bookmark, copy) and its kept
+    place; turned on into another such sūrah, the same for that one. */
 function textOnly(): void {
-  const main = document.getElementById('qrMain');
+  let main = document.getElementById('qrMain');
   if (!main) return;
-  const s = Number(main.dataset.s);
-  const en = document.getElementById('qrBarT')?.textContent?.trim() || '';
-  pager.bind(document.querySelector<HTMLElement>('.qr')!, main);
-  wireAyahMenu(main, { s, en });
-  wireBookmarkMenu({ current: () => s, goTo: (a) => { history.replaceState(null, '', `#a${a}`); showAyah(main, a); } });
+  const root = document.querySelector<HTMLElement>('.qr')!;
+  let s = 0;
+  const bind = (m: HTMLElement, pg?: number) => {
+    main = m;
+    s = Number(m.dataset.s);
+    pager.bind(root, m, pg);
+    wireAyahMenu(m, { s, en: document.getElementById('qrBarT')?.textContent?.trim() || '' });
+  };
+  bind(main);
+  const goTo = (a: number) => { history.replaceState(null, '', `#a${a}`); showAyah(main!, a); };
+  wireBookmarkMenu({ current: () => s, goTo });
+  wireGoto({ current: () => s, goAyah: goTo, goPage: (pg) => pager.showPage(pg) });
   const r = resumeAyah(s);
   if (r?.from === 'kept') showAyah(main, r.a);
-  trackReading(() => ({ main, s }), () => false);
+  trackReading(() => ({ main: main!, s }), () => false);
+  wireCrossing({ recited: false, may: () => true, bind: (m, c) => bind(m, c.pg) });
 }
 
 /** The "Aa" button: the muṣḥaf's lines, sized to the screen, or large print
@@ -89,10 +102,10 @@ function wireTextSize(root: HTMLElement, prefs: QuranPrefs): void {
   };
   label();
   btn.addEventListener('click', () => {
-    // keep the reader's place: the page showing, or the āyah at the top of the screen
+    // keep the reader's place: the sūrah's first āyah on the pages showing, or the āyah at the top of the screen
     const anchor = pager.paged()
-      ? pager.currentSheet()?.querySelector<HTMLElement>('.ay')
-      : [...document.querySelectorAll<HTMLElement>('.ay')].find((el) => el.getBoundingClientRect().bottom > 80);
+      ? pager.shownAyah()
+      : [...document.querySelectorAll<HTMLElement>('#qrMain .ay')].find((el) => el.getBoundingClientRect().bottom > 80);
     const before = anchor?.getBoundingClientRect().top ?? 0;
     prefs.size = prefs.size === 'm' ? 'l' : 'm';
     root.dataset.size = prefs.size;
@@ -135,7 +148,7 @@ class Player {
 
   private readonly els: {
     now: HTMLElement; time: HTMLElement; seek: HTMLInputElement; msg: HTMLElement; follow: HTMLElement;
-    loopBtn: HTMLElement; loopBadge: HTMLElement; rate: HTMLElement; main: HTMLElement; barT: HTMLElement | null;
+    loopBtn: HTMLElement; loopBadge: HTMLElement; rate: HTMLElement; main: HTMLElement;
   };
 
   private readonly root: HTMLElement;
@@ -150,7 +163,7 @@ class Player {
     this.els = {
       now: $('qpNow'), time: $('qpTime'), seek: $('qpSeek') as HTMLInputElement, msg: $('qpMsg'), follow: $('qrFollow'),
       loopBtn: player.querySelector<HTMLElement>('[data-act="loop"]')!, loopBadge: player.querySelector<HTMLElement>('.qp-badge')!,
-      rate: $('qpRate'), main: player.querySelector<HTMLElement>('.qp-main')!, barT: document.getElementById('qrBarT'),
+      rate: $('qpRate'), main: player.querySelector<HTMLElement>('.qp-main')!,
     };
   }
 
@@ -166,14 +179,54 @@ class Player {
     this.wireMediaSession();
     this.showRate();
     this.paint(0);
-    // #a12, or where the reader stopped: ready to play from there
+    // #a12, the page a #p106 names, or where the reader stopped: ready to play from there
     const r = resumeAyah(this.d.s);
-    if (r) {
+    if (r?.from === 'page') this.readyAt(r.a);
+    else if (r) {
       this.cue(Math.min(r.a, this.d.ayat), false);
       if (r.from === 'kept') this.offerRestart(r.a);
     }
     trackReading(() => ({ main: this.main, s: this.d.s }), () => this.loaded);
     wireBookmarkMenu({ current: () => this.d.s, goTo: (a) => { this.say(''); this.cue(a, !this.audio.paused); } });
+    wireGoto({
+      current: () => this.d.s,
+      goAyah: (a) => { this.say(''); this.cue(a, !this.audio.paused); },
+      goPage: (pg) => {
+        if (!pager.showPage(pg)) return false;
+        const first = Number(pager.sheetOf(document.querySelector(`.qr-sheet[data-pg="${pg}"]`))?.querySelector<HTMLElement>('.ay')?.dataset.a);
+        if (first && this.audio.paused && !this.gapTimer) { this.say(''); this.readyAt(first); }
+        return true;
+      },
+    });
+    wireCrossing({ recited: true, may: () => this.audio.paused && !this.gapTimer, bind: (_, c) => this.crossed(c) });
+  }
+
+  /** Another sūrah has been brought into the page (swap.ts), on page c.pg:
+      its recitation, ready to play from the first of its āyāt there. */
+  private crossed(c: Cross): void {
+    this.pause();
+    this.bindSurah(c.pg);
+    this.loaded = false;
+    this.pendingStart = null;
+    this.say('');
+    this.readyAt(c.a ?? (Number(pager.shownAyah()?.dataset.a) || 1));
+  }
+
+  /** Ready to play from āyah a, without lighting it: the reader has only
+      turned to its page. */
+  private readyAt(a: number): void {
+    a = Math.max(1, Math.min(a, this.d.ayat));
+    this.clearGap();
+    this.heard = 1;
+    this.handled = -1;
+    if (this.cur > 0) toggleAll(this.ayEls[this.cur - 1] ?? [], 'on', false);
+    this.basmalah?.classList.remove('on');
+    this.cur = -2;
+    const t = this.startOf(a);
+    if (this.loaded) this.setTime(t); else this.pendingStart = t;
+    this.els.now.innerHTML = `${esc(this.d.en)} · Ready, from āyah ${a}`;
+    this.els.time.textContent = fmt(t) + ' / ' + fmt(this.d.dur);
+    this.els.seek.value = String(Math.round((t / this.d.dur) * 1000));
   }
 
   /** "You stopped at āyah 45 · From the beginning". */
@@ -190,12 +243,12 @@ class Player {
   }
 
   /* ── the sūrah in the page ───────────────────────────────────────────── */
-  private bindSurah(): void {
+  private bindSurah(pg?: number): void {
     this.main = document.getElementById('qrMain')!;
     this.d = JSON.parse(document.getElementById('qrData')!.textContent || '{}') as SurahData;
     this.ayEls = ayahPieces(this.main);
-    pager.bind(this.root, this.main);
-    this.basmalah = this.main.querySelector<HTMLElement>('.qr-basmalah');
+    pager.bind(this.root, this.main, pg);
+    this.basmalah = this.main.querySelector<HTMLElement>('.qr-basmalah[data-a="0"]');
     this.cur = -1;
     this.heard = 1;
     this.handled = -1;
@@ -391,23 +444,13 @@ class Player {
   private async goNext(): Promise<void> {
     const next = this.d.next!;
     this.say(`Opening ${next.en}…`, false, true);
-    let doc: Document;
-    try {
-      const res = await fetch(`/quran/${next.n}`);
-      if (!res.ok) throw new Error(String(res.status));
-      doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-    } catch {
+    const doc = await surahDoc(next.n);
+    if (!doc) {
       this.say(`Could not open the next sūrah. Check your connection, or open it from the list.`, true);
       this.paintState();
       return;
     }
-    const fresh = doc.getElementById('qrMain');
-    if (!fresh || !fresh.querySelector('#qrData')) { location.href = `/quran/${next.n}`; return; }
-    this.main.replaceWith(document.importNode(fresh, true));
-    document.title = doc.title;
-    history.replaceState(null, '', `/quran/${next.n}`);
-    this.root.dataset.s = String(next.n);
-    if (this.els.barT) this.els.barT.textContent = doc.getElementById('qrBarT')?.textContent ?? next.en;
+    if (!doc.getElementById('qrData') || !replaceMain(doc, next.n)) { location.href = `/quran/${next.n}`; return; }
     this.bindSurah();
     this.loaded = false;
     this.pendingStart = null;
@@ -574,7 +617,12 @@ class Player {
       if (this.cur > 0) this.follow(this.cur);
     });
     au.addEventListener('playing', () => { this.player.classList.remove('waiting'); this.paintState(); this.armBoundary(); this.say(''); });
-    au.addEventListener('pause', () => { this.paintState(); clearTimeout(this.boundaryTimer); if (this.cur > 0 && !this.audio.ended) this.keepPlace(this.cur); });
+    au.addEventListener('pause', () => {
+      this.paintState();
+      clearTimeout(this.boundaryTimer);
+      if (this.cur > 0 && !this.audio.ended) this.keepPlace(this.cur);
+      if (!this.audio.ended) setTimeout(() => { if (this.audio.paused && !this.gapTimer) pager.recheck(); }, 0); // left on another sūrah's page
+    });
     au.addEventListener('waiting', () => this.player.classList.add('waiting'));
     au.addEventListener('seeking', () => { this.seeking = true; });
     au.addEventListener('seeked', () => { this.seeking = false; this.tick(); this.armBoundary(); this.updatePosition(); });

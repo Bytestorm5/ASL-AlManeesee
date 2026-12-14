@@ -2,20 +2,15 @@
    the reader left off, and a switch between two lists, one at a time: the
    sūrahs, with a search box (by number or name, in English or Arabic, with or
    without its vowels), where each was left off and whether it is saved for
-   offline; and the reader's bookmarks. */
+   offline; and the reader's bookmarks. "Go to" (goto.ts) finds a juzʾ, a
+   page or an āyah. */
 import { esc } from '../page.ts';
 import { bookmarkHref, getBookmarks, getLast, getPositions, lastHref, removeBookmark } from './store.ts';
 import { savedSet } from './offline.ts';
 import { BOOKMARKS_CHANGED } from './store.ts';
 import { wireBookmarkMenu } from './bookmark-menu.ts';
-
-/** Lower case, without diacritics or vowel marks, so "baqara" finds al-Baqarah and بقره finds البَقَرَة. */
-export function fold(s: string): string {
-  return s.normalize('NFD')
-    .replace(/[̀-ًͯ-ٰٟۖ-ۭـʿʾ'’‘-]/g, '')
-    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
-    .toLowerCase().replace(/^(al|al-|ال)\s*/, '').replace(/\s+/g, ' ').trim();
-}
+import { fold } from './fold.ts';
+import { wireGoto } from './goto.ts';
 
 export function init(): void {
   const list = document.querySelector<HTMLElement>('.qi-list');
@@ -47,6 +42,7 @@ export function init(): void {
   wireTabs();
   drawBookmarks();
   wireBookmarkMenu();
+  wireGoto();
   document.addEventListener(BOOKMARKS_CHANGED, drawBookmarks);
 
   // saved for offline

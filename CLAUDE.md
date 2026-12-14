@@ -60,9 +60,18 @@ breaks (src/quran/lines.ts), never from the browser's wrapping, and are
 filled to the measure from their widths in that typeface
 (content/quran/line-widths.json, src/quran/fit.ts); rerun
 tools/quran-text/line-widths.ts whenever the text, its lines or the font
-change (the tests check). The pages turn right to left like a book's, two
-facing on a wide screen (src/client/quran/pager.ts); every page of this
+change (the tests check). The 604 pages are set whole (src/quran/pages.ts): a
+sūrah's page carries the end of the one before it and the start of the next
+where print does (`.qr-x` blocks, their pieces `.ax`, never `.ay`), and its
+strip runs a page or two into its neighbours (`.qr-br` sheets, shown once
+the pager has taken the strip). The pages turn right to left like a book's,
+two facing only on a wide screen, never on a phone (src/client/quran/pager.ts);
+turning past a sūrah's own pages, or tapping a neighbour's text, swaps in that
+sūrah's page without a reload (src/client/quran/swap.ts). Every page of this
 muṣḥaf begins with an āyah, so the player turns a page only between āyāt.
+The Go to navigator (src/client/quran/goto.ts, Ctrl/⌘ K) reads its sūrahs,
+page starts and juzʾ starts from the JSON src/components/QuranGoto.astro
+puts on the page.
 Each quarter of a ḥizb is named in the page's outer margin
 (src/quran/quarters.ts: the text's ۞ signs, plus the sūrahs whose first āyah
 begins one); the text's ۞ is drawn over in CSS, never replaced.
