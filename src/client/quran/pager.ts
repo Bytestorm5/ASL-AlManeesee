@@ -504,7 +504,7 @@ function onKey(e: KeyboardEvent): void {
   const t = e.target as HTMLElement | null;
   if (t?.closest('input, textarea, select, [contenteditable], .qr-pop, .qo-ov, .qb-pop, .qg-ov')) return;
   e.preventDefault();
-  step(e.key === 'ArrowLeft' ? 1 : -1); // the next page is to the left
+  step(e.key === 'ArrowRight' ? 1 : -1); // as the buttons: › and → on, ‹ and ← back (a swipe drags the page itself, right to left)
 }
 
 /** Set up the strip of pages in the sūrah's part of the page, showing page
