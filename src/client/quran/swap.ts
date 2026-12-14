@@ -55,6 +55,10 @@ export function replaceMain(doc: Document, n: number, hash = ''): HTMLElement | 
   if (root) root.dataset.s = String(n);
   const bar = document.getElementById('qrBarT');
   if (bar) bar.textContent = doc.getElementById('qrBarT')?.textContent ?? bar.textContent;
+  for (const id of ['qrSnPrev', 'qrSnNext']) { // the sūrahs either side, in the top ribbon
+    const was = document.getElementById(id), now = doc.getElementById(id);
+    if (was && now) was.replaceWith(document.importNode(now, true));
+  }
   return main;
 }
 
@@ -106,29 +110,16 @@ async function cross(c: Cross, o: CrossOptions): Promise<void> {
   const main = replaceMain(doc, c.s);
   if (!main) return;
   o.bind(main, c);
-  holdStrip(main, top);
+  holdStrip(top);
   if (c.a) {
     main.querySelector<HTMLElement>(`#a${c.a}`)?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: c.x, clientY: c.y, detail: 1 }));
   }
 }
 
-/* The strip is kept where it was on the screen, whatever the new sūrah's
-   heading above it, including as that heading settles (its save button shows
-   once the device has been asked), until the reader scrolls. */
-function holdStrip(main: HTMLElement, top: number): void {
-  const keep = () => {
-    const now = pager.stripRect()?.top ?? top;
-    if (Math.abs(now - top) > 0.5) window.scrollBy(0, now - top);
-  };
-  keep();
-  const head = main.querySelector('.qr-head');
-  if (!head || !('ResizeObserver' in window)) return;
-  const ro = new ResizeObserver(keep);
-  ro.observe(head);
-  const stop = () => {
-    ro.disconnect();
-    for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(ev, stop, true);
-  };
-  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, stop, { capture: true, passive: true });
-  setTimeout(stop, 3000);
+/* The strip is kept where it was on the screen (where the page scrolls: a
+   small phone, or one held sideways). Nothing but the strip is above it in
+   the sūrah's part of the page, so once is enough. */
+function holdStrip(top: number): void {
+  const now = pager.stripRect()?.top ?? top;
+  if (Math.abs(now - top) > 0.5) window.scrollBy(0, now - top);
 }

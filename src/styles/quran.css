@@ -31,19 +31,48 @@
 
 main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 @media (max-width:520px){main#qrMain{--qr-gut:10px}}
-.qr-head, .qr-nav{max-width:var(--qr-max); margin-inline:auto}
 .qr-body.qp-on main#qrMain{padding-bottom:190px}
 
-/* ── the sūrah's head ── */
-.qr-head{text-align:center; padding:24px 8px 6px}
-.qr-head h1{margin:0; font-weight:400}
+/* ── a sūrah's top ribbon: back to the list, the sūrah between the ones
+   either side of it (previous on the left, next on the right, as the page
+   arrows turn), and the tools. On a narrow screen the sūrahs take a slim row
+   of their own beneath. ── */
+.qr[data-s] .gbar-inner{display:grid; grid-template-columns:1fr minmax(0, auto) 1fr; grid-template-areas:"back sn tools"; column-gap:14px; max-width:980px}
+.qr[data-s] .gback{grid-area:back; justify-self:start}
+.qr-tools{grid-area:tools; justify-self:end; display:flex; align-items:center; gap:10px}
+.qr-sn{grid-area:sn; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr); align-items:center; column-gap:10px; min-width:0}
+.qr-sn .qr-bar-t{text-align:center}
+.qr-sn-a{display:inline-flex; align-items:center; gap:2px; min-width:0; max-width:100%; min-height:32px; padding:0 4px; border-radius:16px;
+  text-decoration:none; color:var(--ink-soft); font:600 .74rem/1.2 "Montserrat",sans-serif; -webkit-tap-highlight-color:transparent}
+.qr-sn-a.prev{justify-self:end}
+.qr-sn-a.next{justify-self:start}
+.qr-sn-a span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qr-sn-a svg{flex:0 0 auto; width:16px; height:16px; color:var(--madder)}
+@media (hover:hover){a.qr-sn-a:hover{color:var(--madder); background:var(--paper-2)}}
+a.qr-sn-a:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+@media (max-width:759px){
+  .qr[data-s] .gbar-inner{grid-template-columns:1fr auto; grid-template-areas:"back tools" "sn sn"; padding-bottom:3px}
+  .qr-sn{margin-top:8px; padding-top:3px; border-top:1px solid var(--paper-edge)}
+  .qr-sn-a.prev{justify-self:start}
+  .qr-sn-a.next{justify-self:end}
+}
+
+/* ── the muṣḥaf holds still: while a whole page fits between the ribbons
+   (pager.ts sets html.qr-still), nothing scrolls, and the page sits in the
+   middle of the space between them. A page taller than the space (a small
+   phone, one held sideways) or large print scrolls, the ribbons staying put. ── */
+html.qr-still, html.qr-still body{overflow:hidden; overscroll-behavior:none}
+html.qr-still body{padding-bottom:0}
+html.qr-still .qr{display:flex; flex-direction:column; height:100vh; height:100dvh}
+html.qr-still .gbar{flex:0 0 auto}
+html.qr-still .qr-body main#qrMain{flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; justify-content:center; padding-bottom:var(--qr-bot, 0px)}
+html.qr-still .qr-pager{margin-top:0}
 .qr-name{display:block; font-family:"Scheherazade New","Amiri",serif; font-weight:700; color:var(--madder);
   font-size:clamp(2.3rem,9vw,3.1rem); line-height:1.6}
 .qr-en{display:block; font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; font-size:1.42rem; line-height:1.25; color:var(--ink)}
 .qr-mean{display:block; font-weight:500; font-style:italic; font-size:1.05rem; color:var(--ink-soft)}
 .qr-facts{font-family:"Montserrat",sans-serif; font-size:.72rem; font-weight:600; color:var(--sage); margin-top:10px;
   font-variant-numeric:tabular-nums}
-.qr-by{color:var(--ink-soft); font-size:1rem; line-height:1.45; max-width:520px; margin:4px auto 0}
 .qr-acts{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px}
 .qr-btn{display:inline-flex; align-items:center; gap:7px; cursor:pointer; text-decoration:none;
   font-family:"Montserrat",sans-serif; font-size:.78rem; font-weight:700; color:var(--on-accent); background:var(--madder);
@@ -218,14 +247,6 @@ a.qr-band:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
 .ay.on.pick{background:var(--rose); box-shadow:inset 0 0 0 2px var(--gilt), 0 0 0 .12em var(--rose)}
 .an{color:var(--gilt-deep); white-space:nowrap}
 
-.qr-nav{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:26px; margin-bottom:0}
-.qr-nav-a{display:block; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--paper-edge);
-  border-radius:12px; padding:11px 14px; font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; font-size:1.08rem; line-height:1.3}
-.qr-nav-a small{display:block; font-family:"Montserrat",sans-serif; font-size:.64rem; font-weight:700; letter-spacing:.12em;
-  text-transform:uppercase; color:var(--sage)}
-.qr-nav-a.next{text-align:right}
-@media (hover:hover){.qr-nav-a:hover{border-color:var(--gilt)}}
-.qr-nav-a:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
 .qr-src{font-family:"Montserrat",sans-serif; font-size:.68rem; line-height:1.6; color:var(--sage); text-align:center; margin:22px auto 0; max-width:520px}
 .qr-src a{color:var(--madder)}
 
@@ -306,6 +327,7 @@ a.qr-band:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
   font:700 .72rem/1 "Montserrat",sans-serif; -webkit-tap-highlight-color:transparent; font-variant-numeric:tabular-nums}
 .qo-seg button[aria-pressed="true"]{background:var(--surface); color:var(--madder); box-shadow:0 1px 3px rgba(11,61,110,.14)}
 .qo-seg button:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+.qo-save{margin-top:9px}
 .qo-range{display:flex; align-items:center; gap:8px; margin-top:9px; font-size:.76rem; color:var(--ink-soft); font-weight:600}
 .qo-range input{width:72px; min-height:34px; border:1px solid var(--paper-edge); border-radius:9px; padding:4px 8px; background:var(--paper);
   color:var(--ink); font:600 .82rem "Montserrat",sans-serif; font-variant-numeric:tabular-nums}

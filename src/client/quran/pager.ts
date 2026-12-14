@@ -362,6 +362,17 @@ export function pageFits(): boolean {
   return strip.getBoundingClientRect().height <= bottom - top + 1;
 }
 
+/** Hold the muṣḥaf still (html.qr-still, quran.css) while a whole page fits
+    between the ribbons: nothing above or below it, and nothing scrolls. A
+    page taller than the space, or large print, scrolls as a page does. */
+function hold(): void {
+  const still = paged() && pageFits();
+  const html = document.documentElement;
+  if (still === html.classList.contains('qr-still')) return;
+  html.classList.toggle('qr-still', still);
+  if (still) window.scrollTo(0, 0);
+}
+
 /** Bring the strip of pages wholly into view, if it is not; a page taller
     than the space shows from its top, as a turned page is read. */
 export function alignPages(smooth: boolean): void {
@@ -391,6 +402,7 @@ function layout(): void {
     if (keep) turnTo(keep, false);
   }
   refit();
+  hold();
 }
 
 /** Note the pages showing (telling the player, which may offer to go back
@@ -495,6 +507,7 @@ function refit(): void {
   refitFrame = requestAnimationFrame(() => {
     refitFrame = 0;
     if (strip && paged() && strip.dataset.fit !== undefined) void fitLines(strip);
+    hold();
   });
 }
 

@@ -132,6 +132,7 @@ class Player {
   private heard = 1;
   /** A stretch of āyāt to loop, inclusive. */
   private loop: { from: number; to: number } | null = null;
+  private saveBtn: HTMLButtonElement | null = null;
   /** The āyah whose end has been dealt with, so it is acted on once. */
   private handled = -1;
   private gapTimer = 0;
@@ -699,9 +700,11 @@ class Player {
         <div class="qo-range" ${loopKind === 'range' ? '' : 'hidden'}>From <input type="number" inputmode="numeric" min="1" max="${this.d.ayat}" value="${this.loop?.from ?? a}" aria-label="From āyah"> to <input type="number" inputmode="numeric" min="1" max="${this.d.ayat}" value="${this.loop?.to ?? Math.min(this.d.ayat, a + 4)}" aria-label="To āyah"></div></div>
       <div class="qo-row"><label class="qo-sw"><span class="qo-l">Follow the recitation<small>Keep the āyah being recited in view.</small></span><input type="checkbox" data-sw="follow" ${p.follow ? 'checked' : ''}></label></div>
       <div class="qo-row"><label class="qo-sw"><span class="qo-l">Go on to the next sūrah<small>At the end of ${esc(this.d.en)}, carry on with the next.</small></span><input type="checkbox" data-sw="cont" ${p.cont ? 'checked' : ''}></label></div>
+      ${this.saveBtn ? `<div class="qo-row"><span class="qo-l">Save for offline<small>Keep ${esc(this.d.en)} on this device, to listen with no connection.</small></span><div class="qo-save"></div></div>` : ''}
       <button type="button" class="qo-done">Done</button>
     </section>`;
     document.body.appendChild(ov);
+    if (this.saveBtn) ov.querySelector('.qo-save')?.append(this.saveBtn);
     const range = ov.querySelector<HTMLElement>('.qo-range')!;
     const [fromIn, toIn] = [...range.querySelectorAll('input')] as HTMLInputElement[];
     let loopChoice = loopKind;
@@ -775,21 +778,29 @@ class Player {
   }
 
   /* ── saving for offline ──────────────────────────────────────────────── */
+  /** The sūrah's save button, shown in the listening options: made once for
+      each sūrah, so a save goes on (and shows how far it has got) whether
+      or not the options are open. */
   private wireSave(): void {
-    const btn = this.main.querySelector<HTMLButtonElement>('[data-act="save"]');
-    if (!btn || !offline.canSave()) return;
+    this.saveBtn = null;
+    if (!offline.canSave()) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'qr-btn qr-btn-q';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span></span>';
+    this.saveBtn = btn;
     const label = btn.querySelector('span')!;
-    const mb = btn.dataset.mb;
+    const mb = (this.d.bytes / 1048576).toFixed(this.d.bytes < 10485760 ? 1 : 0);
+    label.textContent = `Save · ${mb} MB`;
     const page = location.pathname;
     const src = this.d.src;
     let busy = false, confirming = false;
     const show = (saved: boolean) => {
-      btn.hidden = false;
       btn.classList.toggle('saved', saved);
       btn.classList.remove('confirm');
       confirming = false;
-      label.textContent = saved ? 'Saved on this device' : `Save for offline · ${mb} MB`;
-      btn.setAttribute('aria-label', saved ? 'Saved for offline. Tap to delete it from this device' : label.textContent);
+      label.textContent = saved ? 'Saved on this device' : `Save · ${mb} MB`;
+      btn.setAttribute('aria-label', saved ? 'Saved for offline. Tap to delete it from this device' : `Save for offline, ${mb} MB`);
     };
     void offline.isSaved(src).then(show);
     btn.addEventListener('click', async () => {

@@ -9,6 +9,7 @@ import QuranGoto from '../components/QuranGoto.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SHOWN_QURAN, sectionById } from '../config/sections.ts';
 import { SURAHS, surahHref } from '../quran/surahs.ts';
+import { TEXT_SOURCE } from '../quran/text.ts';
 import { RECITATION, RECITED, audioUrl, duration, surahAudio } from '../quran/recitation.ts';
 import '../styles/guide.css';
 import '../styles/quran.css';
@@ -79,6 +80,7 @@ const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECI
   </ol>
   <p class="qi-none" id="qiNone" hidden>No sūrah by that name or number.</p>
   </div>
+  <p class="qr-src">The Qurʾān’s text and its typeface: <a href={TEXT_SOURCE.url} rel="noopener">{TEXT_SOURCE.name}</a> ({TEXT_SOURCE.version}), both used unmodified.</p>
 </main>
 </div>
 <QuranGoto />

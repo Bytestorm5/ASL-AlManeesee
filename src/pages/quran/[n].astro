@@ -14,7 +14,7 @@ import QuranGoto from '../../components/QuranGoto.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SHOWN_QURAN } from '../../config/sections.ts';
 import { JUZ_STARTS, SURAHS, arabicDigits, surah as surahOf, surahHref, surahTitle } from '../../quran/surahs.ts';
-import { TEXT_SOURCE, surahText } from '../../quran/text.ts';
+import { surahText } from '../../quran/text.ts';
 import { MEASURE, type SetLine } from '../../quran/fit.ts';
 import { mushafPage, stripPages } from '../../quran/pages.ts';
 import { quarterAt, quarterName, quarterNameEn } from '../../quran/quarters.ts';
@@ -87,7 +87,11 @@ const data = audio ? {
   next: next && surahAudio(next.n) ? { n: next.n, en: next.en } : null,
 } : null;
 const json = data ? JSON.stringify(data).replace(/</g, '\\u003c') : '';
-const mb = audio ? (audio.bytes / 1048576).toFixed(audio.bytes < 10485760 ? 1 : 0) : '';
+/* The sūrahs before and after this one, in the top ribbon: previous on the
+   left, next on the right, as the page arrows turn (an empty place at either
+   end keeps the sūrah's name in the middle). */
+const sides = ([['prev', prev, 'qrSnPrev', 'Previous'], ['next', next, 'qrSnNext', 'Next']] as const)
+  .map(([side, o, id, word]) => ({ side, id, o, label: o ? `${word} sūrah: ${o.n}, ${o.en}` : '' }));
 const title = surahTitle(s);
 const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
   + (audio ? `, recited by ${RECITATION.reciter} (${RECITATION.riwayah}), with the text following the recitation āyah by āyah.` : `, in the Uthmani script.`);
@@ -96,28 +100,31 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
 <div class="qr" data-s={n}>
 <div class="gbar"><div class="gbar-inner">
   <a class="gback" href="/quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>The Qurʾān</a>
-  <span class="t qr-bar-t" id="qrBarT">{s.en}</span>
+  {/* the sūrah between the ones either side (swap.ts keeps them in step) */}
+  <nav class="qr-sn" aria-label="Sūrahs">
+    {sides.map(({ side, id, o, label }) => [
+      o
+        ? <a class={`qr-sn-a ${side}`} id={id} href={surahHref(o.n)} aria-label={label} title={`Sūrah ${o.n}, ${o.en}`}>
+            {side === 'prev' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>}
+            <span>{o.en}</span>
+            {side === 'next' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>}
+          </a>
+        : <span class={`qr-sn-a ${side}`} id={id} aria-hidden="true"></span>,
+      side === 'prev' && <span class="t qr-bar-t" id="qrBarT">{s.en}</span>,
+    ])}
+  </nav>
+  <div class="qr-tools">
   <button type="button" class="qr-gobtn" data-goto="" aria-haspopup="dialog" aria-expanded="false" aria-label="Go to a sūrah, āyah, juzʾ or page" title="Go to a sūrah, āyah, juzʾ or page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
   <button type="button" class="qr-bmbtn" id="qrBmBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Your bookmarks" title="Your bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg><i class="qr-bmn" id="qrBmN" hidden></i></button>
   <button type="button" class="qr-aa" id="qrAa" aria-label="Large print" aria-pressed="false" title="Large print"><span aria-hidden="true">A<small>A</small></span></button>
+  </div>
 </div></div>
 
 <main id="qrMain" data-s={n}>
-  <header class="qr-head">
-    <h1>
-      <span class="qr-en">{title}{s.meaning !== s.en && <span class="qr-mean">{s.meaning}</span>}</span>
-    </h1>
-    <div class="qr-facts">Sūrah {n} · {s.place} · {s.ayat} āyāt · {juzSpan}</div>
-    {audio ? (
-      <>
-        <div class="qr-by">Recited by {RECITATION.reciter} · {RECITATION.riwayah} · {duration(audio.dur)}</div>
-        <div class="qr-acts" data-save>
-          <button type="button" class="qr-btn qr-btn-q" data-act="save" data-mb={mb} hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Save for offline · {mb} MB</span></button>
-        </div>
-      </>
-    ) : (
-      <div class="qr-by">The Shaykh’s recitation of this sūrah is being prepared. Its text is here to read.</div>
-    )}
+  <header class="qr-sr">
+    <h1>{title}{s.meaning !== s.en && ` (${s.meaning})`}</h1>
+    <p>Sūrah {n} · {s.place} · {s.ayat} āyāt · {juzSpan}.</p>
+    <p>{audio ? `Recited by ${RECITATION.reciter} · ${RECITATION.riwayah} · ${duration(audio.dur)}.` : 'The Shaykh’s recitation of this sūrah is being prepared. Its text is here to read.'}</p>
   </header>
 
   <div class="qr-pager" id="qrPager" style={`--measure:${MEASURE}`}>
@@ -173,11 +180,6 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
     <p class="qr-sr" id="qrPageSay" aria-live="polite"></p>
   </div>
 
-  <nav class="qr-nav" aria-label="Sūrahs">
-    {prev ? <a class="qr-nav-a prev" href={surahHref(prev.n)}><small>Sūrah {prev.n}</small>{prev.en}</a> : <span></span>}
-    {next ? <a class="qr-nav-a next" href={surahHref(next.n)}><small>Sūrah {next.n}</small>{next.en}</a> : <span></span>}
-  </nav>
-  <p class="qr-src">The Qurʾān’s text and its typeface: <a href={TEXT_SOURCE.url} rel="noopener">{TEXT_SOURCE.name}</a> ({TEXT_SOURCE.version}), both used unmodified.</p>
   {data && <script type="application/json" id="qrData" set:html={json}></script>}
 </main>
 

@@ -169,6 +169,16 @@ try {
     });
     const settle = () => page.waitForTimeout(900);
     check(await shown() === '1+2', 'a sūrah opens on its first page, facing the page before it (al-Baqarah begins on page 2)');
+    const still = () => page.evaluate(() => {
+      const se = document.scrollingElement!;
+      const main = document.getElementById('qrMain')!;
+      // nothing of the sūrah's part of the page shows but its strip of pages
+      const other = [...main.children].filter((el) => !el.matches('.qr-pager, script') && el.getBoundingClientRect().width > 1);
+      return document.documentElement.classList.contains('qr-still') && se.scrollHeight <= innerHeight && other.length === 0;
+    });
+    check(await still(), 'a sūrah’s screen is the ribbon, the page and nothing else, and holds still');
+    check(await page.locator('#qrSnPrev').textContent() === 'al-Fātiḥah' && (await page.locator('#qrSnNext').textContent())?.trim() === 'Āl ʿImrān',
+      'the top ribbon names the sūrahs either side');
     await page.click('.qr-turn[data-turn="1"]');
     await settle();
     check(await shown() === '3+4', 'the next-page button turns to the next two facing pages');
@@ -186,6 +196,7 @@ try {
       return strip.height <= innerHeight - document.querySelector<HTMLElement>('.gbar')!.offsetHeight + 1 && document.documentElement.scrollWidth <= innerWidth;
     });
     check(fit, 'a whole page fits a phone’s screen, with nothing wider than it');
+    check(await still(), 'and holds still there too');
     await page.click('#qrAa');
     check(await page.evaluate(() => getComputedStyle(document.getElementById('qrText')!).display) === 'block', 'large print stacks the pages instead');
     await page.click('#qrAa');
