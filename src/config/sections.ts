@@ -46,6 +46,19 @@ export interface Section {
 
 export const SECTIONS: readonly Section[] = [
   {
+    id: 'quran',
+    ar: 'الْقُرْآنُ الْكَرِيمُ',
+    arShort: 'الْقُرْآنُ',
+    en: 'The Qurʾān',
+    short: 'Qurʾān',
+    lead: 'The whole Qurʾān in the Shaykh’s recitation, Ḥafṣ ʿan ʿĀṣim, with the text following him āyah by āyah.',
+    empty: {
+      title: 'His recitation is being prepared',
+      text: 'The Shaykh’s recitation of the whole Qurʾān is being prepared. Each sūrah will appear here, to listen to with the text following him, as it is published.',
+    },
+    quran: { path: '/quran' },
+  },
+  {
     id: 'mutun',
     ar: 'الْمَنْظُومَاتُ',
     arShort: 'الْمَنْظُومَاتُ',
@@ -69,19 +82,6 @@ export const SECTIONS: readonly Section[] = [
       title: 'His explanations are being prepared',
       text: 'The Shaykh has explained many of the classical mutūn. Each explanation will appear here with its matn, ready to read and to memorize, as soon as it is published.',
     },
-  },
-  {
-    id: 'quran',
-    ar: 'الْقُرْآنُ الْكَرِيمُ',
-    arShort: 'الْقُرْآنُ',
-    en: 'The Qurʾān',
-    short: 'Qurʾān',
-    lead: 'The whole Qurʾān in the Shaykh’s recitation, Ḥafṣ ʿan ʿĀṣim, with the text following him āyah by āyah.',
-    empty: {
-      title: 'His recitation is being prepared',
-      text: 'The Shaykh’s recitation of the whole Qurʾān is being prepared. Each sūrah will appear here, to listen to with the text following him, as it is published.',
-    },
-    quran: { path: '/quran' },
   },
   {
     id: 'khutab',

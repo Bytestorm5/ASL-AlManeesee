@@ -45,31 +45,20 @@ let drag: {
   axis: '' | 'x' | 'y'; pts: { t: number; x: number }[];
 } | null = null;
 
-/** A turn's lengths, in ms: a page slid across; a jump faded out and in. */
-const SLIDE = 540;
-const FADE_OUT = 130, FADE_IN = 210;
+/** A turn by button, key or the recitation, in ms: the text on view fades
+    out, the page turns beneath it, and the next page's text fades in. The
+    page's frame stays where it is, so nothing sweeps across the eye; only a
+    finger slides the pages, since they follow it. */
+const FADE_OUT = 170, FADE_IN = 320;
+/** What changes from one page to the next: its head, its text, its number. */
+const TEXT = '.qr-run, .qr-ls, .qr-folio span';
+/** The fade under way: fading out to turn, or in on the new page. */
+let phase: '' | 'out' | 'in' = '';
+let fading: Animation[] = [];
+let pend = { user: false };
 
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A CSS cubic-bezier() easing, as a function of the time's fraction. */
-function bezier(x1: number, y1: number, x2: number, y2: number): (x: number) => number {
-  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
-  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
-  const X = (t: number) => ((ax * t + bx) * t + cx) * t;
-  const dX = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
-  return (x) => {
-    let t = x;
-    for (let i = 0; i < 8; i++) {
-      const d = X(t) - x, s = dX(t);
-      if (Math.abs(d) < 1e-5 || !s) break;
-      t -= d / s;
-    }
-    t = Math.min(1, Math.max(0, t));
-    return ((ay * t + by) * t + cy) * t;
-  };
-}
-/** A turn: under way at once but gently, and a long, soft landing. */
-const turnEase = bezier(0.4, 0, 0.2, 1);
 /** A page let go: on at the finger's speed, slowing to rest. */
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
@@ -152,6 +141,32 @@ function stopAnim(): void {
   if (anim > 0) cancelAnimationFrame(anim);
   anim = 0;
   animTo = null;
+  if (phase === 'out') {
+    fading.forEach((a) => a.cancel());
+    fading = [];
+    phase = '';
+  }
+}
+
+function textOf(shown: HTMLElement[]): HTMLElement[] {
+  return shown.flatMap((sh) => [...sh.querySelectorAll<HTMLElement>(TEXT)]);
+}
+
+/** How far the fade under way has brought the text in (1: fully shown). */
+function shownBy(): number {
+  if (!fading.length) return 1;
+  const p = Number(fading[0]!.effect?.getComputedTiming().progress ?? 1);
+  return phase === 'out' ? 1 - p : p;
+}
+
+/** Fade the new page's text in, from o (0: unseen) over what is left. */
+function fadeIn(o: number): void {
+  const ms = (reduce() ? FADE_IN / 2 : FADE_IN) * (1 - o);
+  const ins = ms > 0 ? textOf(shownSheets()).map((e) => e.animate([{ opacity: o }, { opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0, 0, .2, 1)' })) : [];
+  fading = ins;
+  phase = ins.length ? 'in' : '';
+  const done = () => { if (fading === ins) { fading = []; phase = ''; } };
+  if (ins[0]) ins[0].onfinish = done;
 }
 
 /** Slide the strip by dx (and the window by dy) over ms, then settle. */
@@ -173,24 +188,41 @@ function slide(dx: number, dy: number, ms: number, ease: (t: number) => number, 
   anim = requestAnimationFrame(frame);
 }
 
-/** Fade the strip out, turn it, and fade it back in. */
-function fade(sheet: HTMLElement, dy: number, user: boolean): void {
-  stopAnim();
+/** Turn softly to a sheet: its text fades out where it is, the strip moves
+    while nothing is shown, and the new page's text fades in. Pressed again
+    while the text is fading out, the turn just goes on to the new page. */
+function soft(sheet: HTMLElement, dy: number, user: boolean): void {
   if (!strip) return;
+  // the window glides to show the whole page while the text fades
+  if (dy) window.scrollTo({ top: scrollY + dy, behavior: reduce() ? 'auto' : 'smooth' });
+  if (phase === 'out') {
+    animTo = sheet;
+    pend = { user };
+    return;
+  }
+  const o = shownBy();
+  fading.forEach((a) => a.cancel());
+  stopAnim();
   const el = strip;
   animTo = sheet;
   anim = -1;
-  const out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_OUT, easing: 'ease-in', fill: 'forwards' });
-  out.onfinish = () => {
-    if (animTo !== sheet) { out.cancel(); return; }
-    el.scrollLeft += offsetTo(sheet);
-    if (dy) window.scrollTo(scrollX, scrollY + dy);
-    out.cancel();
-    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_IN, easing: 'ease-out' });
+  pend = { user };
+  const ms = (reduce() ? FADE_OUT / 2 : FADE_OUT) * o;
+  const outs = textOf(shownSheets()).map((e) => e.animate([{ opacity: o }, { opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }));
+  fading = outs;
+  phase = 'out';
+  const turned = () => {
+    if (phase !== 'out' || fading !== outs) return; // stopped meanwhile
+    const to = animTo;
+    if (to && strip === el) el.scrollLeft += offsetTo(to);
+    outs.forEach((a) => a.cancel());
     anim = 0;
     animTo = null;
-    settled(user);
+    fadeIn(0);
+    settled(pend.user);
   };
+  if (outs[0]) outs[0].onfinish = turned;
+  else turned();
 }
 
 /** How far the window should move for the strip to show whole, or from
@@ -213,6 +245,7 @@ function go(sheet: HTMLElement, smooth: boolean, user: boolean): void {
   const by = offsetTo(at);
   const dy = user ? alignBy() : 0;
   if (Math.abs(by) < 1) {
+    if (phase === 'out') { soft(at, dy, user); return; } // back where it was: fade back in
     if (anim && animTo !== at) stopAnim();
     if (dy) window.scrollTo({ top: scrollY + dy, behavior: smooth && !reduce() ? 'smooth' : 'auto' });
     if (user) settled(true);
@@ -225,9 +258,7 @@ function go(sheet: HTMLElement, smooth: boolean, user: boolean): void {
     if (user) settled(true);
     return;
   }
-  const w = strip!.clientWidth || 1;
-  if (reduce() || Math.abs(by) > w * 1.5) fade(at, dy, user);
-  else slide(by, dy, SLIDE * Math.min(1, 0.6 + 0.4 * Math.abs(by) / w), turnEase, at, user);
+  soft(at, dy, user);
 }
 
 /** Turn a page (or a pair) forward (+1, leftward) or back (-1). */
@@ -250,7 +281,7 @@ function onTouchStart(e: TouchEvent): void {
   if (!paged() || e.touches.length !== 1) { drag = null; return; }
   const t = e.touches[0]!;
   const from = animTo ?? nearest();
-  if (anim > 0) stopAnim(); // a page still sliding is caught where it is
+  if (anim > 0 || phase === 'out') stopAnim(); // a page still sliding is caught where it is
   drag = { x0: t.clientX, y0: t.clientY, s0: strip!.scrollLeft, from, axis: '', pts: [{ t: e.timeStamp, x: t.clientX }] };
 }
 
@@ -502,6 +533,11 @@ export function bind(qr: HTMLElement, main: HTMLElement, pg?: number): void {
   const at = pg ? sheets.find((sh) => sh.dataset.pg === String(pg)) : undefined;
   if (at) turnTo(at, false);
   else if (!holdAddressedPage()) turnTo(sheets.find(isOwn) ?? null, false);
+  if (phase === 'in') { // turned on into this sūrah: its page goes on fading in
+    const o = shownBy();
+    fading.forEach((x) => x.cancel());
+    fadeIn(o);
+  }
   noteShown();
   if (paged()) void fitLines(strip);
   if (!wired) {
