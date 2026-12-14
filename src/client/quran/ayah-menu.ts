@@ -1,11 +1,13 @@
 /* Tapping an āyah of a sūrah's page opens a small menu: play from it and
    repeat it (where the sūrah is recited), bookmark it, copy it. A bookmarked
    āyah's end sign is highlighted (.ay.bm in quran.css); nothing is added to
-   the text itself. Used by the player
+   the text itself. An āyah over several lines is a piece on each (ayat.ts):
+   it is picked, marked and copied whole. Used by the player
    (src/client/quran/player.ts) and, on a sūrah with no recitation yet, on
    its own (src/client/quran/position.ts). */
 import { esc } from '../page.ts';
 import { addBookmark, isBookmarked, openingWords, removeBookmark } from './store.ts';
+import { piecesOf, toggleAll } from './ayat.ts';
 
 const ICONS = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
@@ -16,11 +18,13 @@ const ICONS = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 
-/** The āyah's own words, without its number. */
-export function ayahText(el: HTMLElement): string {
-  const clone = el.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('.an').forEach((x) => x.remove());
-  return (clone.textContent || '').replace(/ /g, ' ').trim();
+/** The āyah's own words, from all its pieces, without its number. */
+export function ayahText(els: readonly HTMLElement[]): string {
+  return els.map((el) => {
+    const clone = el.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('.an').forEach((x) => x.remove());
+    return (clone.textContent || '').replace(/ /g, ' ').trim();
+  }).join(' ');
 }
 
 /** Mark one āyah as bookmarked, or not: its end sign is highlighted. */
@@ -51,7 +55,7 @@ export function wireAyahMenu(main: HTMLElement, o: AyahMenuOptions): void {
   const close = () => {
     pop?.remove();
     pop = null;
-    main.querySelector('.ay.pick')?.classList.remove('pick');
+    main.querySelectorAll('.ay.pick').forEach((x) => x.classList.remove('pick'));
     if (away) {
       removeEventListener('pointerdown', away, true);
       removeEventListener('keydown', away, true);
@@ -60,9 +64,10 @@ export function wireAyahMenu(main: HTMLElement, o: AyahMenuOptions): void {
     }
   };
 
-  const open = (el: HTMLElement, a: number, x: number, y: number, byKeyboard: boolean) => {
+  const open = (a: number, x: number, y: number, byKeyboard: boolean) => {
     close();
-    el.classList.add('pick');
+    const els = piecesOf(main, a);
+    toggleAll(els, 'pick', true);
     const marked = isBookmarked(o.s, a);
     pop = document.createElement('div');
     pop.className = 'qr-pop';
@@ -88,11 +93,11 @@ export function wireAyahMenu(main: HTMLElement, o: AyahMenuOptions): void {
       else if (what === 'loop') { close(); o.onRepeat?.(a); }
       else if (what === 'mark') {
         if (marked) removeBookmark(o.s, a);
-        else addBookmark({ s: o.s, a, en: o.en, text: openingWords(ayahText(el)) });
-        showMark(el, !marked);
+        else addBookmark({ s: o.s, a, en: o.en, text: openingWords(ayahText(els)) });
+        for (const el of els) showMark(el, !marked);
         b.innerHTML = marked ? ICONS.mark + 'Bookmark removed' : ICONS.marked + 'Bookmarked';
         setTimeout(close, 700);
-      } else if (what === 'copy') void copy(el, a, b);
+      } else if (what === 'copy') void copy(els, a, b);
     });
     away = (ev: Event) => {
       if (pop && ev.target instanceof Node && pop.contains(ev.target)) return;
@@ -108,8 +113,8 @@ export function wireAyahMenu(main: HTMLElement, o: AyahMenuOptions): void {
     }, 0);
   };
 
-  const copy = async (el: HTMLElement, a: number, btn: HTMLElement) => {
-    const line = `${ayahText(el)} ﴿${a}﴾\n— ${o.en} ${o.s}:${a}`;
+  const copy = async (els: HTMLElement[], a: number, btn: HTMLElement) => {
+    const line = `${ayahText(els)} ﴿${a}﴾\n— ${o.en} ${o.s}:${a}`;
     try {
       await navigator.clipboard.writeText(line);
       btn.innerHTML = ICONS.check + 'Copied';
@@ -125,6 +130,22 @@ export function wireAyahMenu(main: HTMLElement, o: AyahMenuOptions): void {
     const sel = getSelection();
     if (sel && !sel.isCollapsed && sel.toString().trim()) return; // selecting text, not tapping
     const a = Number(el.dataset.a);
-    if (a) open(el, a, e.clientX, e.clientY, e.detail === 0);
+    if (a) open(a, e.clientX, e.clientY, e.detail === 0);
   });
+
+  // a pointer over any piece of an āyah shows the whole āyah
+  if (matchMedia('(hover: hover)').matches) {
+    let over = 0;
+    const hover = (a: number) => {
+      if (a === over) return;
+      if (over) toggleAll(piecesOf(main, over), 'hov', false);
+      over = a;
+      if (a) toggleAll(piecesOf(main, a), 'hov', true);
+    };
+    main.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      hover(Number((e.target as Element).closest<HTMLElement>('.ay')?.dataset.a) || 0);
+    });
+    main.addEventListener('pointerleave', () => hover(0));
+  }
 }

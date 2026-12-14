@@ -6,6 +6,7 @@
    changes nothing. A sūrah opened without an #a<n> address goes back to its
    kept āyah. */
 import { getPosition, setPosition } from './store.ts';
+import { piecesOf, toggleAll } from './ayat.ts';
 
 /** The area the text shows in: below the top bar, above the player. */
 function area(): { top: number; bottom: number } {
@@ -29,12 +30,12 @@ export function readingAyah(main: HTMLElement): number {
 
 /** Bring āyah a into view near the top, outlined for a moment. */
 export function showAyah(main: HTMLElement, a: number): void {
-  const el = main.querySelector<HTMLElement>(`#a${a}`);
-  if (!el) return;
+  const els = piecesOf(main, a);
+  if (!els.length) return;
   const { top, bottom } = area();
-  window.scrollTo({ top: scrollY + el.getBoundingClientRect().top - top - (bottom - top) * 0.16 });
-  el.classList.add('pick');
-  setTimeout(() => el.classList.remove('pick'), 2200);
+  window.scrollTo({ top: scrollY + els[0]!.getBoundingClientRect().top - top - (bottom - top) * 0.16 });
+  toggleAll(els, 'pick', true);
+  setTimeout(() => toggleAll(els, 'pick', false), 2200);
 }
 
 /** The āyah to open a sūrah at: its #a<n>, else where the reader stopped. */

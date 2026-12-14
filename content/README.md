@@ -34,7 +34,8 @@ so a change to one is a deploy.
 
 | File | What | Source |
 | --- | --- | --- |
-| `quran/kfgqpc-hafs.json` | The Qurʾān's text, Uthmani script with pause marks, rubʿ and sajdah signs; each sūrah's basmalah line; where each of the muṣḥaf's 604 pages begins, [sūrah, āyah] | The King Fahd Glorious Qurʾān Printing Complex, Madinah (qurancomplex.gov.sa/fonts): its Ḥafṣ package 3.0, `KFGQPC Hafs V30.docx` (the file records the document's SHA-256). Verbatim: `tools/quran-text/kfgqpc.py` only cuts the document into āyāt at its ۝ marks and reads its page breaks. |
+| `quran/kfgqpc-hafs.json` | The Qurʾān's text, Uthmani script with pause marks, rubʿ and sajdah signs; each sūrah's basmalah line; where each of the muṣḥaf's 604 pages begins, [sūrah, āyah]; where each of its 15-line pages' lines begins, [āyah, word] per sūrah | The King Fahd Glorious Qurʾān Printing Complex, Madinah (qurancomplex.gov.sa/fonts): its Ḥafṣ package 3.0, `KFGQPC Hafs V30.docx` (the file records the document's SHA-256). Verbatim: `tools/quran-text/kfgqpc.py` only cuts the document into āyāt at its ۝ marks and reads its page and line breaks (the document is set line for line as the Complex's current 15-line print). |
+| `quran/line-widths.json` | How wide each of those lines is in the Complex's typeface, in ems, so the page can fill each line to its measure | Measured in Chromium by `tools/quran-text/line-widths.ts`; records the font's SHA-256, and the tests fail if the font, text or lines change without it being run again |
 | `quran/recitation.json` | The Shaykh's recitation: where each sūrah's audio is and when each āyah begins and ends | Written by `scripts/quran-timings.ts` from `tools/quran-align`'s output, checked by ear where it flags an āyah |
 
 The text is set in the Complex's own typeface from the same package,

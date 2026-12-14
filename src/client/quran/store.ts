@@ -91,8 +91,8 @@ export interface QuranPrefs {
   follow: boolean;
   /** At a sūrah's end, go on to the next. */
   cont: boolean;
-  /** The text size. */
-  size: 's' | 'm' | 'l';
+  /** The text: the muṣḥaf's lines (m) or large print (l). */
+  size: 'm' | 'l';
 }
 const PREFS_KEY = 'asl-quran-prefs';
 const DEFAULTS: QuranPrefs = { rate: 1, each: 1, gap: 'off', follow: true, cont: true, size: 'm' };
@@ -105,7 +105,7 @@ export function getPrefs(): QuranPrefs {
   if (!(RATES as readonly number[]).includes(p.rate)) p.rate = 1;
   if (!(EACH as readonly number[]).includes(p.each)) p.each = 1;
   if (!['off', '3', 'len'].includes(p.gap)) p.gap = 'off';
-  if (!['s', 'm', 'l'].includes(p.size)) p.size = 'm';
+  if (!['m', 'l'].includes(p.size)) p.size = 'm'; // an older 's' (small) is the muṣḥaf's lines now
   p.follow = p.follow !== false;
   p.cont = p.cont !== false;
   return p;

@@ -1,16 +1,19 @@
 ---
-/* /quran/<n> — one sūrah: its text, set as the muṣḥaf sets it (the basmalah
-   on its own line, the āyāt running on, a paragraph to each page of the
-   King Fahd Complex's muṣḥaf), and the Shaykh's recitation of it with the
-   text following him (src/client/quran/player.ts). The sūrah's timings ride in the page as
-   JSON, so a page saved for offline plays with nothing else to fetch.
+/* /quran/<n> — one sūrah: its text, set line for line as the King Fahd
+   Complex's 15-line muṣḥaf sets it (its pages, its lines, the basmalah on a
+   line of its own; src/quran/lines.ts, src/quran/fit.ts), and the Shaykh's
+   recitation of it with the text following him (src/client/quran/player.ts).
+   An āyah that runs over lines is a piece (.ay) on each, sharing its data-a;
+   the first piece has its id. The sūrah's timings ride in the page as JSON,
+   so a page saved for offline plays with nothing else to fetch.
 
    Built for every sūrah while the Qurʾān section is shown; a sūrah not yet
    recited is its text alone. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SHOWN_QURAN } from '../../config/sections.ts';
 import { JUZ_STARTS, SURAHS, arabicDigits, surah as surahOf, surahHref, surahTitle } from '../../quran/surahs.ts';
-import { PAGE_STARTS, TEXT_SOURCE, surahText } from '../../quran/text.ts';
+import { TEXT_SOURCE, surahText } from '../../quran/text.ts';
+import { MEASURE, setLines, type SetLine } from '../../quran/fit.ts';
 import { RECITATION, RECITED, audioUrl, duration, surahAudio } from '../../quran/recitation.ts';
 import '../../styles/guide.css';
 import '../../styles/quran.css';
@@ -37,32 +40,25 @@ JUZ_STARTS.forEach(([js, ja], i) => { if (js === n && ja > 1) juzAt.set(ja, i + 
 const lastJuz = juzAt.size ? Math.max(...juzAt.values()) : s.juz;
 const juzSpan = lastJuz > s.juz ? `Juzʾ ${s.juz}–${lastJuz}` : `Juzʾ ${s.juz}`;
 
-/* The āyāt by muṣḥaf page: each page a paragraph. */
-const pageAt = new Map<number, number>();
-PAGE_STARTS.forEach(([ps, pa], i) => { if (ps === n) pageAt.set(pa, i + 1); });
-let firstPage = 1;
-PAGE_STARTS.forEach(([ps, pa], i) => { if (ps < n || (ps === n && pa === 1)) firstPage = i + 1; });
-interface Para { page: number; juz?: number; ayat: { a: number; text: string }[] }
-const paras: Para[] = [];
-text.ayat.forEach((t, i) => {
-  const a = i + 1;
-  const newPage = pageAt.get(a);
-  const newJuz = juzAt.get(a);
-  if (!paras.length || (newPage && a > 1) || newJuz) paras.push({ page: newPage ?? paras.at(-1)?.page ?? firstPage, juz: newJuz, ayat: [] });
-  paras.at(-1)!.ayat.push({ a, text: t });
-});
 /* The muṣḥaf's pages, each set as a sheet: the sūrah and the juzʾ at its
-   head, its number at its foot, its paragraphs between (more than one where
-   a juzʾ begins mid-page). The first sheet opens with the sūrah's band and
-   its basmalah, as the muṣḥaf sets them. */
+   head, its number at its foot, its lines between. The first sheet opens
+   with the sūrah's band and its basmalah, a line each as in the muṣḥaf. A
+   juzʾ that begins in the sūrah is named above the sheet it begins on. */
 const juzOf = (a: number) => JUZ_STARTS.filter(([js, ja]) => js < n || (js === n && ja <= a)).length;
-interface Sheet { page: number; juz: number; paras: Para[] }
+interface Sheet { page: number; juz: number; begins?: { juz: number; top: boolean }; lines: SetLine[] }
 const sheets: Sheet[] = [];
-for (const p of paras) {
+for (const line of setLines(n)) {
   const last = sheets.at(-1);
-  if (last && last.page === p.page) last.paras.push(p);
-  else sheets.push({ page: p.page, juz: juzOf(p.ayat[0]!.a), paras: [p] });
+  if (last && last.page === line.page) last.lines.push(line);
+  else sheets.push({ page: line.page, juz: juzOf(line.pieces[0]!.a), lines: [line] });
 }
+for (const sh of sheets) {
+  sh.lines.forEach((line, i) => line.pieces.forEach((p, k) => {
+    const j = p.first ? juzAt.get(p.a) : undefined;
+    if (j) sh.begins = { juz: j, top: i === 0 && k === 0 };
+  }));
+}
+const lineStyle = (l: SetLine) => l.fit && `--s:${l.fit.s};--ws:${l.fit.ws}em`;
 const nameAr = `سُورَةُ ${s.ar}`;
 
 /* What the player needs, in the page. */
@@ -92,7 +88,7 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
   <a class="gback" href="/quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>The Qurʾān</a>
   <span class="t qr-bar-t" id="qrBarT">{s.en}</span>
   <button type="button" class="qr-bmbtn" id="qrBmBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Your bookmarks" title="Your bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg><i class="qr-bmn" id="qrBmN" hidden></i></button>
-  <button type="button" class="qr-aa" id="qrAa" aria-label="Text size" title="Text size"><span aria-hidden="true">A<small>A</small></span></button>
+  <button type="button" class="qr-aa" id="qrAa" aria-label="Large print" aria-pressed="false" title="Large print"><span aria-hidden="true">A<small>A</small></span></button>
 </div></div>
 
 <main id="qrMain" data-s={n}>
@@ -113,26 +109,26 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
     )}
   </header>
 
-  <article class="qr-text" lang="ar" dir="rtl" aria-label={title}>
+  <article class="qr-text" lang="ar" dir="rtl" aria-label={title} style={`--measure:${MEASURE}`}>
     {sheets.map((sh, i) => (
-      <div class="qr-sheet" data-pg={sh.page}>
-        <div class="qr-run" aria-hidden="true"><span>{nameAr}</span><span>الجُزْءُ {arabicDigits(sh.juz)}</span></div>
-        <div class="qr-frame">
-          {i === 0 && <div class="qr-band"><span class="qr-bname">{nameAr}</span></div>}
-          {i === 0 && text.basmalah && <p class="qr-basmalah" data-a="0">{text.basmalah}</p>}
-          {sh.paras.map((p) => (
-            <>
-              {p.juz && <div class="qr-juz" id={`juz${p.juz}`}><span lang="en" dir="ltr">Juzʾ {p.juz}</span></div>}
-              <p class="qr-pg">
-                {p.ayat.map(({ a, text: t }) => (
-                  <><span class="ay" id={`a${a}`} data-a={a}>{t}&nbsp;<span class="an">{'۝' + arabicDigits(a)}</span></span>{' '}</>
-                ))}
-              </p>
-            </>
-          ))}
+      <>
+        {sh.begins && <div class="qr-juz" id={`juz${sh.begins.juz}`}><span lang="en" dir="ltr">Juzʾ {sh.begins.juz}{!sh.begins.top && ' begins on this page'}</span></div>}
+        <div class="qr-sheet" data-pg={sh.page}>
+          <div class="qr-run" aria-hidden="true"><span>{nameAr}</span><span>الجُزْءُ {arabicDigits(sh.juz)}</span></div>
+          <div class="qr-frame"><div class="qr-ls">
+            {i === 0 && <div class="qr-band"><span class="qr-bname">{nameAr}</span></div>}
+            {i === 0 && text.basmalah && <p class="qr-basmalah" data-a="0">{text.basmalah}</p>}
+            <p class="qr-pg">
+              {sh.lines.map((l) => (
+                <><span class={l.fit ? 'ln' : 'ln c'} style={lineStyle(l)}>{l.pieces.map((p, k) => (
+                  <>{k > 0 && ' '}<span class="ay" id={p.first ? `a${p.a}` : undefined} data-a={p.a}>{p.text}{p.last && <>&nbsp;<span class="an">{'۝' + arabicDigits(p.a)}</span></>}</span></>
+                ))}</span>{' '}</>
+              ))}
+            </p>
+          </div></div>
+          <div class="qr-folio" aria-hidden="true"><span>{arabicDigits(sh.page)}</span></div>
         </div>
-        <div class="qr-folio" aria-hidden="true"><span>{arabicDigits(sh.page)}</span></div>
-      </div>
+      </>
     ))}
   </article>
 

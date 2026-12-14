@@ -6,7 +6,8 @@ by āyah. Three things make it up:
 
 | What | Where | Changes by |
 | --- | --- | --- |
-| The text: the King Fahd Complex's Ḥafṣ text (version 3.0) with its pause marks, verbatim, and its 604 pages | `content/quran/kfgqpc-hafs.json`, set in the Complex's typeface (`public/fonts/quran/`) | never edited; a new version from the Complex is converted again with `tools/quran-text/kfgqpc.py`, and the font is never altered (its licence) |
+| The text: the King Fahd Complex's Ḥafṣ text (version 3.0) with its pause marks, verbatim, and its 604 pages of 15 lines | `content/quran/kfgqpc-hafs.json`, set in the Complex's typeface (`public/fonts/quran/`) | never edited; a new version from the Complex is converted again with `tools/quran-text/kfgqpc.py`, and the font is never altered (its licence) |
+| How wide each line is in that typeface | `content/quran/line-widths.json` | `node tools/quran-text/line-widths.ts`, whenever the text, its lines or the font change (the tests say so) |
 | The sūrahs' names, āyah counts, Makkī/Madanī, juzʾ | `src/quran/surahs.ts` | code |
 | When each āyah starts and ends in each sūrah's file | `content/quran/recitation.json` | `scripts/quran-timings.ts`, from the aligner |
 | The audio, one file per sūrah | R2, `quran/menesi/v<k>/NNN.m4a`, served at `/media/quran/…` | uploading; a new encoding goes to a new `v<k>` |

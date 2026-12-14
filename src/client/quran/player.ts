@@ -15,6 +15,7 @@
 import { esc } from '../page.ts';
 import { EACH, RATES, clearPosition, getPrefs, setLast, setPosition, setPrefs, type QuranPrefs } from './store.ts';
 import { wireAyahMenu } from './ayah-menu.ts';
+import { ayahBox, ayahPieces, toggleAll } from './ayat.ts';
 import { wireBookmarkMenu } from './bookmark-menu.ts';
 import { resumeAyah, showAyah, trackReading } from './position.ts';
 import * as offline from './offline.ts';
@@ -71,18 +72,21 @@ function textOnly(): void {
   trackReading(() => ({ main, s }), () => false);
 }
 
-/** The "Aa" button: three text sizes, kept on the device. */
+/** The "Aa" button: the muṣḥaf's lines, sized to the screen, or large print
+    that runs on; kept on the device. */
 function wireTextSize(root: HTMLElement, prefs: QuranPrefs): void {
   const btn = document.getElementById('qrAa');
   if (!btn) return;
-  const names = { s: 'small', m: 'medium', l: 'large' } as const;
-  const label = () => btn.setAttribute('aria-label', 'Text size: ' + names[prefs.size]);
+  const label = () => {
+    btn.setAttribute('aria-pressed', String(prefs.size === 'l'));
+    btn.title = prefs.size === 'l' ? 'Large print (tap for the muṣḥaf’s lines)' : 'The muṣḥaf’s lines (tap for large print)';
+  };
   label();
   btn.addEventListener('click', () => {
     // keep the āyah at the top of the screen where it is while the text reflows
     const anchor = [...document.querySelectorAll<HTMLElement>('.ay')].find((el) => el.getBoundingClientRect().bottom > 80);
     const before = anchor?.getBoundingClientRect().top ?? 0;
-    prefs.size = prefs.size === 'm' ? 'l' : prefs.size === 'l' ? 's' : 'm';
+    prefs.size = prefs.size === 'm' ? 'l' : 'm';
     root.dataset.size = prefs.size;
     setPrefs({ ...getPrefs(), size: prefs.size });
     label();
@@ -93,7 +97,8 @@ function wireTextSize(root: HTMLElement, prefs: QuranPrefs): void {
 class Player {
   private d!: SurahData;
   private main!: HTMLElement;
-  private ayEls: HTMLElement[] = [];
+  /** Each āyah's pieces, one on each line it runs over (ayat.ts). */
+  private ayEls: HTMLElement[][] = [];
   private basmalah: HTMLElement | null = null;
   private readonly audio = new Audio();
   private loaded = false;
@@ -177,7 +182,7 @@ class Player {
   private bindSurah(): void {
     this.main = document.getElementById('qrMain')!;
     this.d = JSON.parse(document.getElementById('qrData')!.textContent || '{}') as SurahData;
-    this.ayEls = [...this.main.querySelectorAll<HTMLElement>('.ay')];
+    this.ayEls = ayahPieces(this.main);
     this.basmalah = this.main.querySelector<HTMLElement>('.qr-basmalah');
     this.cur = -1;
     this.heard = 1;
@@ -421,9 +426,9 @@ class Player {
     const key = a === 0 ? (opening ? 0 : -2) : a;
     if (key !== this.cur) {
       const prevA = this.cur;
-      if (prevA > 0) this.ayEls[prevA - 1]?.classList.remove('on');
+      if (prevA > 0) toggleAll(this.ayEls[prevA - 1] ?? [], 'on', false);
       this.basmalah?.classList.remove('on');
-      if (a > 0) this.ayEls[a - 1]?.classList.add('on');
+      if (a > 0) toggleAll(this.ayEls[a - 1] ?? [], 'on', true);
       else if (opening) this.basmalah?.classList.add('on');
       this.cur = key;
       this.els.now.innerHTML = a > 0
@@ -486,15 +491,15 @@ class Player {
     return { top, bottom, h: Math.max(1, bottom - top) };
   }
   /** The whole āyah is in that part; one taller than it, its start near the top. */
-  private inView(el: HTMLElement): boolean {
-    const r = el.getBoundingClientRect();
+  private inView(els: readonly HTMLElement[]): boolean {
+    const r = ayahBox(els);
     const { top, bottom, h } = this.area();
     if (r.height > h * 0.82) return r.top >= top - 2 && r.top <= top + h * 0.12;
     return r.top >= top - 2 && r.bottom <= bottom + 2;
   }
   private updateFollowChip(): void {
-    const el = this.cur > 0 ? this.ayEls[this.cur - 1] : null;
-    const show = !!el && !this.audio.paused && this.prefs.follow && !this.inView(el) && Date.now() - this.userScrolledAt < 8000;
+    const els = this.cur > 0 ? this.ayEls[this.cur - 1] : null;
+    const show = !!els && !this.audio.paused && this.prefs.follow && !this.inView(els) && Date.now() - this.userScrolledAt < 8000;
     this.els.follow.hidden = !show;
     if (show) this.els.follow.textContent = `Back to āyah ${this.cur}`;
   }
@@ -511,9 +516,9 @@ class Player {
   }
   /** Bring an āyah into view: near the top, so what follows it shows below. */
   private scrollToAyah(a: number, force: boolean): void {
-    const el = a > 0 ? this.ayEls[a - 1] : this.basmalah;
-    if (!el || (!force && this.inView(el))) return;
-    const r = el.getBoundingClientRect();
+    const els = a > 0 ? this.ayEls[a - 1] : this.basmalah && [this.basmalah];
+    if (!els?.length || (!force && this.inView(els))) return;
+    const r = ayahBox(els);
     const { top, h } = this.area();
     const at = top + Math.max(6, Math.min(h * 0.16, h - r.height - 6));
     this.smoothScroll(r.top - at);
@@ -525,9 +530,9 @@ class Player {
     const a = this.cur;
     if (a < 1 || !this.prefs.follow || this.audio.paused || document.hidden) return;
     if (Date.now() - this.lastReadScroll < 1200 || Date.now() - this.userScrolledAt < 8000) return;
-    const el = this.ayEls[a - 1];
-    if (!el) return;
-    const r = el.getBoundingClientRect();
+    const els = this.ayEls[a - 1];
+    if (!els) return;
+    const r = ayahBox(els);
     const { top, h } = this.area();
     if (r.height <= h * 0.82) return;
     const st = this.d.starts[a - 1]!, en = this.d.ends[a - 1]!;

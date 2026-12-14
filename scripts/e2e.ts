@@ -123,8 +123,14 @@ try {
     check(await page.locator('.qi-row:not([hidden])').count() === 1, 'the search finds a sūrah by name, without its marks');
     problems = await open(page, '/quran/112');
     check(problems.length === 0, `/quran/112 loads cleanly ${problems.join(' | ')}`);
-    check(await page.locator('.qr-basmalah').count() === 1 && await page.locator('.ay').count() === 4, 'a sūrah shows its basmalah and its āyāt');
+    check(await page.locator('.qr-basmalah').count() === 1 && await page.locator('.ay[id]').count() === 4, 'a sūrah shows its basmalah and its āyāt');
     check(await page.locator('.qr-sheet .qr-band').count() === 1 && await page.locator('.qr-sheet').count() === await page.locator('.qr-sheet .qr-folio').count(), 'a sūrah is set as muṣḥaf pages: its band on the first, a page number on each');
+    const lines = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.ln')].map((l) => {
+      const r = document.createRange();
+      r.selectNodeContents(l);
+      return r.getBoundingClientRect().width / l.getBoundingClientRect().width;
+    }));
+    check(lines.length > 0 && lines.every((f) => f <= 1.003), `each of the muṣḥaf's lines fits the page (${lines.length} lines, widest ${Math.max(...lines).toFixed(3)})`);
     check(await page.locator('#qrPlayer').isVisible(), 'a recited sūrah has its player');
     await page.click('.qp-main');
     await page.waitForFunction(() => document.querySelector('.ay.on, .qr-basmalah.on'), null, { timeout: 8000 }).catch(() => undefined);
@@ -145,7 +151,8 @@ try {
     await open(page, '/quran#bookmarks');
     check(await page.locator('.qi-mark').count() === 1, 'the Bookmarks tab lists it');
     problems = await open(page, '/quran/2');
-    check(problems.length === 0 && await page.locator('.ay').count() === 286, `a sūrah with no recording yet is its text alone (286 āyāt) ${problems.join(' | ')}`);
+    check(problems.length === 0 && await page.locator('.ay[id]').count() === 286, `a sūrah with no recording yet is its text alone (286 āyāt) ${problems.join(' | ')}`);
+    check(await page.locator('.qr-sheet[data-pg="9"] .ln').count() === 15 && await page.locator('.qr-sheet[data-pg="9"] .ln').last().locator('.an').textContent() === '۝٦١', 'a page of the muṣḥaf has its fifteen lines, ending where the print does');
     const map = await (await fetch(`${ORIGIN}/sitemap.xml`)).text();
     check(map.includes('/quran/114<'), 'the sitemap lists the sūrahs');
   }

@@ -54,7 +54,13 @@ play the Shaykh's recitation of the whole Qurʾān with the text following him
 (content/quran/kfgqpc-hafs.json, made from its document by
 tools/quran-text/kfgqpc.py) and must stay verbatim; it is set in the
 Complex's typeface (public/fonts/quran/), which its licence forbids
-altering, so never subset or convert it. The timings are
+altering, so never subset or convert it. Each page is set line for line as
+the Complex's 15-line muṣḥaf: the lines come from the document's own line
+breaks (src/quran/lines.ts), never from the browser's wrapping, and are
+filled to the measure from their widths in that typeface
+(content/quran/line-widths.json, src/quran/fit.ts); rerun
+tools/quran-text/line-widths.ts whenever the text, its lines or the font
+change (the tests check). The timings are
 content/quran/recitation.json, made by tools/quran-align and
 scripts/quran-timings.ts. The section is hidden until the audio is
 uploaded; docs/quran-recitation.md has the whole pipeline.

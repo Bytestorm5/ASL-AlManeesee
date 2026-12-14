@@ -10,3 +10,9 @@ declare module '*?raw' {
   const text: string;
   export default text;
 }
+
+/* Vite's inline-asset import: the file as a base64 data: URL. */
+declare module '*?inline' {
+  const dataUrl: string;
+  export default dataUrl;
+}

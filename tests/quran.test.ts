@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { AYAT_TOTAL, JUZ_STARTS, SURAHS, arabicDigits, surahHref } from '../src/quran/surahs.ts';
 import { PAGE_STARTS, TEXT_SOURCE, surahText } from '../src/quran/text.ts';
+import { lineText, surahLines } from '../src/quran/lines.ts';
+import { MEASURE, setLines } from '../src/quran/fit.ts';
+import lineWidths from '../content/quran/line-widths.json';
+import fontUrl from '../public/fonts/quran/KFGQPC-Hafs-V30.ttf?inline';
 import { parseQuranKey } from '../src/shared/media.ts';
 import shaykh from '../content/quran/recitation.json';
 import fixture from '../fixtures/quran-recitation.json';
@@ -49,6 +53,47 @@ describe('the Qurʾān text', () => {
     for (const s of SURAHS) {
       const j = JUZ_STARTS.filter(([js, ja]) => js < s.n || (js === s.n && ja === 1)).length;
       expect(s.juz, `sūrah ${s.n}`).toBe(j);
+    }
+  });
+  it('keeps the muṣḥaf’s lines: fifteen to a page, eight on the first two, a sūrah’s title and basmalah a line each', () => {
+    const perPage = new Array<number>(605).fill(0);
+    for (const s of SURAHS) {
+      const t = surahText(s.n);
+      const lines = surahLines(s.n);
+      perPage[lines[0]!.page]! += t.basmalah ? 2 : 1; // the title and basmalah, on the page the text begins
+      for (const l of lines) perPage[l.page]!++;
+      // the lines hold the whole sūrah, every word once and in order
+      const pieces = lines.flatMap((l) => l.pieces);
+      const rebuilt = t.ayat.map((_, i) => pieces.filter((p) => p.a === i + 1).map((p) => p.text).join(' '));
+      expect(rebuilt, `sūrah ${s.n}`).toEqual(t.ayat);
+      expect(pieces.filter((p) => p.first).map((p) => p.a), `sūrah ${s.n}`).toEqual(t.ayat.map((_, i) => i + 1));
+    }
+    expect(perPage.slice(1)).toEqual([8, 8, ...new Array<number>(602).fill(15)]);
+  });
+  it('breaks its lines where the print does', () => {
+    // al-Baqarah's page 9 (2:58–61): its first line ends at shiʾtum, its third begins at khaṭāyākum
+    const p9 = surahLines(2).filter((l) => l.page === 9);
+    expect(p9.length).toBe(15);
+    expect(surahText(2).lines.filter(([a]) => a === 58)).toEqual([[58, 0], [58, 9], [58, 17]]);
+    expect(lineText(p9.at(-1)!).endsWith('\u00a0۝٦١')).toBe(true);
+    // al-Ikhlāṣ: āyāt 1–3 on one line, āyah 4 on the next
+    expect(surahText(112).lines).toEqual([[1, 0], [4, 0]]);
+  });
+  it('measured each line in the typeface the page sets it in, and fills every line to the measure', async () => {
+    // tests run in workerd, with no files to read: the font comes in through Vite as a data: URL
+    const font = Uint8Array.from(atob(fontUrl.slice(fontUrl.indexOf(',') + 1)), (c) => c.charCodeAt(0));
+    const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', font))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    expect(lineWidths.font.sha256, 'the typeface changed: run tools/quran-text/line-widths.ts').toBe(sha);
+    for (const s of SURAHS) {
+      const w = lineWidths.surahs[s.n - 1]!;
+      setLines(s.n).forEach((l, i) => {
+        if (!l.fit) return;
+        const spaces = lineText(l).match(/[ \u00a0]/g)?.length ?? 0;
+        const width = l.fit.s * (w[i]! + l.fit.ws * spaces);
+        expect(Math.abs(width - MEASURE * 0.99), `${s.n}, line ${i + 1}`).toBeLessThan(0.01);
+        expect(l.fit.ws, `${s.n}, line ${i + 1}`).toBeGreaterThanOrEqual(-0.11);
+        expect(l.fit.s, `${s.n}, line ${i + 1}`).toBeGreaterThan(0.85);
+      });
     }
   });
   it('writes āyah numbers and links as the pages do', () => {

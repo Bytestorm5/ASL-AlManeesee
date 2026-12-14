@@ -11,25 +11,22 @@
    in the em than Scheherazade's, hence the larger sizes below. */
 @font-face{font-family:'KFGQPC Hafs';font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/quran/KFGQPC-Hafs-V30.ttf") format("truetype");}
 
-.qr{--qr-fs:1.95rem; --qr-max:760px;
+/* --qr-cap: the largest the muṣḥaf's lines are set (they are set to fit the
+   page's width up to it); --qr-big: large print, where the text runs on */
+.qr{--qr-cap:1.95rem; --qr-big:2.4rem; --qr-max:760px;
   /* the muṣḥaf's ornaments, drawn as masks so they take the palette's colours:
      an eight-pointed star for the frame's corners and the folio, and a
      lattice of interlaced circles for the sūrah's band */
   --q-rosette:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath fill-rule='evenodd' d='M0.00 -9.60L-2.81 -6.79L-6.79 -6.79L-6.79 -2.81L-9.60 -0.00L-6.79 2.81L-6.79 6.79L-2.81 6.79L-0.00 9.60L2.81 6.79L6.79 6.79L6.79 2.81L9.60 0.00L6.79 -2.81L6.79 -6.79L2.81 -6.79ZM2.6 0A2.6 2.6 0 1 0-2.6 0A2.6 2.6 0 1 0 2.6 0Z'/%3E%3C/svg%3E");
   --q-lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.1'%3E%3Ccircle cx='10' cy='10' r='10'/%3E%3Ccircle r='10'/%3E%3Ccircle cx='20' r='10'/%3E%3Ccircle cy='20' r='10'/%3E%3Ccircle cx='20' cy='20' r='10'/%3E%3C/svg%3E")}
-.qr[data-size="s"]{--qr-fs:1.6rem}
-.qr[data-size="l"]{--qr-fs:2.4rem}
-@media (min-width:700px){
-  .qr{--qr-fs:2.2rem}
-  .qr[data-size="s"]{--qr-fs:1.8rem}
-  .qr[data-size="l"]{--qr-fs:2.75rem}
-}
+@media (min-width:700px){.qr{--qr-cap:2.2rem; --qr-big:2.75rem}}
 .qr .gbar-inner{gap:10px}
 .qr-bar-t{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .qr-aa{flex:0 0 auto; cursor:pointer; min-width:40px; min-height:34px; border-radius:18px; border:1px solid var(--paper-edge);
   background:var(--surface); color:var(--madder); font:700 .95rem/1 "Montserrat",sans-serif; -webkit-tap-highlight-color:transparent}
 .qr-aa small{font-size:.68em}
 .qr-aa:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+.qr-aa[aria-pressed="true"]{background:var(--rose); border-color:var(--gilt)}
 
 main#qrMain{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
 @media (max-width:520px){main#qrMain{padding-inline:10px}}
@@ -59,19 +56,22 @@ main#qrMain{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
 .qr-btn.saved{color:var(--ok-text); background:var(--ok-bg); border-color:transparent}
 .qr-btn.confirm{color:var(--err-text); background:var(--err-bg); border-color:transparent}
 
-/* ── the text, set as the muṣḥaf sets it ──
+/* ── the text, set line for line as the muṣḥaf sets it ──
    Each page of the Complex's muṣḥaf is a sheet: the sūrah and the juzʾ at its
    head, the text in a double rule with a rosette at each corner, the page's
    number at its foot. The first sheet opens with the sūrah's band, its name
-   in a cartouche on a lattice, and the basmalah beneath. Every line but a
-   page's last is justified; the last is centred, as at a sūrah's end. */
-.qr-text{font-family:"KFGQPC Hafs","Scheherazade New","Amiri",serif; font-size:var(--qr-fs); line-height:2.2; color:var(--ink);
-  margin-top:16px; font-feature-settings:normal}
+   in a cartouche on a lattice, and the basmalah beneath, a line each.
+   Each of the muṣḥaf's lines (.ln) is a line here, filled to --measure em
+   (src/quran/fit.ts: its size nudged by --s, its word spaces by --ws), and the
+   text is sized so --measure em is the frame's width, up to --qr-cap. A line
+   too short to fill (a sūrah's short last line, the first two pages) is
+   centred. Large print lets the lines run on instead. */
+.qr-text{font-family:"KFGQPC Hafs","Scheherazade New","Amiri",serif; color:var(--ink); margin-top:16px; font-feature-settings:normal}
 .qr-sheet{margin:0 0 20px; padding:6px 10px 8px; background:var(--surface); border:1px solid var(--paper-edge); border-radius:4px;
   box-shadow:var(--shadow-card)}
 .qr-run{display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:2px 8px 6px;
   font:400 1rem/1.5 "Scheherazade New","Amiri",serif; color:var(--ink-soft)}
-.qr-frame{position:relative; padding:.12em .4em .18em; border:1px solid var(--gilt);
+.qr-frame{container-type:inline-size; position:relative; padding:4px 10px 6px; border:1px solid var(--gilt);
   box-shadow:inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gilt)}
 .qr-frame::before{content:""; position:absolute; inset:-8px; pointer-events:none; background:var(--gilt);
   -webkit-mask:var(--q-rosette) left top/17px 17px no-repeat, var(--q-rosette) right top/17px 17px no-repeat,
@@ -80,7 +80,7 @@ main#qrMain{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
     var(--q-rosette) left bottom/17px 17px no-repeat, var(--q-rosette) right bottom/17px 17px no-repeat}
 @media (max-width:520px){
   .qr-sheet{padding:4px 6px 6px}
-  .qr-frame{padding-inline:.28em}
+  .qr-frame{padding-inline:6px}
 }
 .qr-folio{display:flex; align-items:center; justify-content:center; gap:10px; padding-top:8px;
   font:400 1.05rem/1 "Scheherazade New","Amiri",serif; color:var(--ink-soft)}
@@ -88,27 +88,38 @@ main#qrMain{max-width:var(--qr-max); margin:0 auto; padding:0 18px 40px}
   -webkit-mask:var(--q-rosette) center/contain no-repeat; mask:var(--q-rosette) center/contain no-repeat}
 .qr-folio span{min-width:2.4em; padding:.3em .7em .4em; text-align:center; border:1px solid var(--gilt); border-radius:999px}
 
-/* the sūrah's band */
-.qr-band{position:relative; display:flex; align-items:center; justify-content:center; min-height:2.05em; margin:.35em 0 .15em;
+.qr-ls{font-size:min(var(--qr-cap), calc((100vw - 52px) / var(--measure))); /* without container units */
+  font-size:min(var(--qr-cap), calc(100cqi / var(--measure))); width:calc(var(--measure) * 1em); max-width:100%;
+  margin-inline:auto; line-height:2.05}
+.qr-pg{margin:0}
+.ln{display:block; white-space:nowrap; text-align:justify; text-align-last:justify; word-spacing:var(--ws, 0);
+  font-size:calc(var(--s, 1) * 1em); line-height:calc(2.05 / var(--s, 1))}
+.ln.c{text-align:center; text-align-last:center}
+/* large print: the text runs on at the larger size, its lines no longer the muṣḥaf's */
+.qr[data-size="l"] .qr-ls{font-size:var(--qr-big); width:auto; line-height:2.2}
+.qr[data-size="l"] .qr-pg{text-align:justify; text-align-last:center}
+.qr[data-size="l"] .ln{display:inline; white-space:normal; word-spacing:normal; font-size:inherit; line-height:inherit}
+
+/* the sūrah's band: one line of the page */
+.qr-band{position:relative; display:flex; align-items:center; justify-content:center; height:1.75em; margin:.15em 0;
   background:var(--rose-hi); border:1px solid var(--gilt); box-shadow:inset 0 0 0 3px var(--rose-hi), inset 0 0 0 4px var(--gilt)}
 .qr-band::before{content:""; position:absolute; inset:6px; pointer-events:none; background:var(--gilt); opacity:.45;
   -webkit-mask:var(--q-lattice) center/18px 18px round; mask:var(--q-lattice) center/18px 18px round}
 .qr-bname{position:relative; font-family:"Scheherazade New","Amiri",serif; font-weight:700; color:var(--madder);
-  font-size:clamp(1.3rem,5.4vw,1.6rem); line-height:1.25; padding:.22em 1.2em .34em; background:var(--surface);
+  font-size:.86em; line-height:1.2; padding:.1em 1.2em .2em; background:var(--surface);
   border:1px solid var(--gilt); border-radius:999px; box-shadow:0 0 0 4px var(--rose-hi)}
-.qr-basmalah{text-align:center; margin:.1em 0 0; font-size:1.08em; border-radius:.4em; transition:background .25s}
-.qr-pg{margin:0; text-align:justify; text-align-last:center}
+.qr-basmalah{text-align:center; margin:0; border-radius:.4em; transition:background .25s}
 .ay{cursor:pointer; border-radius:.32em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
   transition:background .25s, box-shadow .25s; -webkit-tap-highlight-color:transparent; scroll-margin:96px 0 200px}
-@media (hover:hover){.ay:hover{background:var(--paper-2); box-shadow:0 0 0 .1em var(--paper-2)}}
+/* hovering any piece of an āyah shows the whole of it (ayah-menu.ts) */
+.ay.hov{background:var(--paper-2); box-shadow:0 0 0 .1em var(--paper-2)}
 .ay.on, .qr-basmalah.on{background:var(--rose); box-shadow:0 0 0 .12em var(--rose)}
 /* the āyah whose menu is open: outlined, so it never reads as the one being recited */
 .ay.pick{background:transparent; box-shadow:inset 0 0 0 2px var(--gilt)}
 .ay.on.pick{background:var(--rose); box-shadow:inset 0 0 0 2px var(--gilt), 0 0 0 .12em var(--rose)}
 .an{color:var(--gilt-deep); white-space:nowrap}
-.ay:target{background:var(--rose-hi); box-shadow:0 0 0 .12em var(--rose-hi)}
-/* where a juzʾ begins mid-page */
-.qr-juz{display:flex; align-items:center; gap:12px; direction:ltr; margin:.3em 0 .45em;
+/* above the page a juzʾ begins on */
+.qr-juz{display:flex; align-items:center; gap:12px; direction:ltr; margin:0 0 14px;
   font-family:"Montserrat",sans-serif; font-size:.66rem; font-weight:700; line-height:1; letter-spacing:.16em;
   text-transform:uppercase; color:var(--gilt-deep); font-variant-numeric:tabular-nums}
 .qr-juz::before, .qr-juz::after{content:""; flex:1 1 auto; height:1px; background:var(--gilt)}
