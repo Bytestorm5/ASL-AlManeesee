@@ -18,6 +18,12 @@ let sheets: HTMLElement[] = [];
 let shownKey = '';
 let sayTimer = 0;
 let wired = false;
+/** When the reader last swiped the strip (or scrolled it sideways), whether
+    a finger is on it, and whether a page turned under that finger. */
+let gestureAt = 0;
+let touching = false;
+let turnedUnder = false;
+let keyAtTouch = '';
 
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -75,7 +81,7 @@ function step(dir: 1 | -1): void {
   if (!to) return;
   turnTo(to, true);
   userTurned();
-  if (pageFits()) alignPages(true);
+  alignPages(true);
 }
 
 /** Tell the player and the reading position the reader turned the page. */
@@ -98,7 +104,8 @@ export function pageFits(): boolean {
   return strip.getBoundingClientRect().height <= bottom - top + 1;
 }
 
-/** Bring the strip of pages wholly into view, if it is not. */
+/** Bring the strip of pages wholly into view, if it is not; a page taller
+    than the space shows from its top, as a turned page is read. */
 export function alignPages(smooth: boolean): void {
   if (!strip) return;
   const { top, bottom } = area();
@@ -141,6 +148,12 @@ function noteShown(): void {
   if (key === shownKey) return;
   shownKey = key;
   document.dispatchEvent(new CustomEvent('qr:page', { detail: { pg } }));
+  // a page the reader swiped to shows from its top (on a small phone they may
+  // have scrolled down to finish the last one), once the finger lifts
+  if (performance.now() - gestureAt < 1500) {
+    if (touching) turnedUnder = true;
+    else alignPages(true);
+  }
   clearTimeout(sayTimer);
   sayTimer = window.setTimeout(() => {
     const say = document.getElementById('qrPageSay');
@@ -194,6 +207,17 @@ export function bind(qr: HTMLElement, main: HTMLElement): void {
     if (pending) return;
     pending = requestAnimationFrame(() => { pending = 0; noteShown(); });
   }, { passive: true });
+  strip.addEventListener('touchstart', () => { touching = true; turnedUnder = false; keyAtTouch = shownKey; gestureAt = performance.now(); }, { passive: true });
+  const lift = (): void => {
+    if (!touching) return;
+    touching = false;
+    gestureAt = performance.now();
+    if (turnedUnder && shownKey !== keyAtTouch) alignPages(true);
+    turnedUnder = false;
+  };
+  strip.addEventListener('touchend', lift, { passive: true });
+  strip.addEventListener('touchcancel', lift, { passive: true });
+  strip.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) gestureAt = performance.now(); }, { passive: true });
   strip.parentElement!.querySelectorAll<HTMLButtonElement>('.qr-turn').forEach((b) => {
     b.addEventListener('click', () => step(b.dataset.turn === '1' ? 1 : -1));
   });

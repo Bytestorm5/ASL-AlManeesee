@@ -183,6 +183,16 @@ try {
     await page.click('#qrAa');
     check(await page.evaluate(() => getComputedStyle(document.getElementById('qrText')!).display) === 'block', 'large print stacks the pages instead');
     await page.click('#qrAa');
+    // a phone too short for a whole page: read down to its foot, turn, and the next opens at its top
+    await page.setViewportSize({ width: 375, height: 520 });
+    await settle();
+    const from = await shown();
+    await page.evaluate(() => scrollBy(0, document.getElementById('qrText')!.getBoundingClientRect().bottom - innerHeight));
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowLeft');
+    await settle();
+    const top = await page.evaluate(() => document.getElementById('qrText')!.getBoundingClientRect().top - document.querySelector<HTMLElement>('.gbar')!.getBoundingClientRect().bottom);
+    check(await shown() === String(Number(from) + 1) && Math.abs(top) <= 2, `on a phone too short for a page, a page turned to opens at its top (${from} → ${await shown()}, ${Math.round(top)}px from the bar)`);
     await page.setViewportSize({ width: 1280, height: 900 });
     await open(page, '/quran/1');
     await open(page, '/quran/2#a61');

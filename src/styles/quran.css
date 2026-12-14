@@ -73,26 +73,29 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
    type is as large as lets a whole page fit the screen, between the top bar
    (--qr-top) and the player (--qr-bot), both measured by pager.ts, and the
    width; never larger than --qr-cap, and never smaller than 15px (a page
-   then scrolls). A line too short to fill (a sūrah's short last line, the
+   then scrolls, and a turned page shows from its top). On a short screen
+   the page's head and foot and the player sit a little closer. A line too short to fill (a sūrah's short last line, the
    first two pages) is centred. Large print (.qr[data-size="l"]) stacks the
    pages and lets the lines run on instead. */
 .qr-pager{position:relative; container-type:inline-size; margin:16px calc(-1 * var(--qr-gut)) 0;
   --qr-cols:1; --qr-sp:4px; --qr-pp:6px; --qr-fb:11px; --qr-fp:8px; --qr-k:30.75;
+  --qr-st:4px; --qr-sb:8px; --qr-rh:30px; --qr-fh:40px;
   /* a page's width and height around its lines (kept in step with the rules below) */
   --qr-wp:calc(2 * (1px + var(--qr-pp) + 5px + var(--qr-fb) + var(--qr-fp)));
-  --qr-c:calc(4px + 8px + 2px + 4px + 30px + 10px + 2 * var(--qr-fb) + 12px + 40px);
+  --qr-c:calc(var(--qr-st) + var(--qr-sb) + 2px + 4px + var(--qr-rh) + 10px + 2 * var(--qr-fb) + 12px + var(--qr-fh));
   --qr-wb:calc((100cqi / var(--qr-cols) - 2 * var(--qr-sp) - var(--qr-wp)) / var(--measure));
   --qr-hb:calc((100vh - var(--qr-top, 58px) - var(--qr-bot, 0px) - var(--qr-c)) / var(--qr-k));
   --qr-hb:calc((100svh - var(--qr-top, 58px) - var(--qr-bot, 0px) - var(--qr-c)) / var(--qr-k));
   --qf:max(min(15px, var(--qr-wb)), min(var(--qr-cap), var(--qr-wb), var(--qr-hb)))}
 @media (max-width:520px){.qr-pager{--qr-sp:3px; --qr-pp:3px; --qr-fb:9px; --qr-fp:5px}}
+@media (max-height:860px){.qr-pager{--qr-st:2px; --qr-sb:6px; --qr-rh:26px; --qr-fh:36px}}
 .qr[data-spread] .qr-pager{--qr-cols:2; --qr-sp:0px}
 .qr-text{display:flex; align-items:stretch; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain;
   scrollbar-width:none; font-family:"KFGQPC Hafs","Scheherazade New","Amiri",serif; color:var(--ink); font-feature-settings:normal}
 .qr-text::-webkit-scrollbar{display:none}
 .qr-text:focus-visible{outline:2px solid var(--focus); outline-offset:-2px}
 .qr-sheet{flex:0 0 calc(100% / var(--qr-cols)); min-width:0; display:flex; flex-direction:column; align-items:center;
-  padding:4px var(--qr-sp) 8px; scroll-snap-align:start; scroll-snap-stop:always}
+  padding:var(--qr-st) var(--qr-sp) var(--qr-sb); scroll-snap-align:start; scroll-snap-stop:always}
 .qr-gap{display:none}
 /* facing pages: the right-hand (odd) page and the left-hand page meet at the spine */
 .qr[data-spread] .qr-gap{display:block; flex:0 0 50%; scroll-snap-align:start}
@@ -105,7 +108,7 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 
 .qr-page{flex:1 1 auto; display:flex; flex-direction:column; width:calc(var(--qf) * var(--measure) + var(--qr-wp)); max-width:100%;
   padding:4px var(--qr-pp) 0; background:var(--surface); border:1px solid var(--paper-edge); border-radius:3px; box-shadow:var(--shadow-card)}
-.qr-run{display:flex; justify-content:space-between; align-items:center; gap:8px; height:30px; padding:0 6px;
+.qr-run{display:flex; justify-content:space-between; align-items:center; gap:8px; height:var(--qr-rh); padding:0 6px;
   font:400 1rem/1 "Scheherazade New","Amiri",serif; color:var(--ink-soft); white-space:nowrap}
 .qr-jz{font:700 .58rem/1 "Montserrat",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--gilt-deep);
   border:1px solid var(--gilt); border-radius:20px; padding:4px 9px; font-variant-numeric:tabular-nums}
@@ -128,7 +131,7 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr-sheet[data-pg="1"] .qr-frame, .qr-sheet[data-pg="2"] .qr-frame{display:flex; flex-direction:column; justify-content:center}
 
 /* the page's number, in a medallion */
-.qr-folio{display:flex; align-items:center; justify-content:center; gap:9px; height:40px;
+.qr-folio{display:flex; align-items:center; justify-content:center; gap:9px; height:var(--qr-fh);
   font:400 1.02rem/1 "Scheherazade New","Amiri",serif; color:var(--ink-soft)}
 .qr-folio::before, .qr-folio::after{content:""; width:9px; height:9px; background:var(--gilt);
   -webkit-mask:var(--q-rosette) center/contain no-repeat; mask:var(--q-rosette) center/contain no-repeat}
@@ -145,10 +148,11 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 /* turning: a button at each lower corner, by the page's number */
 .qr-turns{position:absolute; left:50%; bottom:11px; transform:translateX(-50%); display:flex; justify-content:space-between; pointer-events:none;
   width:min(100%, calc(var(--qr-cols) * (var(--qf) * var(--measure) + var(--qr-wp)) + 2 * var(--qr-sp))); padding:0 calc(var(--qr-sp) + 6px)}
-.qr-turn{pointer-events:auto; width:36px; height:36px; display:grid; place-items:center; cursor:pointer; border-radius:50%;
+.qr-turn{position:relative; pointer-events:auto; width:36px; height:36px; display:grid; place-items:center; cursor:pointer; border-radius:50%;
   border:1px solid var(--paper-edge); background:var(--surface); color:var(--madder); -webkit-tap-highlight-color:transparent;
   transition:background .15s, border-color .15s, opacity .15s}
 .qr-turn svg{width:19px; height:19px}
+.qr-turn::before{content:""; position:absolute; inset:-5px; border-radius:50%} /* a finger's width to tap */
 @media (hover:hover){.qr-turn:not([disabled]):hover{background:var(--paper-2); border-color:var(--gilt)}}
 .qr-turn:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
 .qr-turn[disabled]{cursor:default; opacity:0; pointer-events:none}
@@ -215,6 +219,8 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
   color:var(--on-accent); font:700 .58rem/17px "Montserrat",sans-serif; font-style:normal; text-align:center}
 .qp-main{width:58px; height:58px; background:var(--madder); color:var(--on-accent); box-shadow:0 2px 4px rgba(11,61,110,.12), 0 6px 16px rgba(11,61,110,.16)}
 .qp-main svg{width:28px; height:28px}
+/* a short screen: the player a little tighter, so more of the page shows */
+@media (max-height:860px){.qp-inner{padding:6px 16px 5px} .qp-seek{margin:4px 0 0} .qp-main{width:52px; height:52px}}
 @media (hover:hover){.qp-main:hover{background:var(--madder-soft); color:var(--on-accent)}}
 .qp-main .i-pause, .qr-player.playing .qp-main .i-play{display:none}
 .qr-player.playing .qp-main .i-pause{display:block}
