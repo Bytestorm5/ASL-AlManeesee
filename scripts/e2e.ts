@@ -154,6 +154,9 @@ try {
     problems = await open(page, '/quran/2');
     check(problems.length === 0 && await page.locator('.ay[id]').count() === 286, `a sūrah with no recording yet is its text alone (286 āyāt) ${problems.join(' | ')}`);
     check(await page.locator('.qr-sheet[data-pg="9"] .ln').count() === 15 && await page.locator('.qr-sheet[data-pg="9"] .ln').last().locator('.an').textContent() === '۝٦١', 'a page of the muṣḥaf has its fifteen lines, ending where the print does');
+    check(await page.locator('.qr-sheet[data-pg="9"] .qr-mq').textContent() === 'ثلاثة أرباع الحزب ١'
+      && await page.locator('#a60 .rb').count() === 1 && (await page.locator('#a60').textContent())!.startsWith('۞'),
+      'a quarter of a ḥizb has the rubʿ sign in the text (still ۞ when copied) and its name in the margin (2:60)');
     // the pages turn right to left: facing pages on a wide screen, one on a phone
     const shown = () => page.evaluate(() => {
       const box = document.getElementById('qrText')!.getBoundingClientRect();

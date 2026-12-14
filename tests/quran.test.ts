@@ -3,6 +3,7 @@ import { AYAT_TOTAL, JUZ_STARTS, SURAHS, arabicDigits, surahHref } from '../src/
 import { PAGE_STARTS, TEXT_SOURCE, surahText } from '../src/quran/text.ts';
 import { lineText, surahLines } from '../src/quran/lines.ts';
 import { MEASURE, setLines } from '../src/quran/fit.ts';
+import { QUARTER_SURAHS, quarterAt, quarterName, quarterStarts } from '../src/quran/quarters.ts';
 import lineWidths from '../content/quran/line-widths.json';
 import fontUrl from '../public/fonts/quran/KFGQPC-Hafs-V30.ttf?inline';
 import { parseQuranKey } from '../src/shared/media.ts';
@@ -54,6 +55,23 @@ describe('the Qurʾān text', () => {
       const j = JUZ_STARTS.filter(([js, ja]) => js < s.n || (js === s.n && ja === 1)).length;
       expect(s.juz, `sūrah ${s.n}`).toBe(j);
     }
+  });
+  it('knows the muṣḥaf’s 240 quarters: its ۞ signs and the sūrahs that begin one, eight to a juzʾ', () => {
+    const q = quarterStarts();
+    expect(q.length).toBe(240);
+    expect([...QUARTER_SURAHS].sort((x, y) => x - y)).toEqual([...new Set(QUARTER_SURAHS)]);
+    // a sūrah listed is one whose first āyah the text does not already mark
+    for (const s of QUARTER_SURAHS) expect(surahText(s).ayat[0]!.startsWith('۞'), `sūrah ${s}`).toBe(false);
+    // every juzʾ is eight quarters, beginning one
+    JUZ_STARTS.forEach(([s, a], k) => expect(q[8 * k], `juzʾ ${k + 1}`).toEqual([s, a]));
+    // and the margin names them as the print does
+    expect(quarterName(quarterAt(2, 26)!)).toBe('ربع الحزب ١');
+    expect(quarterName(quarterAt(2, 60)!)).toBe('ثلاثة أرباع الحزب ١');
+    expect(quarterName(quarterAt(2, 75)!)).toBe('الحزب ٢');
+    expect(quarterName(quarterAt(4, 1)!)).toBe('نصف الحزب ٨');
+    expect(quarterName(quarterAt(15, 49)!)).toBe('ربع الحزب ٢٧');
+    expect(quarterName(quarterAt(100, 9)!)).toBe('ثلاثة أرباع الحزب ٦٠');
+    expect(quarterAt(2, 61)).toBeUndefined();
   });
   it('keeps the muṣḥaf’s lines: fifteen to a page, eight on the first two, a sūrah’s title and basmalah a line each', () => {
     const perPage = new Array<number>(605).fill(0);

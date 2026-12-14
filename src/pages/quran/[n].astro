@@ -14,6 +14,7 @@ import { SHOWN_QURAN } from '../../config/sections.ts';
 import { JUZ_STARTS, SURAHS, arabicDigits, surah as surahOf, surahHref, surahTitle } from '../../quran/surahs.ts';
 import { TEXT_SOURCE, surahText } from '../../quran/text.ts';
 import { MEASURE, setLines, type SetLine } from '../../quran/fit.ts';
+import { quarterAt, quarterName, quarterNameEn } from '../../quran/quarters.ts';
 import { RECITATION, RECITED, audioUrl, duration, surahAudio } from '../../quran/recitation.ts';
 import '../../styles/guide.css';
 import '../../styles/quran.css';
@@ -63,6 +64,15 @@ for (const sh of sheets) {
   }));
 }
 const lineStyle = (l: SetLine) => l.fit && `--s:${l.fit.s};--ws:${l.fit.ws}em`;
+/* A quarter of a ḥizb that begins on a line is named in the page's outer
+   margin beside it (src/quran/quarters.ts); not on al-Fātiḥah's opening page. */
+const quarterOn = (l: SetLine) => {
+  for (const p of l.pieces) {
+    const q = p.first && !(n === 1 && p.a === 1) ? quarterAt(n, p.a) : undefined;
+    if (q) return q;
+  }
+  return undefined;
+};
 const nameAr = `سُورَةُ ${s.ar}`;
 
 /* What the player needs, in the page. */
@@ -124,11 +134,12 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
               {i === 0 && <div class="qr-band"><span class="qr-bname">{nameAr}</span></div>}
               {i === 0 && text.basmalah && <p class="qr-basmalah" data-a="0">{text.basmalah}</p>}
               <p class="qr-pg">
-                {sh.lines.map((l) => (
-                  <><span class={l.fit ? 'ln' : 'ln c'} style={lineStyle(l)}>{l.pieces.map((p, k) => (
-                    <>{k > 0 && ' '}<span class="ay" id={p.first ? `a${p.a}` : undefined} data-a={p.a}>{p.text}{p.last && <>&nbsp;<span class="an">{'۝' + arabicDigits(p.a)}</span></>}</span></>
-                  ))}</span>{' '}</>
-                ))}
+                {sh.lines.map((l) => {
+                  const q = quarterOn(l);
+                  return <>{q && <span class="qr-mq" aria-hidden="true" title={quarterNameEn(q)}>{quarterName(q)}</span>}<span class={l.fit ? 'ln' : 'ln c'} style={lineStyle(l)}>{l.pieces.map((p, k) => (
+                    <>{k > 0 && ' '}<span class="ay" id={p.first ? `a${p.a}` : undefined} data-a={p.a}>{p.first && p.text.startsWith('۞') ? <><span class="rb">۞</span>{p.text.slice(1)}</> : p.text}{p.last && <>&nbsp;<span class="an">{'۝' + arabicDigits(p.a)}</span></>}</span></>
+                  ))}</span>{' '}</>;
+                })}
               </p>
             </div></div>
             <div class="qr-folio" aria-hidden="true"><span>{arabicDigits(sh.page)}</span></div>

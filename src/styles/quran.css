@@ -15,10 +15,10 @@
    page's width up to it); --qr-big: large print, where the text runs on */
 .qr{--qr-cap:1.95rem; --qr-big:2.4rem; --qr-max:760px;
   /* the muṣḥaf's ornaments, drawn as masks so they take the palette's colours:
-     an eight-pointed star for the frame's corners and beside the folio, a
-     chain of lozenges for the frame's band, a star medallion for the page's
-     number, and a lattice of interlaced circles for the sūrah's band */
-  --q-rosette:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath fill-rule='evenodd' d='M0.00 -9.60L-2.81 -6.79L-6.79 -6.79L-6.79 -2.81L-9.60 -0.00L-6.79 2.81L-6.79 6.79L-2.81 6.79L-0.00 9.60L2.81 6.79L6.79 6.79L6.79 2.81L9.60 0.00L6.79 -2.81L6.79 -6.79L2.81 -6.79ZM2.6 0A2.6 2.6 0 1 0-2.6 0A2.6 2.6 0 1 0 2.6 0Z'/%3E%3C/svg%3E");
+     a chain of lozenges for the frame's band, a star medallion for the page's
+     number, a lattice of interlaced circles for the sūrah's band, and the
+     rubʿ sign (۞): two squares crossed into an eight-pointed star round a ring */
+  --q-rub:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20' fill='none' stroke='black' stroke-width='1.3'%3E%3Cpath d='M-6.6-6.6H6.6V6.6H-6.6Z'/%3E%3Cpath d='M0-9.33 9.33 0 0 9.33-9.33 0Z'/%3E%3Ccircle r='2.7'/%3E%3C/svg%3E");
   --q-braid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.9 18.1 10 10 18.1 1.9 10Z' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M10 6.4 13.6 10 10 13.6 6.4 10Z'/%3E%3Ccircle r='2.3'/%3E%3Ccircle cx='20' r='2.3'/%3E%3Ccircle cy='20' r='2.3'/%3E%3Ccircle cx='20' cy='20' r='2.3'/%3E%3C/svg%3E");
   --q-medal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath fill-rule='evenodd' d='M0.00 -9.60L-2.81 -6.79L-6.79 -6.79L-6.79 -2.81L-9.60 -0.00L-6.79 2.81L-6.79 6.79L-2.81 6.79L-0.00 9.60L2.81 6.79L6.79 6.79L6.79 2.81L9.60 0.00L6.79 -2.81L6.79 -6.79L2.81 -6.79ZM6.5 0A6.5 6.5 0 1 0-6.5 0A6.5 6.5 0 1 0 6.5 0Z'/%3E%3Ccircle r='5.6' fill='none' stroke='black' stroke-width='.7'/%3E%3C/svg%3E");
   --q-lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.1'%3E%3Ccircle cx='10' cy='10' r='10'/%3E%3Ccircle r='10'/%3E%3Ccircle cx='20' r='10'/%3E%3Ccircle cy='20' r='10'/%3E%3Ccircle cx='20' cy='20' r='10'/%3E%3C/svg%3E")}
@@ -80,8 +80,10 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr-pager{position:relative; container-type:inline-size; margin:16px calc(-1 * var(--qr-gut)) 0;
   --qr-cols:1; --qr-sp:4px; --qr-pp:6px; --qr-fb:11px; --qr-fp:8px; --qr-k:30.75;
   --qr-st:4px; --qr-sb:8px; --qr-rh:30px; --qr-fh:40px;
+  /* the outer margin, where a quarter of a ḥizb is named (.qr-mq), and the size of its name */
+  --qr-mf:clamp(10.5px, calc(2.4cqi / var(--qr-cols)), 13px); --qr-mw:calc(var(--qr-mf) * 1.7 + 4px);
   /* a page's width and height around its lines (kept in step with the rules below) */
-  --qr-wp:calc(2 * (1px + var(--qr-pp) + 5px + var(--qr-fb) + var(--qr-fp)));
+  --qr-wp:calc(2 * (1px + var(--qr-pp) + 5px + var(--qr-fb) + var(--qr-fp)) + var(--qr-mw));
   --qr-c:calc(var(--qr-st) + var(--qr-sb) + 2px + 4px + var(--qr-rh) + 10px + 2 * var(--qr-fb) + 12px + var(--qr-fh));
   --qr-wb:calc((100cqi / var(--qr-cols) - 2 * var(--qr-sp) - var(--qr-wp)) / var(--measure));
   --qr-hb:calc((100vh - var(--qr-top, 58px) - var(--qr-bot, 0px) - var(--qr-c)) / var(--qr-k));
@@ -108,33 +110,28 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 
 .qr-page{flex:1 1 auto; display:flex; flex-direction:column; width:calc(var(--qf) * var(--measure) + var(--qr-wp)); max-width:100%;
   padding:4px var(--qr-pp) 0; background:var(--surface); border:1px solid var(--paper-edge); border-radius:3px; box-shadow:var(--shadow-card)}
+/* the outer margin: the right of a right-hand (odd) page, the left of a left-hand one */
+.qr-sheet.odd .qr-page{padding-right:calc(var(--qr-pp) + var(--qr-mw))}
+.qr-sheet:not(.odd) .qr-page{padding-left:calc(var(--qr-pp) + var(--qr-mw))}
 .qr-run{display:flex; justify-content:space-between; align-items:center; gap:8px; height:var(--qr-rh); padding:0 6px;
   font:400 1rem/1 "Scheherazade New","Amiri",serif; color:var(--ink-soft); white-space:nowrap}
 .qr-jz{font:700 .58rem/1 "Montserrat",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--gilt-deep);
   border:1px solid var(--gilt); border-radius:20px; padding:4px 9px; font-variant-numeric:tabular-nums}
 
-/* the frame: a rule, a band of lozenges between rules, a hairline inside, and
-   a rosette at each corner of the band; drawn as masks in the palette's colours */
+/* the frame: a rule, a band of lozenges between rules, and a hairline inside;
+   the band drawn as a mask in the palette's colours */
 .qr-frame{position:relative; flex:1 1 auto; margin:5px; padding:6px var(--qr-fp); border:var(--qr-fb) solid var(--rose-hi);
   outline:1px solid var(--gilt); outline-offset:3px;
   box-shadow:0 0 0 1px var(--gilt-deep), inset 0 0 0 1px var(--gilt-deep), inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--gilt)}
 .qr-frame::before{content:""; position:absolute; inset:calc(-1 * var(--qr-fb)); padding:var(--qr-fb); pointer-events:none; background:var(--gilt-deep);
   -webkit-mask:var(--q-braid) 0 0/var(--qr-fb) var(--qr-fb) round, linear-gradient(#000 0 0) content-box; -webkit-mask-composite:source-out;
   mask:var(--q-braid) 0 0/var(--qr-fb) var(--qr-fb) round, linear-gradient(#000 0 0) content-box; mask-composite:subtract}
-.qr-frame::after{content:""; position:absolute; --r:calc(var(--qr-fb) * 2 + 2px); inset:calc(-1 * var(--qr-fb) - (var(--r) - var(--qr-fb)) / 2);
-  pointer-events:none; background:var(--madder);
-  -webkit-mask:var(--q-rosette) left top/var(--r) var(--r) no-repeat, var(--q-rosette) right top/var(--r) var(--r) no-repeat,
-    var(--q-rosette) left bottom/var(--r) var(--r) no-repeat, var(--q-rosette) right bottom/var(--r) var(--r) no-repeat;
-  mask:var(--q-rosette) left top/var(--r) var(--r) no-repeat, var(--q-rosette) right top/var(--r) var(--r) no-repeat,
-    var(--q-rosette) left bottom/var(--r) var(--r) no-repeat, var(--q-rosette) right bottom/var(--r) var(--r) no-repeat}
 /* the first two pages are set in the middle of the frame, as printed */
 .qr-sheet[data-pg="1"] .qr-frame, .qr-sheet[data-pg="2"] .qr-frame{display:flex; flex-direction:column; justify-content:center}
 
 /* the page's number, in a medallion */
-.qr-folio{display:flex; align-items:center; justify-content:center; gap:9px; height:var(--qr-fh);
+.qr-folio{display:flex; align-items:center; justify-content:center; height:var(--qr-fh);
   font:400 1.02rem/1 "Scheherazade New","Amiri",serif; color:var(--ink-soft)}
-.qr-folio::before, .qr-folio::after{content:""; width:9px; height:9px; background:var(--gilt);
-  -webkit-mask:var(--q-rosette) center/contain no-repeat; mask:var(--q-rosette) center/contain no-repeat}
 .qr-folio span{position:relative; z-index:0; display:grid; place-items:center; width:2.6em; height:2.6em; padding-bottom:.12em}
 .qr-folio span::before{content:""; position:absolute; inset:0; z-index:-1; background:var(--gilt);
   -webkit-mask:var(--q-medal) center/contain no-repeat; mask:var(--q-medal) center/contain no-repeat}
@@ -144,6 +141,22 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .ln{display:block; white-space:nowrap; text-align:justify; text-align-last:justify; word-spacing:var(--ws, 0);
   font-size:calc(var(--s, 1) * 1em); line-height:calc(2.05 / var(--s, 1))}
 .ln.c{text-align:center; text-align-last:center}
+
+/* the rubʿ sign (۞) where a quarter of a ḥizb begins, drawn as the muṣḥaf
+   draws it over the typeface's own, which keeps its place in the line and in
+   a copied āyah */
+.rb{position:relative; color:transparent; -webkit-text-fill-color:transparent}
+.rb::before{content:""; position:absolute; left:50%; top:50%; width:.8em; height:.8em; transform:translate(-50%, -50%);
+  background:var(--gilt-deep); -webkit-mask:var(--q-rub) center/contain no-repeat; mask:var(--q-rub) center/contain no-repeat}
+@media (forced-colors:active){.rb{color:inherit; -webkit-text-fill-color:currentColor} .rb::before{display:none}}
+
+/* a quarter of a ḥizb named in the page's outer margin, beside the line it
+   begins on, turned to run down the margin as the printed muṣḥaf has it */
+.qr-mq{position:absolute; z-index:1; left:calc(100% + var(--qr-fb) + 5px + var(--qr-mw) / 2); margin-top:calc(var(--qf) * 1.025);
+  transform:translate(-50%, -50%) rotate(-90deg); padding:0 .75em; white-space:nowrap; cursor:default;
+  font:400 var(--qr-mf)/1.55 "Scheherazade New","Amiri",serif; color:var(--gilt-deep);
+  background:var(--surface); border:1px solid var(--gilt); border-radius:1em; -webkit-user-select:none; user-select:none}
+.qr-sheet:not(.odd) .qr-mq{left:calc(-1 * (var(--qr-fb) + 5px + var(--qr-mw) / 2))}
 
 /* turning: a button at each lower corner, by the page's number */
 .qr-turns{position:absolute; left:50%; bottom:11px; transform:translateX(-50%); display:flex; justify-content:space-between; pointer-events:none;
@@ -163,7 +176,8 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr[data-size="l"] .qr-text{display:block; overflow:visible}
 .qr[data-size="l"] .qr-sheet{padding:0 0 20px}
 .qr[data-size="l"] .qr-page{width:auto; align-self:stretch}
-.qr[data-size="l"] .qr-turns, .qr[data-size="l"] .qr-gap{display:none}
+.qr[data-size="l"] .qr-turns, .qr[data-size="l"] .qr-gap, .qr[data-size="l"] .qr-mq{display:none}
+.qr[data-size="l"] .qr-pager{--qr-mw:0px}
 .qr[data-size="l"] .qr-ls{font-size:var(--qr-big); width:auto; line-height:2.2}
 .qr[data-size="l"] .qr-pg{text-align:justify; text-align-last:center}
 .qr[data-size="l"] .ln{display:inline; white-space:normal; word-spacing:normal; font-size:inherit; line-height:inherit}

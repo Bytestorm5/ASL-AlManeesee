@@ -63,6 +63,9 @@ tools/quran-text/line-widths.ts whenever the text, its lines or the font
 change (the tests check). The pages turn right to left like a book's, two
 facing on a wide screen (src/client/quran/pager.ts); every page of this
 muṣḥaf begins with an āyah, so the player turns a page only between āyāt.
+Each quarter of a ḥizb is named in the page's outer margin
+(src/quran/quarters.ts: the text's ۞ signs, plus the sūrahs whose first āyah
+begins one); the text's ۞ is drawn over in CSS, never replaced.
 The timings are
 content/quran/recitation.json, made by tools/quran-align and
 scripts/quran-timings.ts. The section is hidden until the audio is
