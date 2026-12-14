@@ -110,14 +110,18 @@ function storageGuard(): void {
 
    The test is deliberately loose. Desktop mode overshoots by about 2.7x here;
    a genuine browser window is never wider than the screen it sits in, and
-   pinch-zoom moves the visual viewport rather than this one. */
+   pinch-zoom moves the visual viewport rather than this one. The screen is
+   measured across the way it is held: iOS keeps screen.width at the upright
+   width when the phone turns sideways, so a sideways iPhone, 844px of page on
+   a "390px" screen, would otherwise be told it is in desktop mode. */
 function viewportGuard(): void {
   const ready = (fn: () => void): void => {
     if (document.readyState !== 'loading') fn();
     else document.addEventListener('DOMContentLoaded', fn);
   };
 
-  const screenW = window.screen?.width || 0;
+  const sw = window.screen?.width || 0, sh = window.screen?.height || 0;
+  const screenW = window.innerWidth > window.innerHeight ? Math.max(sw, sh) : Math.min(sw, sh);
   if (!screenW || !window.innerWidth) return;
   if (window.innerWidth <= screenW * 1.4) return; // laid out at a sane width
   if (window.__aslViewportNotice) return;
