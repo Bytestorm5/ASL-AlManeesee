@@ -131,8 +131,15 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr-frame::before{content:""; position:absolute; inset:calc(-1 * var(--qr-fb)); padding:var(--qr-fb); pointer-events:none; background:var(--gilt-deep);
   -webkit-mask:var(--q-braid) 0 0/var(--qr-fb) var(--qr-fb) round, linear-gradient(#000 0 0) content-box; -webkit-mask-composite:source-out;
   mask:var(--q-braid) 0 0/var(--qr-fb) var(--qr-fb) round, linear-gradient(#000 0 0) content-box; mask-composite:subtract}
-/* the first two pages are set in the middle of the frame, as printed */
+/* the first two pages as the muṣḥaf opens: the sūrah's band at the top and
+   its text in a circle in the middle of the frame, ringed as printed (the
+   rings drawn outside the circle, so they take nothing from the text). The
+   page's lines are short there and centred, so they keep inside it. */
 .qr-sheet[data-pg="1"] .qr-frame, .qr-sheet[data-pg="2"] .qr-frame{display:flex; flex-direction:column; justify-content:center}
+.qr:not([data-size="l"]) .qr-sheet:is([data-pg="1"], [data-pg="2"]) :is(.qr-ls, .qr-x){display:flex; flex-direction:column; flex:1 1 auto; justify-content:space-evenly}
+.qr:not([data-size="l"]) .qr-circle{display:flex; flex-direction:column; justify-content:center; width:min(17.4em, 100% - .8em); aspect-ratio:1;
+  margin:.4em auto; border-radius:50%; border:.06em solid var(--gilt); outline:.2em solid var(--gilt-deep); outline-offset:.14em}
+.qr[data-size="l"] .qr-circle{display:contents}
 
 /* the page's number: plain digits in a slim outline that widens with them */
 .qr-folio{display:flex; align-items:center; justify-content:center; height:var(--qr-fh)}

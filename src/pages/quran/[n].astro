@@ -129,6 +129,8 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
             <div class="qr-frame"><div class="qr-ls">
               {pg.blocks.map((b) => {
                 const own = b.s === n;
+                // the muṣḥaf opens with its first two pages' text in a circle
+                const ring = (body: unknown) => (pg.page <= 2 ? <div class="qr-circle">{body}</div> : body);
                 const bt = surahText(b.s);
                 const lines = (
                   <p class="qr-pg">
@@ -143,14 +145,18 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
                 return own ? (
                   <>
                     {b.head && <div class="qr-band"><span class="qr-bname">{nameAr}</span></div>}
-                    {b.head && bt.basmalah && <p class="qr-basmalah" data-a="0">{bt.basmalah}</p>}
-                    {lines}
+                    {ring(<>
+                      {b.head && bt.basmalah && <p class="qr-basmalah" data-a="0">{bt.basmalah}</p>}
+                      {lines}
+                    </>)}
                   </>
                 ) : (
                   <div class="qr-x" data-s={b.s}>
                     {b.head && <a class="qr-band" href={surahHref(b.s)} data-s={b.s} aria-label={`Sūrah ${b.s}, ${surahOf(b.s)!.en}`}><span class="qr-bname">{nameOf(b.s)}</span></a>}
-                    {b.head && bt.basmalah && <p class="qr-basmalah">{bt.basmalah}</p>}
-                    {lines}
+                    {ring(<>
+                      {b.head && bt.basmalah && <p class="qr-basmalah">{bt.basmalah}</p>}
+                      {lines}
+                    </>)}
                   </div>
                 );
               })}
