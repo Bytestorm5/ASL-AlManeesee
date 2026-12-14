@@ -43,7 +43,11 @@ const juzSpan = lastJuz > s.juz ? `Juzʾ ${s.juz}–${lastJuz}` : `Juzʾ ${s.juz
 /* The muṣḥaf's pages, each set as a sheet: the sūrah and the juzʾ at its
    head, its number at its foot, its lines between. The first sheet opens
    with the sūrah's band and its basmalah, a line each as in the muṣḥaf. A
-   juzʾ that begins in the sūrah is named above the sheet it begins on. */
+   juzʾ that begins in the sūrah is named at the head of the sheet it begins
+   on. The sheets turn right to left like a book's (src/client/quran/pager.ts);
+   on a wide screen two face each other, odd pages on the right as printed,
+   so a sūrah that starts on an even page, or ends on an odd one, has an
+   empty place (.qr-gap) beside it. */
 const juzOf = (a: number) => JUZ_STARTS.filter(([js, ja]) => js < n || (js === n && ja <= a)).length;
 interface Sheet { page: number; juz: number; begins?: { juz: number; top: boolean }; lines: SetLine[] }
 const sheets: Sheet[] = [];
@@ -109,28 +113,38 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
     )}
   </header>
 
-  <article class="qr-text" lang="ar" dir="rtl" aria-label={title} style={`--measure:${MEASURE}`}>
-    {sheets.map((sh, i) => (
-      <>
-        {sh.begins && <div class="qr-juz" id={`juz${sh.begins.juz}`}><span lang="en" dir="ltr">Juzʾ {sh.begins.juz}{!sh.begins.top && ' begins on this page'}</span></div>}
-        <div class="qr-sheet" data-pg={sh.page}>
-          <div class="qr-run" aria-hidden="true"><span>{nameAr}</span><span>الجُزْءُ {arabicDigits(sh.juz)}</span></div>
-          <div class="qr-frame"><div class="qr-ls">
-            {i === 0 && <div class="qr-band"><span class="qr-bname">{nameAr}</span></div>}
-            {i === 0 && text.basmalah && <p class="qr-basmalah" data-a="0">{text.basmalah}</p>}
-            <p class="qr-pg">
-              {sh.lines.map((l) => (
-                <><span class={l.fit ? 'ln' : 'ln c'} style={lineStyle(l)}>{l.pieces.map((p, k) => (
-                  <>{k > 0 && ' '}<span class="ay" id={p.first ? `a${p.a}` : undefined} data-a={p.a}>{p.text}{p.last && <>&nbsp;<span class="an">{'۝' + arabicDigits(p.a)}</span></>}</span></>
-                ))}</span>{' '}</>
-              ))}
-            </p>
-          </div></div>
-          <div class="qr-folio" aria-hidden="true"><span>{arabicDigits(sh.page)}</span></div>
-        </div>
-      </>
-    ))}
-  </article>
+  <div class="qr-pager" id="qrPager" style={`--measure:${MEASURE}`}>
+    <article class="qr-text" id="qrText" lang="ar" dir="rtl" aria-label={title} aria-roledescription="pages">
+      {sheets[0]!.page % 2 === 0 && <div class="qr-gap" aria-hidden="true"></div>}
+      {sheets.map((sh, i) => (
+        <section class={sh.page % 2 ? 'qr-sheet odd' : 'qr-sheet'} data-pg={sh.page} id={sh.begins && `juz${sh.begins.juz}`} aria-label={`Page ${sh.page}`}>
+          <div class="qr-page">
+            <div class="qr-run"><span aria-hidden="true">{nameAr}</span>{sh.begins && <span class="qr-jz" lang="en" dir="ltr">Juzʾ {sh.begins.juz}{!sh.begins.top && ' begins'}</span>}<span aria-hidden="true">الجُزْءُ {arabicDigits(sh.juz)}</span></div>
+            <div class="qr-frame"><div class="qr-ls">
+              {i === 0 && <div class="qr-band"><span class="qr-bname">{nameAr}</span></div>}
+              {i === 0 && text.basmalah && <p class="qr-basmalah" data-a="0">{text.basmalah}</p>}
+              <p class="qr-pg">
+                {sh.lines.map((l) => (
+                  <><span class={l.fit ? 'ln' : 'ln c'} style={lineStyle(l)}>{l.pieces.map((p, k) => (
+                    <>{k > 0 && ' '}<span class="ay" id={p.first ? `a${p.a}` : undefined} data-a={p.a}>{p.text}{p.last && <>&nbsp;<span class="an">{'۝' + arabicDigits(p.a)}</span></>}</span></>
+                  ))}</span>{' '}</>
+                ))}
+              </p>
+            </div></div>
+            <div class="qr-folio" aria-hidden="true"><span>{arabicDigits(sh.page)}</span></div>
+          </div>
+        </section>
+      ))}
+      {sheets.at(-1)!.page % 2 === 1 && <div class="qr-gap" aria-hidden="true"></div>}
+    </article>
+    {sheets.length > 1 && (
+      <div class="qr-turns">
+        <button type="button" class="qr-turn" data-turn="1" aria-label="Next page" title="Next page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button type="button" class="qr-turn" data-turn="-1" aria-label="Previous page" title="Previous page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+    )}
+    <p class="qr-sr" id="qrPageSay" aria-live="polite"></p>
+  </div>
 
   <nav class="qr-nav" aria-label="Sūrahs">
     {prev ? <a class="qr-nav-a prev" href={surahHref(prev.n)}><small>Sūrah {prev.n}</small>{prev.en}</a> : <span></span>}

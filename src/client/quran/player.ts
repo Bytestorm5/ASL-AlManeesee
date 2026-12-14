@@ -11,11 +11,16 @@
 
    Only the timings decide what is lit: the audio element's clock is read on
    every frame while the page is visible, and on its own timeupdate events
-   (and a timer for the next boundary) while it is not. */
+   (and a timer for the next boundary) while it is not.
+
+   Keeping the āyah in view means turning to its page (pager.ts; every page
+   of this muṣḥaf begins with an āyah, so none runs over onto the next); in
+   large print, where the pages stack, it means scrolling. */
 import { esc } from '../page.ts';
 import { EACH, RATES, clearPosition, getPrefs, setLast, setPosition, setPrefs, type QuranPrefs } from './store.ts';
 import { wireAyahMenu } from './ayah-menu.ts';
 import { ayahBox, ayahPieces, toggleAll } from './ayat.ts';
+import * as pager from './pager.ts';
 import { wireBookmarkMenu } from './bookmark-menu.ts';
 import { resumeAyah, showAyah, trackReading } from './position.ts';
 import * as offline from './offline.ts';
@@ -65,6 +70,7 @@ function textOnly(): void {
   if (!main) return;
   const s = Number(main.dataset.s);
   const en = document.getElementById('qrBarT')?.textContent?.trim() || '';
+  pager.bind(document.querySelector<HTMLElement>('.qr')!, main);
   wireAyahMenu(main, { s, en });
   wireBookmarkMenu({ current: () => s, goTo: (a) => { history.replaceState(null, '', `#a${a}`); showAyah(main, a); } });
   const r = resumeAyah(s);
@@ -83,14 +89,19 @@ function wireTextSize(root: HTMLElement, prefs: QuranPrefs): void {
   };
   label();
   btn.addEventListener('click', () => {
-    // keep the āyah at the top of the screen where it is while the text reflows
-    const anchor = [...document.querySelectorAll<HTMLElement>('.ay')].find((el) => el.getBoundingClientRect().bottom > 80);
+    // keep the reader's place: the page showing, or the āyah at the top of the screen
+    const anchor = pager.paged()
+      ? pager.currentSheet()?.querySelector<HTMLElement>('.ay')
+      : [...document.querySelectorAll<HTMLElement>('.ay')].find((el) => el.getBoundingClientRect().bottom > 80);
     const before = anchor?.getBoundingClientRect().top ?? 0;
     prefs.size = prefs.size === 'm' ? 'l' : 'm';
     root.dataset.size = prefs.size;
     setPrefs({ ...getPrefs(), size: prefs.size });
     label();
-    if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
+    pager.resized();
+    if (!anchor) return;
+    if (pager.paged()) { pager.turnTo(pager.sheetOf(anchor), false); pager.alignPages(false); }
+    else window.scrollBy(0, anchor.getBoundingClientRect().top - before);
   });
 }
 
@@ -183,6 +194,7 @@ class Player {
     this.main = document.getElementById('qrMain')!;
     this.d = JSON.parse(document.getElementById('qrData')!.textContent || '{}') as SurahData;
     this.ayEls = ayahPieces(this.main);
+    pager.bind(this.root, this.main);
     this.basmalah = this.main.querySelector<HTMLElement>('.qr-basmalah');
     this.cur = -1;
     this.heard = 1;
@@ -477,6 +489,8 @@ class Player {
       if (pending) return;
       pending = requestAnimationFrame(() => { pending = 0; this.updateFollowChip(); });
     }, { passive: true });
+    document.addEventListener('qr:turn', mark);
+    document.addEventListener('qr:page', () => this.updateFollowChip());
     this.els.follow.addEventListener('click', () => {
       this.userScrolledAt = 0;
       this.els.follow.hidden = true;
@@ -490,8 +504,10 @@ class Player {
     const top = Math.max(0, bar) + 8, bottom = Math.min(innerHeight, player) - 8;
     return { top, bottom, h: Math.max(1, bottom - top) };
   }
-  /** The whole āyah is in that part; one taller than it, its start near the top. */
+  /** The whole āyah is in that part, on a page that is showing; one taller
+      than it, its start near the top. */
   private inView(els: readonly HTMLElement[]): boolean {
+    if (!pager.sheetShown(pager.sheetOf(els[0]))) return false;
     const r = ayahBox(els);
     const { top, bottom, h } = this.area();
     if (r.height > h * 0.82) return r.top >= top - 2 && r.top <= top + h * 0.12;
@@ -514,15 +530,22 @@ class Player {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: scrollY + by, behavior: reduce || document.hidden ? 'auto' : 'smooth' });
   }
-  /** Bring an āyah into view: near the top, so what follows it shows below. */
+  /** Bring an āyah into view: turning to its page, the whole page shown if
+      it fits; otherwise (or in large print) near the top, so what follows it
+      shows below. */
   private scrollToAyah(a: number, force: boolean): void {
     const els = a > 0 ? this.ayEls[a - 1] : this.basmalah && [this.basmalah];
     if (!els?.length || (!force && this.inView(els))) return;
+    this.els.follow.hidden = true;
+    if (pager.paged()) {
+      pager.turnTo(pager.sheetOf(els[0]), true);
+      this.lastReadScroll = Date.now();
+      if (pager.pageFits()) { pager.alignPages(true); return; }
+    }
     const r = ayahBox(els);
     const { top, h } = this.area();
     const at = top + Math.max(6, Math.min(h * 0.16, h - r.height - 6));
     this.smoothScroll(r.top - at);
-    this.els.follow.hidden = true;
   }
   /* An āyah taller than the screen is read down as he recites it: the point he
      has reached (by time, through the āyah) is kept in the upper part. */

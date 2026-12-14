@@ -125,6 +125,7 @@ try {
     check(problems.length === 0, `/quran/112 loads cleanly ${problems.join(' | ')}`);
     check(await page.locator('.qr-basmalah').count() === 1 && await page.locator('.ay[id]').count() === 4, 'a sūrah shows its basmalah and its āyāt');
     check(await page.locator('.qr-sheet .qr-band').count() === 1 && await page.locator('.qr-sheet').count() === await page.locator('.qr-sheet .qr-folio').count(), 'a sūrah is set as muṣḥaf pages: its band on the first, a page number on each');
+    await page.waitForSelector('.qr-text[data-fit]', { state: 'attached', timeout: 10000 }).catch(() => undefined);
     const lines = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.ln')].map((l) => {
       const r = document.createRange();
       r.selectNodeContents(l);
@@ -153,6 +154,36 @@ try {
     problems = await open(page, '/quran/2');
     check(problems.length === 0 && await page.locator('.ay[id]').count() === 286, `a sūrah with no recording yet is its text alone (286 āyāt) ${problems.join(' | ')}`);
     check(await page.locator('.qr-sheet[data-pg="9"] .ln').count() === 15 && await page.locator('.qr-sheet[data-pg="9"] .ln').last().locator('.an').textContent() === '۝٦١', 'a page of the muṣḥaf has its fifteen lines, ending where the print does');
+    // the pages turn right to left: facing pages on a wide screen, one on a phone
+    const shown = () => page.evaluate(() => {
+      const box = document.getElementById('qrText')!.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('.qr-sheet')].filter((sh) => {
+        const r = sh.getBoundingClientRect();
+        return Math.min(r.right, box.right) - Math.max(r.left, box.left) > r.width / 2;
+      }).map((sh) => sh.dataset.pg).join('+');
+    });
+    const settle = () => page.waitForTimeout(900);
+    check(await shown() === '2', 'a sūrah opens on its first page (al-Baqarah begins on a left-hand page, 2)');
+    await page.click('.qr-turn[data-turn="1"]');
+    await settle();
+    check(await shown() === '3+4', 'the next-page button turns to the next two facing pages');
+    await page.keyboard.press('ArrowRight');
+    await settle();
+    check(await shown() === '2', 'the right arrow key turns back');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await settle();
+    await page.keyboard.press('ArrowLeft');
+    await settle();
+    check(await shown() === '3', 'on a phone one page shows, and the left arrow key turns to the next');
+    const fit = await page.evaluate(() => {
+      const strip = document.getElementById('qrText')!.getBoundingClientRect();
+      return strip.height <= innerHeight - document.querySelector<HTMLElement>('.gbar')!.offsetHeight + 1 && document.documentElement.scrollWidth <= innerWidth;
+    });
+    check(fit, 'a whole page fits a phone’s screen, with nothing wider than it');
+    await page.click('#qrAa');
+    check(await page.evaluate(() => getComputedStyle(document.getElementById('qrText')!).display) === 'block', 'large print stacks the pages instead');
+    await page.click('#qrAa');
+    await page.setViewportSize({ width: 1280, height: 900 });
     const map = await (await fetch(`${ORIGIN}/sitemap.xml`)).text();
     check(map.includes('/quran/114<'), 'the sitemap lists the sūrahs');
   }

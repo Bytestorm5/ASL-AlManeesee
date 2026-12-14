@@ -60,7 +60,10 @@ breaks (src/quran/lines.ts), never from the browser's wrapping, and are
 filled to the measure from their widths in that typeface
 (content/quran/line-widths.json, src/quran/fit.ts); rerun
 tools/quran-text/line-widths.ts whenever the text, its lines or the font
-change (the tests check). The timings are
+change (the tests check). The pages turn right to left like a book's, two
+facing on a wide screen (src/client/quran/pager.ts); every page of this
+muṣḥaf begins with an āyah, so the player turns a page only between āyāt.
+The timings are
 content/quran/recitation.json, made by tools/quran-align and
 scripts/quran-timings.ts. The section is hidden until the audio is
 uploaded; docs/quran-recitation.md has the whole pipeline.

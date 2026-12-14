@@ -79,6 +79,15 @@ describe('the Qurʾān text', () => {
     // al-Ikhlāṣ: āyāt 1–3 on one line, āyah 4 on the next
     expect(surahText(112).lines).toEqual([[1, 0], [4, 0]]);
   });
+  it('begins every page with an āyah, so the recitation turns a page only between āyāt', () => {
+    for (const s of SURAHS) {
+      let pg = 0;
+      for (const l of surahLines(s.n)) {
+        if (l.page !== pg) expect(l.pieces[0]!.first, `page ${l.page}`).toBe(true);
+        pg = l.page;
+      }
+    }
+  });
   it('measured each line in the typeface the page sets it in, and fills every line to the measure', async () => {
     // tests run in workerd, with no files to read: the font comes in through Vite as a data: URL
     const font = Uint8Array.from(atob(fontUrl.slice(fontUrl.indexOf(',') + 1)), (c) => c.charCodeAt(0));

@@ -7,6 +7,7 @@
    kept āyah. */
 import { getPosition, setPosition } from './store.ts';
 import { piecesOf, toggleAll } from './ayat.ts';
+import * as pager from './pager.ts';
 
 /** The area the text shows in: below the top bar, above the player. */
 function area(): { top: number; bottom: number } {
@@ -16,8 +17,10 @@ function area(): { top: number; bottom: number } {
   return { top: Math.max(0, bar), bottom: Math.min(innerHeight, pl) };
 }
 
-/** The āyah at the reading line, a fifth of the way down the text area. */
+/** The āyah at the reading line, a fifth of the way down the text area;
+    turning pages, the first on the page showing. */
 export function readingAyah(main: HTMLElement): number {
+  if (pager.paged() && pager.pageFits()) return Number(pager.currentSheet()?.querySelector<HTMLElement>('.ay')?.dataset.a) || 0;
   const { top, bottom } = area();
   const y = top + (bottom - top) * 0.2;
   const hit = document.elementFromPoint(innerWidth / 2, y)?.closest<HTMLElement>('.ay');
@@ -32,8 +35,12 @@ export function readingAyah(main: HTMLElement): number {
 export function showAyah(main: HTMLElement, a: number): void {
   const els = piecesOf(main, a);
   if (!els.length) return;
-  const { top, bottom } = area();
-  window.scrollTo({ top: scrollY + els[0]!.getBoundingClientRect().top - top - (bottom - top) * 0.16 });
+  pager.turnTo(pager.sheetOf(els[0]), false);
+  if (pager.pageFits()) pager.alignPages(false);
+  else {
+    const { top, bottom } = area();
+    window.scrollTo({ top: scrollY + els[0]!.getBoundingClientRect().top - top - (bottom - top) * 0.16 });
+  }
   toggleAll(els, 'pick', true);
   setTimeout(() => toggleAll(els, 'pick', false), 2200);
 }
@@ -52,6 +59,7 @@ export function trackReading(current: () => { main: HTMLElement; s: number }, li
   const mark = () => { scrolled = true; };
   addEventListener('wheel', mark, { passive: true });
   addEventListener('touchmove', mark, { passive: true });
+  document.addEventListener('qr:turn', mark);
   addEventListener('keydown', (e) => { if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(e.key)) mark(); });
   const keep = () => {
     if (!scrolled || listened()) return;
