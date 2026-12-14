@@ -87,11 +87,12 @@ const data = audio ? {
   next: next && surahAudio(next.n) ? { n: next.n, en: next.en } : null,
 } : null;
 const json = data ? JSON.stringify(data).replace(/</g, '\\u003c') : '';
-/* The sūrahs before and after this one, in the top ribbon: previous on the
-   left, next on the right, as the page arrows turn (an empty place at either
-   end keeps the sūrah's name in the middle). */
-const sides = ([['prev', prev, 'qrSnPrev', 'Previous'], ['next', next, 'qrSnNext', 'Next']] as const)
-  .map(([side, o, id, word]) => ({ side, id, o, label: o ? `${word} sūrah: ${o.n}, ${o.en}` : '' }));
+/* The sūrahs after and before this one, in the top ribbon, read right to
+   left as the muṣḥaf is: the next on the left, the one before on the right,
+   as the page arrows turn (an empty place at either end keeps the sūrah's
+   name in the middle). */
+const sides = ([['next', next, 'qrSnNext', 'Next', 'l'], ['prev', prev, 'qrSnPrev', 'Previous', 'r']] as const)
+  .map(([side, o, id, word, at]) => ({ side, at, id, o, label: o ? `${word} sūrah: ${o.n}, ${o.en}` : '' }));
 const title = surahTitle(s);
 const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
   + (audio ? `, recited by ${RECITATION.reciter} (${RECITATION.riwayah}), with the text following the recitation āyah by āyah.` : `, in the Uthmani script.`);
@@ -102,15 +103,15 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
   <a class="gback" href="/quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>The Qurʾān</a>
   {/* the sūrah between the ones either side (swap.ts keeps them in step) */}
   <nav class="qr-sn" aria-label="Sūrahs">
-    {sides.map(({ side, id, o, label }) => [
+    {sides.map(({ side, at, id, o, label }) => [
       o
-        ? <a class={`qr-sn-a ${side}`} id={id} href={surahHref(o.n)} aria-label={label} title={`Sūrah ${o.n}, ${o.en}`}>
-            {side === 'prev' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>}
+        ? <a class={`qr-sn-a ${side} ${at}`} id={id} href={surahHref(o.n)} aria-label={label} title={`Sūrah ${o.n}, ${o.en}`}>
+            {at === 'l' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>}
             <span>{o.en}</span>
-            {side === 'next' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>}
+            {at === 'r' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>}
           </a>
-        : <span class={`qr-sn-a ${side}`} id={id} aria-hidden="true"></span>,
-      side === 'prev' && <span class="t qr-bar-t" id="qrBarT">{s.en}</span>,
+        : <span class={`qr-sn-a ${side} ${at}`} id={id} aria-hidden="true"></span>,
+      at === 'l' && <span class="t qr-bar-t" id="qrBarT">{s.en}</span>,
     ])}
   </nav>
   <div class="qr-tools">
@@ -174,8 +175,8 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
       ))}
     </article>
     <div class="qr-turns">
-      <button type="button" class="qr-turn" data-turn="-1" aria-label="Previous page" title="Previous page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <button type="button" class="qr-turn" data-turn="1" aria-label="Next page" title="Next page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button type="button" class="qr-turn" data-turn="1" aria-label="Next page" title="Next page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button type="button" class="qr-turn" data-turn="-1" aria-label="Previous page" title="Previous page" aria-controls="qrText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <p class="qr-sr" id="qrPageSay" aria-live="polite"></p>
   </div>

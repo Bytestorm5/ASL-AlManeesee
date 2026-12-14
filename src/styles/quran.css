@@ -34,8 +34,8 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr-body.qp-on main#qrMain{padding-bottom:190px}
 
 /* ── a sūrah's top ribbon: back to the list, the sūrah between the ones
-   either side of it (previous on the left, next on the right, as the page
-   arrows turn), and the tools. On a narrow screen the sūrahs take a slim row
+   either side of it (read right to left, as the page arrows turn: the next
+   on the left, .l, the one before on the right, .r), and the tools. On a narrow screen the sūrahs take a slim row
    of their own beneath. ── */
 .qr[data-s] .gbar-inner{display:grid; grid-template-columns:1fr minmax(0, auto) 1fr; grid-template-areas:"back sn tools"; column-gap:14px; max-width:980px}
 .qr[data-s] .gback{grid-area:back; justify-self:start}
@@ -44,8 +44,8 @@ main#qrMain{--qr-gut:18px; margin:0 auto; padding:0 var(--qr-gut) 40px}
 .qr-sn .qr-bar-t{text-align:center}
 .qr-sn-a{display:inline-flex; align-items:center; gap:2px; min-width:0; max-width:100%; min-height:32px; padding:0 4px; border-radius:16px;
   text-decoration:none; color:var(--ink-soft); font:600 .74rem/1.2 "Montserrat",sans-serif; -webkit-tap-highlight-color:transparent}
-.qr-sn-a.prev{justify-self:end}
-.qr-sn-a.next{justify-self:start}
+.qr-sn-a.l{justify-self:end}
+.qr-sn-a.r{justify-self:start}
 .qr-sn-a span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .qr-sn-a svg{flex:0 0 auto; width:16px; height:16px; color:var(--madder)}
 @media (hover:hover){a.qr-sn-a:hover{color:var(--madder); background:var(--paper-2)}}
@@ -53,8 +53,8 @@ a.qr-sn-a:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
 @media (max-width:759px){
   .qr[data-s] .gbar-inner{grid-template-columns:1fr auto; grid-template-areas:"back tools" "sn sn"; padding-bottom:3px}
   .qr-sn{margin-top:8px; padding-top:3px; border-top:1px solid var(--paper-edge)}
-  .qr-sn-a.prev{justify-self:start}
-  .qr-sn-a.next{justify-self:end}
+  .qr-sn-a.l{justify-self:start}
+  .qr-sn-a.r{justify-self:end}
 }
 
 /* ── the muṣḥaf holds still: while a whole page fits between the ribbons

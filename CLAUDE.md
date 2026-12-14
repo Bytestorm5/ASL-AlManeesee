@@ -70,9 +70,11 @@ turning past a sūrah's own pages, or tapping a neighbour's text, swaps in that
 sūrah's page without a reload (src/client/quran/swap.ts). Every page of this
 muṣḥaf begins with an āyah, so the player turns a page only between āyāt.
 A sūrah's screen is its top ribbon (back, the sūrah between the ones
-either side, the tools), the muṣḥaf and the player, nothing else: its title
-and facts are for screen readers only, Save for offline is in the listening
-options, the text's credit is on /quran and in the guide. While a whole page
+either side, the tools), the muṣḥaf and the player, nothing else. Both read
+right to left: the left page arrow, ←, and the ribbon's left-hand sūrah go
+on; the right-hand ones go back. Its title and facts are for screen
+readers only, Save for offline is in the listening options, the text's
+credit is on /quran and in the guide. While a whole page
 fits, the pager holds it still (`html.qr-still`: nothing scrolls).
 The Go to navigator (src/client/quran/goto.ts, Ctrl/⌘ K) reads its sūrahs,
 page starts and juzʾ starts from the JSON src/components/QuranGoto.astro

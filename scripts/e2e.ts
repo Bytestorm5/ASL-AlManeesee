@@ -179,18 +179,24 @@ try {
     check(await still(), 'a sūrah’s screen is the ribbon, the page and nothing else, and holds still');
     check(await page.locator('#qrSnPrev').textContent() === 'al-Fātiḥah' && (await page.locator('#qrSnNext').textContent())?.trim() === 'Āl ʿImrān',
       'the top ribbon names the sūrahs either side');
+    check(await page.evaluate(() => {
+      const x = (id: string) => document.getElementById(id)!.getBoundingClientRect().left;
+      const [nx, t, pv] = [x('qrSnNext'), x('qrBarT'), x('qrSnPrev')];
+      const turns = [...document.querySelectorAll<HTMLElement>('.qr-turn')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      return nx < t && t < pv && turns[0]!.dataset.turn === '1' && turns[1]!.dataset.turn === '-1';
+    }), 'right to left: the next sūrah and the next-page arrow on the left, the ones before on the right');
     await page.click('.qr-turn[data-turn="1"]');
     await settle();
     check(await shown() === '3+4', 'the next-page button turns to the next two facing pages');
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     await settle();
-    check(await shown() === '1+2', 'the left arrow key turns back');
+    check(await shown() === '1+2', 'the right arrow key turns back');
     await page.setViewportSize({ width: 390, height: 844 });
     await settle();
     const one = await shown();
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
     await settle();
-    check(/^\d+$/.test(one) && await shown() === String(Number(one) + 1), `on a phone one page shows, and the right arrow key turns to the next (${one} → ${await shown()})`);
+    check(/^\d+$/.test(one) && await shown() === String(Number(one) + 1), `on a phone one page shows, and the left arrow key turns to the next (${one} → ${await shown()})`);
     const fit = await page.evaluate(() => {
       const strip = document.getElementById('qrText')!.getBoundingClientRect();
       return strip.height <= innerHeight - document.querySelector<HTMLElement>('.gbar')!.offsetHeight + 1 && document.documentElement.scrollWidth <= innerWidth;
@@ -206,7 +212,7 @@ try {
     const from = await shown();
     await page.evaluate(() => scrollBy(0, document.getElementById('qrText')!.getBoundingClientRect().bottom - innerHeight));
     await page.waitForTimeout(300);
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
     await settle();
     const top = await page.evaluate(() => document.getElementById('qrText')!.getBoundingClientRect().top - document.querySelector<HTMLElement>('.gbar')!.getBoundingClientRect().bottom);
     check(await shown() === String(Number(from) + 1) && Math.abs(top) <= 2, `on a phone too short for a page, a page turned to opens at its top (${from} → ${await shown()}, ${Math.round(top)}px from the bar)`);
@@ -224,7 +230,7 @@ try {
     check(await shown() === '105+106' && await page.locator('.qr-sheet[data-pg="106"] .qr-x[data-s="4"]').count() === 1
       && await page.locator('.qr-sheet[data-pg="106"] .qr-band:not(a)').count() === 1,
       `al-Māʾidah opens on page 106 as the muṣḥaf has it, after the end of al-Nisāʾ (${await shown()})`);
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     await page.waitForURL(/\/quran\/4$/, { timeout: 5000 }).catch(() => undefined);
     await settle();
     check(/\/quran\/4$/.test(page.url()) && await shown() === '103+104' && await page.locator('#a176').count() === 1,
