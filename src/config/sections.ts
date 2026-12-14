@@ -51,7 +51,7 @@ export const SECTIONS: readonly Section[] = [
     arShort: 'الْقُرْآنُ',
     en: 'The Qurʾān',
     short: 'Qurʾān',
-    lead: 'The whole Qurʾān in the Shaykh’s recitation, Ḥafṣ ʿan ʿĀṣim, with the text following him āyah by āyah.',
+    lead: 'The whole Qurʾān in the Shaykh’s recitation, Ḥafṣ ʿan ʿĀṣim.',
     empty: {
       title: 'His recitation is being prepared',
       text: 'The Shaykh’s recitation of the whole Qurʾān is being prepared. Each sūrah will appear here, to listen to with the text following him, as it is published.',
