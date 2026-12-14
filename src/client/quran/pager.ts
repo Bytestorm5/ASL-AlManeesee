@@ -199,14 +199,12 @@ export function bind(qr: HTMLElement, main: HTMLElement): void {
   });
   layout();
   noteShown();
-  // a juzʾ's address (#juz4) opens the page it begins on
-  const m = /^#juz\d+$/.exec(location.hash);
-  const target = m ? document.getElementById(location.hash.slice(1)) : null;
-  if (target && sheetOf(target)) { turnTo(sheetOf(target), false); alignPages(false); }
+  holdAddressedPage();
   if (paged()) void fitLines(strip);
   if (!wired) {
     wired = true;
     addEventListener('keydown', onKey);
+    addEventListener('hashchange', holdAddressedPage);
     let t = 0;
     addEventListener('resize', () => { clearTimeout(t); t = window.setTimeout(layout, 120); });
     const ro = 'ResizeObserver' in window ? new ResizeObserver(() => layout()) : null;
@@ -215,6 +213,33 @@ export function bind(qr: HTMLElement, main: HTMLElement): void {
     if (bar) ro?.observe(bar);
     if (player) ro?.observe(player);
   }
+}
+
+/* An address to an āyah or a juzʾ (#a61, #juz4), opened or followed within
+   the page, opens the page it is on.
+   The browser's own jump to the address scrolls the strip only until the
+   āyah shows, which with facing pages can leave it on the left of the pair
+   before; so the page is turned to again as the page finishes loading,
+   until the reader does anything. */
+function holdAddressedPage(): void {
+  const m = /^#(a|juz)\d+$/.exec(location.hash);
+  const target = m ? document.getElementById(location.hash.slice(1)) : null;
+  const sheet = sheetOf(target);
+  if (!sheet) return;
+  let held = true;
+  const release = () => { held = false; };
+  for (const ev of ['pointerdown', 'wheel', 'touchstart', 'keydown']) addEventListener(ev, release, { once: true, passive: true });
+  document.addEventListener('qr:turn', release, { once: true });
+  const again = () => {
+    if (!held || !paged() || !sheet.isConnected) return;
+    turnTo(sheet, false);
+    if (pageFits()) alignPages(false);
+  };
+  again();
+  requestAnimationFrame(again);
+  if (document.readyState !== 'complete') addEventListener('load', () => { again(); setTimeout(again, 150); }, { once: true });
+  void document.fonts?.ready.then(again);
+  setTimeout(release, 4000);
 }
 
 /** After the text size changes: re-decide facing pages, fit the lines. */

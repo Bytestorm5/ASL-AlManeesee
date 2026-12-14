@@ -184,6 +184,13 @@ try {
     check(await page.evaluate(() => getComputedStyle(document.getElementById('qrText')!).display) === 'block', 'large print stacks the pages instead');
     await page.click('#qrAa');
     await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, '/quran/1');
+    await open(page, '/quran/2#a61');
+    await settle();
+    check(await shown() === '9+10', 'an āyah’s address opens its page (2:61, a right-hand page, with the page facing it)');
+    await page.evaluate(() => { location.hash = '#a100'; });
+    await settle();
+    check(await shown() === '15+16', 'so does following one within the page (2:100)');
     const map = await (await fetch(`${ORIGIN}/sitemap.xml`)).text();
     check(map.includes('/quran/114<'), 'the sitemap lists the sūrahs');
   }
