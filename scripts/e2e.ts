@@ -203,6 +203,33 @@ try {
     });
     check(fit, 'a whole page fits a phone’s screen, with nothing wider than it');
     check(await still(), 'and holds still there too');
+    // pinched in, a finger moves about the page rather than turning it; pinched out, a swipe turns it again
+    {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      const swipe = async () => {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 60, y: 400 }] });
+        for (let i = 1; i <= 12; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 60 + 20 * i, y: 400 }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await settle();
+      };
+      const at = await shown();
+      await cdp.send('Input.synthesizePinchGesture', { x: 195, y: 400, scaleFactor: 2, relativeSpeed: 400 });
+      await page.waitForTimeout(600);
+      const zoomed = await page.evaluate(() => document.documentElement.classList.contains('qr-zoomed')
+        && getComputedStyle(document.documentElement).overflowY === 'visible'
+        && getComputedStyle(document.getElementById('qrText')!).touchAction === 'auto');
+      await swipe();
+      check(zoomed && await shown() === at, `pinched in, the page can be moved about with a finger and a swipe does not turn it (${at} → ${await shown()})`);
+      await cdp.send('Input.synthesizePinchGesture', { x: 60, y: 100, scaleFactor: 0.3, relativeSpeed: 400 });
+      await page.waitForTimeout(600);
+      await swipe();
+      check(await still() && await shown() === String(Number(at) + 1), `pinched back out, it holds still and a swipe turns it again (${at} → ${await shown()})`);
+      await page.keyboard.press('ArrowRight');
+      await settle();
+      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+      await cdp.detach();
+    }
     await page.click('#qrAa');
     check(await page.evaluate(() => getComputedStyle(document.getElementById('qrText')!).display) === 'block', 'large print stacks the pages instead');
     await page.click('#qrAa');

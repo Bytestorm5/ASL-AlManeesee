@@ -75,7 +75,9 @@ right to left: the left page arrow, ←, and the ribbon's left-hand sūrah go
 on; the right-hand ones go back. Its title and facts are for screen
 readers only, Save for offline is in the listening options, the text's
 credit is on /quran and in the guide. While a whole page
-fits, the pager holds it still (`html.qr-still`: nothing scrolls).
+fits, the pager holds it still (`html.qr-still`: nothing scrolls), except
+while the reader has pinched in (`html.qr-zoomed`): then a finger moves
+about the magnified page and never turns it.
 The Go to navigator (src/client/quran/goto.ts, Ctrl/⌘ K) reads its sūrahs,
 page starts and juzʾ starts from the JSON src/components/QuranGoto.astro
 puts on the page.

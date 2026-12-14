@@ -278,7 +278,8 @@ function userTurned(): void {
 
 /* ── a finger on the strip ── */
 function onTouchStart(e: TouchEvent): void {
-  if (!paged() || e.touches.length !== 1) { drag = null; return; }
+  if (!paged() || e.touches.length !== 1 || zoomed()) { drag = null; return; } // zoomed in, a finger moves about the page instead
+
   const t = e.touches[0]!;
   const from = animTo ?? nearest();
   if (anim > 0 || phase === 'out') stopAnim(); // a page still sliding is caught where it is
@@ -360,6 +361,22 @@ export function pageFits(): boolean {
   if (!strip || !paged()) return false;
   const { top, bottom } = area();
   return strip.getBoundingClientRect().height <= bottom - top + 1;
+}
+
+/** Pinch-zoomed in: the screen shows part of the page, magnified. */
+function zoomed(): boolean {
+  return (window.visualViewport?.scale ?? 1) > 1.01;
+}
+
+/** While the reader has pinched in (html.qr-zoomed, quran.css), a finger
+    moves about the magnified page, any way, rather than turning it, and the
+    page no longer holds still; pinched back out, both come back. */
+function noteZoom(): void {
+  const z = zoomed();
+  const html = document.documentElement;
+  if (z === html.classList.contains('qr-zoomed')) return;
+  html.classList.toggle('qr-zoomed', z);
+  if (z) release();
 }
 
 /** Hold the muṣḥaf still (html.qr-still, quran.css) while a whole page fits
@@ -565,6 +582,8 @@ export function bind(qr: HTMLElement, main: HTMLElement, pg?: number): void {
     if (bar) ro?.observe(bar);
     if (player) ro?.observe(player);
     document.fonts?.addEventListener?.('loadingdone', refit);
+    window.visualViewport?.addEventListener('resize', noteZoom);
+    noteZoom();
   }
 }
 

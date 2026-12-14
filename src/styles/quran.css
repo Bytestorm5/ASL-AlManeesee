@@ -67,6 +67,10 @@ html.qr-still .qr{display:flex; flex-direction:column; height:100vh; height:100d
 html.qr-still .gbar{flex:0 0 auto}
 html.qr-still .qr-body main#qrMain{flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; justify-content:center; padding-bottom:var(--qr-bot, 0px)}
 html.qr-still .qr-pager{margin-top:0}
+/* pinched in (pager.ts sets html.qr-zoomed): the magnified page can be moved
+   about with a finger, any way, and a drag no longer turns it */
+html.qr-still.qr-zoomed, html.qr-still.qr-zoomed body{overflow:visible}
+html.qr-zoomed .qr-text[data-turned]{touch-action:auto}
 .qr-name{display:block; font-family:"Scheherazade New","Amiri",serif; font-weight:700; color:var(--madder);
   font-size:clamp(2.3rem,9vw,3.1rem); line-height:1.6}
 .qr-en{display:block; font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; font-size:1.42rem; line-height:1.25; color:var(--ink)}
