@@ -10,15 +10,12 @@
 import type { Context } from 'hono';
 import type { AppEnv } from './env.ts';
 import { parsePdfKey, parseQuranKey, parseRecordingKey } from '../shared/media.ts';
-import { moveFromAssets } from './pdf-move.ts';
 
 export async function serveMedia(c: Context<AppEnv>): Promise<Response> {
   const path = new URL(c.req.url).pathname.replace(/^\/media\//, '');
   let key: string;
   try { key = path.split('/').map(decodeURIComponent).join('/'); } catch { return c.text('Bad path', 400); }
-  const pdf = parsePdfKey(key);
-  if (!parseRecordingKey(key) && !parseQuranKey(key) && !pdf) return c.text('Not found', 404);
-  if (pdf) await moveFromAssets(c.env, key, c.req.url);
+  if (!parseRecordingKey(key) && !parseQuranKey(key) && !parsePdfKey(key)) return c.text('Not found', 404);
 
   const req = c.req.raw;
   const obj = await c.env.STORE.get(key, { range: req.headers, onlyIf: req.headers });
