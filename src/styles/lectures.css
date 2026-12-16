@@ -83,7 +83,7 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 /* each paragraph: the Arabic, then its English, set a little apart from the next pair */
 .ls-p{padding:11px 0}
 .ls-p .ar{font-size:clamp(1.3rem,3.6vw,1.5rem); line-height:1.95; color:var(--ink)}
-.ls-p .en{margin-top:3px; padding-left:12px; border-left:2px solid var(--paper-edge);
+.ls-p .en{margin-top:3px;
   font-family:"Cormorant Garamond",Georgia,serif; font-size:1.12rem; line-height:1.55; color:var(--ink-soft)}
 .ls-p + .ls-p{border-top:1px dashed var(--paper-edge)}
 /* a part: the first or the second khuṭbah */
@@ -112,12 +112,12 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 /* the switch: Arabic only, English only */
 .ls-page[data-show="ar"] .ls .en{display:none}
 .ls-page[data-show="en"] .ls .ar{display:none}
-.ls-page[data-show="en"] .ls-p .en{padding-left:0; border-left:0; margin-top:0; font-size:1.16rem}
+.ls-page[data-show="en"] .ls-p .en{margin-top:0; font-size:1.16rem}
 /* English only still shows an āyah or a ḥadīth in Arabic, above its English
    (poetry and plain prose stay English) */
 .ls-page[data-show="en"] .ls-ayah .ar, .ls-page[data-show="en"] .ls-q:not(.ls-verse) .ar{display:block}
 .ls-inq{display:none}
-.ls-page[data-show="en"] .ls-inq{display:block; margin:0 0 4px; padding-right:12px; border-right:2px solid var(--paper-edge);
+.ls-page[data-show="en"] .ls-inq{display:block; margin:0 0 4px;
   font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:clamp(1.22rem,3.4vw,1.38rem); line-height:1.85; text-align:right; color:var(--ink)}
 .ls-page[data-show="en"] .ls-inq p{margin:0}
 .ls-note{max-width:720px; margin:30px auto 0; padding:0 20px; text-align:center; font-family:"Montserrat",sans-serif; font-size:.72rem;
@@ -152,8 +152,8 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-verse .ar{text-align:center; white-space:pre-line; line-height:1.9}
 /* an āyah with no Arabic above its English */
 .ls-ayah .en-side:first-child{margin-top:0; padding-top:0; border-top:0}
-/* English alone: the paragraph rule and indent mark a translation under Arabic, so they go */
-.ls-en-only .ls-p .en{padding-left:0; border-left:0; margin-top:0; font-size:1.16rem; color:var(--ink)}
+/* English alone: the translation's softer colour and tight spacing under its Arabic go */
+.ls-en-only .ls-p .en{margin-top:0; font-size:1.16rem; color:var(--ink)}
 .ls-en-only .ls-p{padding:8px 0}
 .ls-en-only .ls-p + .ls-p{border-top:0}
 /* a paragraph's English in more than one paragraph */
