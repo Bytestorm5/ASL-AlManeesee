@@ -90,6 +90,7 @@ export const LECTURE_REGISTRY: Lecture[] = [
     dateHijri: '1436 AH',
     description: 'Twelve gatherings for welcoming Ramadan: the virtues of the month, the wisdom behind fasting, its etiquette and rulings, Ramadan as the month of the Qurʾān, the last ten nights and Laylat al-Qadr, iʿtikāf, zakāt al-fiṭr, the day of Eid, and holding fast after Ramadan. Translated by Naila Firdaus.',
     written: true,
+    pdf: '/pdf/lectures/The-Ramadan-Gatherings.pdf',
   },
   {
     id: 'qaswat-al-qalb',

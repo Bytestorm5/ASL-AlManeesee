@@ -5,7 +5,9 @@
    and the bar's switch shows both, Arabic only or English only
    (src/client/lesson.ts; the choice is kept on the device). An 'en' text is
    an English translation alone, so it has no switch and credits its
-   translator. */
+   translator. One with a `pdf` offers it for download under its byline. */
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../config/site.ts';
 import { LECTURES, hasArabic, lectureDate, lectureKind, lectureSection, type LectureBlock } from '../../lectures/index.ts';
@@ -53,6 +55,15 @@ const itemAnchor = (it: { ar?: string; en: string }) => anchorOf.get(key(it.en))
 /* the date, unless the byline already gives it */
 const year = lecture.date?.slice(0, 4);
 const dateLine = year && !doc.byline.some((b) => b.en.includes(year)) ? lectureDate(lecture.date, 'long') : '';
+/* its PDF, if it has one, with the file's size; one the registry names but
+   public/ lacks fails the build, not a reader's download */
+const sizeOf = (href: string) => {
+  let bytes: number;
+  try { bytes = statSync(join(process.cwd(), 'public', href)).size; }
+  catch { throw new Error(`${lecture.id}: its pdf, ${href}, is not in public/`); }
+  return bytes < 1048576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
+};
+const pdf = lecture.pdf ? { href: lecture.pdf, size: sizeOf(lecture.pdf) } : undefined;
 const description = lecture.description
   ?? `${doc.title.en}, a ${kind.toLowerCase()} by the Shaykh${both ? ', in Arabic with an English translation' : ', in English translation'}.`;
 ---
@@ -88,6 +99,11 @@ const description = lecture.description
     ))}
     {dateLine && <div class="ls-by-line"><span class="en">{dateLine}</span></div>}
   </div>
+  {pdf && (
+    <div class="ls-dl">
+      <a class="lc-btn lc-btn-q" href={pdf.href} download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download PDF<span class="ls-dl-size">{pdf.size}</span></a>
+    </div>
+  )}
 </header>
 
 <article class="ls" aria-label={doc.title.en}>

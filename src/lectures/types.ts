@@ -33,6 +33,10 @@ export interface Lecture {
   written?: boolean;
   /** A matn on this site the lecture explains (its registry id), if any. */
   matn?: string;
+  /** A PDF of it to download, e.g. a book's printed edition: a file in
+      public/pdf/lectures/, given by its path, /pdf/lectures/<Name>.pdf. Its
+      page and its card offer it; the build fails if the file is missing. */
+  pdf?: string;
 }
 
 /** Arabic, with its English under it. */

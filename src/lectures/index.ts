@@ -61,6 +61,7 @@ export function lectureProblems(list: readonly Lecture[] = LECTURE_REGISTRY): st
       if (!(u.startsWith('https://') || u.startsWith('/media/'))) out.push(`${l.id}: media.url must be https:// or /media/…`);
       if (l.media.kind === 'youtube' && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(u)) out.push(`${l.id}: a youtube lecture needs a YouTube link`);
     }
+    if (l.pdf !== undefined && !/^\/pdf\/lectures\/[A-Za-z0-9][A-Za-z0-9._-]*\.pdf$/.test(l.pdf)) out.push(`${l.id}: pdf must be /pdf/lectures/<Name>.pdf, a file in public/pdf/lectures/`);
   }
   return out;
 }

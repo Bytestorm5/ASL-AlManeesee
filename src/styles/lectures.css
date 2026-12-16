@@ -35,6 +35,7 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .lc-btn-q{color:var(--madder); background:var(--surface); border-color:var(--paper-edge)}
 @media (hover:hover){.lc-btn-q:hover{background:var(--paper-2); border-color:var(--gilt)}}
 .lc-btn:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+.lc-btn svg{width:14px; height:14px; flex:none}
 
 /* nothing published yet */
 .lec-empty{position:relative; text-align:center; margin:26px 0 0; padding:32px 24px 28px; border-radius:16px;
@@ -71,6 +72,11 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-rule b{font-weight:400; font-size:1.1rem}
 .ls-by{display:flex; flex-direction:column; gap:8px}
 .ls-by-line{display:flex; flex-direction:column; gap:0}
+/* a book's PDF, under its byline */
+.ls-dl{margin:18px 0 0}
+.ls-dl .lc-btn{font-size:.78rem; padding:9px 18px}
+.ls-dl-size{font-weight:600; color:var(--ink-soft)}
+.ls-dl-size::before{content:"·"; margin-right:6px}
 .ls-by-line .ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.12rem; line-height:1.6; color:var(--ink)}
 .ls-by-line .en{font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:1rem; line-height:1.35; color:var(--ink-soft)}
 

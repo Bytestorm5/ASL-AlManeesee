@@ -64,10 +64,11 @@ const items = lecturesIn(s.id).map((l) => ({
           {l.description && <p class="lc-d">{l.description}</p>}
           {l.media?.kind === 'audio' && <audio class="lc-media" controls preload="none" src={l.media.url}></audio>}
           {l.media?.kind === 'video' && <video class="lc-media" controls preload="none" playsinline src={l.media.url}></video>}
-          {(l.media?.kind === 'youtube' || (matn && l.matn)) && (
+          {(l.media?.kind === 'youtube' || (matn && l.matn) || l.pdf) && (
             <div class="lc-acts">
               {l.media?.kind === 'youtube' && <a class="lc-btn" href={l.media.url} target="_blank" rel="noopener">Watch on YouTube ↗</a>}
               {matn && l.matn && <a class="lc-btn lc-btn-q" href={poemHref(l.matn)}>Read {matn}</a>}
+              {l.pdf && <a class="lc-btn lc-btn-q" href={l.pdf} download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download PDF</a>}
             </div>
           )}
           {l.written && <span class="lc-go" aria-hidden="true">›</span>}

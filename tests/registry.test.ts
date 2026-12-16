@@ -60,6 +60,12 @@ describe('lectures', () => {
     expect(lectureDate('2015')).toBe('2015');
     expect(lectureKind(book)).toBe('Book');
   });
+  it('takes a PDF only from public/pdf/lectures/', () => {
+    const book = { id: 'a-book', title: 'A Book', kind: 'book' as const, written: true };
+    expect(lectureProblems([{ ...book, pdf: '/pdf/lectures/A-Book.pdf' }])).toEqual([]);
+    for (const pdf of ['/pdf/a-book/a.pdf', 'https://example.com/a.pdf', '/pdf/lectures/../x.pdf', '/pdf/lectures/A Book.pdf', '/pdf/lectures/a.doc'])
+      expect(lectureProblems([{ ...book, pdf }]).join()).toMatch(/pdf must be/);
+  });
   it('puts every entry in the one section its kind belongs to', () => {
     for (const k of ['khutbah', 'lesson', 'lecture', 'book'] as const) {
       expect(SECTIONS.filter((s) => s.list?.kinds.includes(k)).length, k).toBe(1);

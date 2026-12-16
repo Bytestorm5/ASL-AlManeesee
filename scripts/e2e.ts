@@ -284,6 +284,16 @@ try {
     check(!(await page.locator('.ls-p .en').first().isVisible()), 'its switch shows the Arabic alone');
   }
 
+  for (const l of LECTURES.filter((x) => x.pdf)) {
+    const res = await fetch(ORIGIN + l.pdf);
+    check(res.ok && /application\/pdf/.test(res.headers.get('content-type') ?? ''), `${l.pdf} is served as a PDF (${res.status} ${res.headers.get('content-type')})`);
+    await res.body?.cancel();
+    if (l.written) {
+      await open(page, lectureHref(l));
+      check(await page.locator(`.ls-dl a[download][href="${l.pdf}"]`).count() === 1, `${lectureHref(l)} offers its PDF`);
+    }
+  }
+
   for (const url of [...SHOWN_LISTS.map((x) => x.list.path), ...LECTURES.filter((l) => l.written).map(lectureHref), '/guide', '/privacy', '/layout-check', '/does-not-exist']) {
     problems = await open(page, url);
     check(problems.filter((p) => !(url === '/does-not-exist' && p.includes('404'))).length === 0, `${url} loads cleanly ${problems.join(' | ')}`);
