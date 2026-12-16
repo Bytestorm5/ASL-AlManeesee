@@ -797,7 +797,7 @@ function main(): void {
       const f = document.createElement('div');
       f.className = 'f';
       f.innerHTML = `<label>${qlabel(key)} <span class="ed-note">— select a word and press Bold</span></label>` +
-        `<textarea dir="rtl" style="font-family:'Scheherazade New',serif;font-size:1.15rem;min-height:60px"></textarea>` +
+        `<textarea dir="rtl" style="font-family:'Traditional Arabic','Scheherazade New',serif;font-size:1.15rem;min-height:60px"></textarea>` +
         `<div class="ed-actions"><button type="button" class="mini" data-b="1">Bold the selection</button></div>`;
       const ta = f.querySelector('textarea')!;
       ta.value = typeof obj[key] === 'string' ? obj[key] : '';

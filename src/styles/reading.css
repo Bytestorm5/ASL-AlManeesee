@@ -16,7 +16,7 @@ body{
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   -webkit-text-size-adjust:100%; text-size-adjust:100%;
 }
-.ar{font-family:"Scheherazade New","Amiri",serif; direction:rtl;}
+.ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; direction:rtl;}
 
 /* Montserrat for the small-caps labels, echoes "INSTITUTE OF ISLAMIC SCIENCES" */
 .eyebrow, .toc-head .lbl, .ch-eyebrow, .ch-tr, .ayah-ref, .brandbar .tagline,
@@ -78,7 +78,7 @@ header.hero::before{ /* faint girih dot field */
 .toc-part .tp-n{order:1; font-family:"Montserrat",sans-serif; font-size:.62rem; font-weight:700; letter-spacing:.16em;
   text-transform:uppercase; color:var(--sage)}
 .toc-part .tp-en{order:2; flex:1 1 auto; font-family:"Cormorant Garamond","Spectral",serif; font-weight:600; font-size:1.08rem; color:var(--ink)}
-.toc-part .tp-ar{order:3; font-family:"Scheherazade New","Amiri",serif; font-size:1.35rem; line-height:1.4; color:var(--madder)}
+.toc-part .tp-ar{order:3; font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.35rem; line-height:1.4; color:var(--madder)}
 a.toc-card{
   display:flex; flex-direction:row-reverse; gap:13px; align-items:flex-start; text-decoration:none; color:inherit;
   background:linear-gradient(180deg,var(--surface),var(--paper-2));
@@ -92,9 +92,9 @@ a.toc-card:hover{transform:translateY(-3px); border-color:var(--gilt);
   min-width:1.5em; height:1.5em; padding:0 .1em; border-radius:1em; background:var(--paper-2); display:grid; place-items:center; box-shadow:0 0 0 1px rgba(26,111,131,.3)}
 .toc-card .tc-body{display:flex; flex-direction:column; align-items:flex-end; text-align:right; flex:1 1 auto; min-width:0}
 .toc-card .tc-en{font-family:"Cormorant Garamond"; font-weight:600; font-size:1.12rem; line-height:1.25; color:var(--ink); margin-top:3px}
-.toc-card .tc-ar{font-family:"Scheherazade New","Amiri"; direction:rtl; text-align:right; font-size:1.16rem; color:var(--madder); line-height:1.5; max-width:100%}
+.toc-card .tc-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri"; direction:rtl; text-align:right; font-size:1.16rem; color:var(--madder); line-height:1.5; max-width:100%}
 .toc-card .tc-meta{font-size:.72rem; color:var(--sage); letter-spacing:.02em; margin-top:6px; font-style:italic}
-.toc-card .tc-abyat{font-family:"Scheherazade New","Amiri",serif; font-style:normal; font-size:1.06em; unicode-bidi:isolate; line-height:1}
+.toc-card .tc-abyat{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-style:normal; font-size:1.06em; unicode-bidi:isolate; line-height:1}
 
 /* ---------- STICKY NAV ---------- */
 .navbar{position:sticky; top:0; z-index:40;
@@ -153,7 +153,7 @@ main{max-width:var(--maxw); margin:0 auto; padding:10px 22px 40px}
   border-top:1px solid var(--paper-edge); border-bottom:1px solid var(--paper-edge)}
 .part-head .ph-n{font-family:"Montserrat",sans-serif; font-size:.64rem; font-weight:700; letter-spacing:.32em;
   text-transform:uppercase; color:var(--sage)}
-.part-head .ph-ar{font-family:"Scheherazade New","Amiri",serif; font-size:clamp(2rem,6vw,2.9rem); font-weight:700;
+.part-head .ph-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:clamp(2rem,6vw,2.9rem); font-weight:700;
   line-height:1.45; color:var(--madder); margin:6px 0 2px}
 .part-head .ph-en{font-family:"Cinzel","Cormorant Garamond",serif; font-weight:600; font-size:clamp(.95rem,2.4vw,1.2rem);
   letter-spacing:.06em; text-transform:uppercase; color:var(--ink)}
@@ -174,7 +174,7 @@ body.mz-on .part-head, body.searching .part-head{display:none}
   filter:drop-shadow(0 3px 7px rgba(0,0,0,.28))}
 .ch-eyebrow{font-family:"Spectral"; letter-spacing:.4em; text-transform:uppercase; font-size:.62rem;
   color:var(--gilt-hi); font-weight:500}
-.ch-ar{font-family:"Scheherazade New","Amiri"; direction:rtl; font-size:clamp(2rem,5.5vw,2.9rem); font-weight:700;
+.ch-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri"; direction:rtl; font-size:clamp(2rem,5.5vw,2.9rem); font-weight:700;
   margin:.08em 0 .04em; color:var(--cream)}
 .ch-en{font-family:"Cormorant Garamond"; font-weight:600; font-size:clamp(1.1rem,2.6vw,1.4rem);
   color:var(--gilt-hi); letter-spacing:.04em; font-style:italic}
@@ -198,7 +198,7 @@ body.mz-on .part-head, body.searching .part-head{display:none}
 .couplet{display:flex; direction:rtl; align-items:center; gap:8px; cursor:pointer; -webkit-tap-highlight-color:transparent}
 .couplet,.hemi .seg{-webkit-tap-highlight-color:transparent; -webkit-touch-callout:none}
 .hemi .seg{-webkit-user-select:none; user-select:none}
-.hemi{flex:1 1 0; min-width:0; font-family:"Scheherazade New","Amiri"; font-weight:400;
+.hemi{flex:1 1 0; min-width:0; font-family:"Traditional Arabic","Scheherazade New","Amiri"; font-weight:400;
   font-size:clamp(1.45rem,3.6vw,2.02rem); line-height:1.95; color:var(--ink)}
 .hemi.sadr{text-align:left; padding-left:6px}
 .hemi.ajuz{text-align:right; padding-right:6px}
@@ -373,7 +373,7 @@ body.view-ur .translation-ur, body.view-both .translation-ur{display:flex}
   padding:3px 10px 4px; border-radius:0 0 6px 6px; background:var(--lapis); color:var(--cream);
   font:700 .58rem/1.4 "Montserrat",sans-serif; letter-spacing:.18em; text-transform:uppercase}
 .explanation .exp-ur .lesson::before{content:"سبق"; left:auto; right:14px; font:600 .8rem/1.6 "UrduNastaliq","Noto Nastaliq Urdu",serif; letter-spacing:0}
-.explanation .exp-ar .lesson::before{content:"الفائدة"; left:auto; right:14px; font:700 .85rem/1.5 "Scheherazade New","Amiri",serif; letter-spacing:0}
+.explanation .exp-ar .lesson::before{content:"الفائدة"; left:auto; right:14px; font:700 .85rem/1.5 "Traditional Arabic","Scheherazade New","Amiri",serif; letter-spacing:0}
 .exp-by{margin-top:13px; padding-top:9px; border-top:1px solid var(--paper-edge);
   font-family:"Cormorant Garamond","Spectral",serif; font-style:italic; font-size:.85rem;
   color:var(--sage); text-align:right; letter-spacing:.02em}
@@ -390,7 +390,7 @@ body.view-ur .translation-ur, body.view-both .translation-ur{display:flex}
 /* Midnight Green in both themes — the brand brief's footer colour */
 footer{background:linear-gradient(160deg,#0D4A4C,var(--midnight) 58%,#073234); color:var(--ice);
   text-align:center; padding:44px 22px 46px; margin-top:30px}
-footer .ar{font-family:"Scheherazade New","Amiri"; font-size:1.6rem; color:#fff; direction:rtl}
+footer .ar{font-family:"Traditional Arabic","Scheherazade New","Amiri"; font-size:1.6rem; color:#fff; direction:rtl}
 footer .en{font-family:"Cormorant Garamond"; font-style:italic; font-size:1.05rem; margin-top:8px}
 footer .src{font-size:.74rem; opacity:.7; margin-top:18px; letter-spacing:.04em}
 .totop{position:fixed; right:18px; bottom:18px; z-index:50; width:44px; height:44px; border-radius:50%;
@@ -519,7 +519,7 @@ header.hero, .ch-head, .mc-top{ color:var(--ink) }
 .nk-cmp{border:1px solid var(--paper-edge);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:var(--surface)}
 .nk-cmp.cur{border-color:var(--gilt);box-shadow:inset 3px 0 0 var(--gilt)}
 .nk-tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sage);margin-bottom:2px}
-.nk-ar{font-family:'Scheherazade New',serif;font-size:1.5rem;line-height:2.15;text-align:center;color:var(--ink)}
+.nk-ar{font-family:'Traditional Arabic','Scheherazade New',serif;font-size:1.5rem;line-height:2.15;text-align:center;color:var(--ink)}
 .nk-note{font-size:.74rem;font-weight:600;color:var(--sage);margin:2px 2px 12px;line-height:1.5}
 .nk-switch{width:100%;cursor:pointer;border:0;border-radius:22px;background:var(--madder);color:var(--on-accent);font-family:inherit;font-size:.88rem;font-weight:700;padding:11px}
 .nk-switch+.nk-switch{margin-top:8px}
@@ -528,8 +528,10 @@ header.hero, .ch-head, .mc-top{ color:var(--ink) }
 /* Never let the page pan sideways — long RTL lines and mid-scroll fitting can
    otherwise leave the whole text shifted off-screen on touch devices. */
 html,body{overflow-x:hidden;overflow-x:clip}/* a Qurʾānic word quoted inside a bayt — its own content token (--quran,
-   tokens.css), which no matn accent redefines, so an accent cannot re-tint it */
-.qur{color:var(--quran)}
+   tokens.css), which no matn accent redefines, so an accent cannot re-tint it;
+   like all Qurʾān text it keeps Scheherazade New while the bayt is in
+   Traditional Arabic */
+.qur{color:var(--quran); font-family:"Scheherazade New","Amiri",serif}
 
 /* ═══════════════════════════════════════════════════════════════════════
    Gathered from the other reading pages when the seven per-matn pages were

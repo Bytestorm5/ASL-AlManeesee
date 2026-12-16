@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_POEMS, POEMS, audioSetsOf, getAudioSet, poemsIn, registryProblems } from '../src/poems/index.ts';
 import { LECTURES, lectureDate, lectureHref, lectureKind, lectureProblems, lectureSection, lectureTextProblems, lecturesIn } from '../src/lectures/index.ts';
 import { LECTURE_TEXTS } from '../content/lectures/index.ts';
+import type { LectureText } from '../src/lectures/types.ts';
 import { SECTIONS, SHOWN_SECTIONS, isListSection, type TextSectionId } from '../src/config/sections.ts';
 import { REGISTRY } from '../src/poems/registry.ts';
 
@@ -99,5 +100,17 @@ describe('lectures', () => {
     expect(lectureTextProblems('x', { ...doc, translator: 'A Translator' })).toEqual([]);
     expect(lectureTextProblems('x', doc).join()).toMatch(/names its translator/);
     expect(lectureTextProblems('x', { ...doc, translator: 'T', languages: undefined }).join()).toMatch(/needs its Arabic/);
+  });
+  it('matches each footnote with its one mark in the English', () => {
+    const doc = {
+      title: { ar: 'عُنْوَانٌ', en: 'A Title' }, byline: [],
+      blocks: [{ t: 'head', ar: 'بَابٌ', en: 'A Section' }, { t: 'p', ar: 'كَلَامٌ', en: 'Words.[^1] More.[^3]' }],
+      notes: ['A note.', 'An unmarked note.'],
+    } as LectureText;
+    const probs = lectureTextProblems('x', doc).join('\n');
+    expect(probs).toContain('note 2: should be marked [^2] once');
+    expect(probs).toContain('[^3] has no note');
+    expect(probs).not.toContain('note 1:');
+    expect(lectureTextProblems('x', { ...doc, blocks: [{ t: 'head', ar: 'بَابٌ', en: 'A Section' }, { t: 'p', ar: 'كَلَامٌ', en: 'Words.[^1] More.[^2]' }] })).toEqual([]);
   });
 });

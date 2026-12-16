@@ -50,8 +50,10 @@ export type LectureBlock =
   | ({ t: 'sub' } & Para)
   /** a paragraph. In English-only view, the āyāt and aḥādīth it quotes (its
       ﴿ ﴾ and « ») keep their Arabic above its English; `quotes: false` when
-      its « » hold only words being explained, or a saying that is neither. */
-  | ({ t: 'p'; quotes?: false } & Para)
+      its « » hold only words being explained, or a saying that is neither.
+      `ref` gives its source when the source is printed under it. An English
+      paragraph break is a blank line ("\n\n"); [^n] marks note n. */
+  | ({ t: 'p'; quotes?: false; ref?: Para } & Para)
   /** an āyah (its Arabic in ﴿ ﴾), with its reference (sūrah and verse) */
   | ({ t: 'ayah'; ref?: Para } & Para)
   /** a hadith or a saying, with its source; `verse` sets it as poetry, one line per hemistich */
@@ -72,4 +74,8 @@ export interface LectureText {
   /** Who gave it, where and when, as the source has it, line by line. */
   byline: Para[];
   blocks: LectureBlock[];
+  /** The translator's footnotes, in English (an Arabic word in one is set as
+      Arabic). Note n is notes[n - 1]; [^n] in a block's English marks it, and
+      the notes are listed after the text. */
+  notes?: string[];
 }

@@ -1,6 +1,6 @@
 /* Lectures page (src/pages/lectures.astro): the guide's bar and header
    (guide.css) with its own cards. Dark mode lives in theme.css. */
-header.gh .lec-ar{font-family:"Scheherazade New","Amiri",serif; font-size:clamp(1.6rem,6vw,2.1rem); line-height:1.5;
+header.gh .lec-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:clamp(1.6rem,6vw,2.1rem); line-height:1.5;
   color:var(--ink); margin-top:8px}
 header.gh .lec-ar + h1{margin-top:0}
 
@@ -18,7 +18,7 @@ header.gh .lec-ar + h1{margin-top:0}
 .lc-link::after{content:""; position:absolute; inset:0; border-radius:12px}
 .lc-link:focus-visible{outline:none}
 .lc-link:focus-visible::after{outline:2px solid var(--focus); outline-offset:2px}
-.lc-ar{margin-left:auto; font-family:"Scheherazade New","Amiri",serif; font-size:1.22rem; line-height:1.55; color:var(--madder); text-align:right}
+.lc-ar{margin-left:auto; font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.22rem; line-height:1.55; color:var(--madder); text-align:right}
 .lc-meta{font-family:"Montserrat",sans-serif; font-size:.68rem; font-weight:600; line-height:1.5; color:var(--sage); margin-top:1px}
 .lc-d{color:var(--ink-soft); font-size:.98rem; line-height:1.4; margin:4px 0 0;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden}
@@ -55,7 +55,7 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-show button{cursor:pointer; min-width:38px; min-height:30px; padding:4px 10px; border:0; border-radius:16px; background:transparent;
   color:var(--sage); font-family:"Montserrat",sans-serif; font-size:.68rem; font-weight:700; letter-spacing:.02em; white-space:nowrap;
   -webkit-tap-highlight-color:transparent}
-.ls-show button[data-show="ar"], .ls-show button[data-show="both"]{font-family:"Montserrat","Scheherazade New",sans-serif}
+.ls-show button[data-show="ar"], .ls-show button[data-show="both"]{font-family:"Montserrat","Traditional Arabic","Scheherazade New",sans-serif}
 .ls-show button[aria-pressed="true"]{background:var(--surface); color:var(--madder); box-shadow:0 1px 3px rgba(11,61,110,.14)}
 .ls-show button:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
 @media (max-width:400px){ .ls-bar-t{display:none} }
@@ -64,20 +64,22 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-head .eyebrow{font-family:"Montserrat",sans-serif; letter-spacing:.28em; text-transform:uppercase; font-size:.7rem; font-weight:700; color:var(--sage)}
 .ls-head h1{margin:6px 0 0; display:flex; flex-direction:column; align-items:center; gap:2px}
 /* a vowelled title carries its marks well above the letters: room for them under the kicker */
-.ls-head h1 .ar{font-family:"Scheherazade New","Amiri",serif; font-weight:700; font-size:clamp(2.6rem,9vw,3.6rem); line-height:1.75; color:var(--madder)}
+.ls-head h1 .ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-weight:700; font-size:clamp(2.6rem,9vw,3.6rem); line-height:1.75; color:var(--madder)}
 .ls-head h1 .en{font-family:"Cinzel","Cormorant Garamond",serif; font-weight:700; font-size:clamp(1.3rem,4.6vw,1.8rem); letter-spacing:.05em; text-transform:uppercase; color:var(--ink)}
 .ls-rule{display:flex; align-items:center; justify-content:center; gap:14px; margin:14px auto 14px; max-width:320px; color:var(--gilt-deep)}
 .ls-rule i{flex:1 1 auto; height:1px; background:linear-gradient(90deg,transparent,var(--gilt),transparent)}
 .ls-rule b{font-weight:400; font-size:1.1rem}
 .ls-by{display:flex; flex-direction:column; gap:8px}
 .ls-by-line{display:flex; flex-direction:column; gap:0}
-.ls-by-line .ar{font-family:"Scheherazade New","Amiri",serif; font-size:1.12rem; line-height:1.6; color:var(--ink)}
+.ls-by-line .ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.12rem; line-height:1.6; color:var(--ink)}
 .ls-by-line .en{font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:1rem; line-height:1.35; color:var(--ink-soft)}
 
 .ls{max-width:760px; margin:0 auto; padding:6px 20px 0}
 .ls p{margin:0}
-.ls .ar{font-family:"Scheherazade New","Amiri",serif; text-align:right}
+.ls .ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; text-align:right}
 .ls .q{color:var(--quran)}
+/* the Qurʾān, set apart or quoted in a paragraph, keeps its own face */
+.ls .q, .ls-ayah .ar-side > .ar:not(.ref){font-family:"Scheherazade New","Amiri",serif}
 /* each paragraph: the Arabic, then its English, set a little apart from the next pair */
 .ls-p{padding:11px 0}
 .ls-p .ar{font-size:clamp(1.3rem,3.6vw,1.5rem); line-height:1.95; color:var(--ink)}
@@ -116,7 +118,7 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-page[data-show="en"] .ls-ayah .ar, .ls-page[data-show="en"] .ls-q:not(.ls-verse) .ar{display:block}
 .ls-inq{display:none}
 .ls-page[data-show="en"] .ls-inq{display:block; margin:0 0 4px; padding-right:12px; border-right:2px solid var(--paper-edge);
-  font-family:"Scheherazade New","Amiri",serif; font-size:clamp(1.22rem,3.4vw,1.38rem); line-height:1.85; text-align:right; color:var(--ink)}
+  font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:clamp(1.22rem,3.4vw,1.38rem); line-height:1.85; text-align:right; color:var(--ink)}
 .ls-page[data-show="en"] .ls-inq p{margin:0}
 .ls-note{max-width:720px; margin:30px auto 0; padding:0 20px; text-align:center; font-family:"Montserrat",sans-serif; font-size:.72rem;
   line-height:1.6; color:var(--sage)}
@@ -144,7 +146,7 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 @media (prefers-reduced-motion:no-preference){ html:has(.ls-page){scroll-behavior:smooth} }
 /* a hadith's source, and a quotation set as verse */
 .ls-q .ref{margin-top:4px; font-family:"Montserrat",sans-serif; font-style:normal; font-size:.66rem; font-weight:600; letter-spacing:.04em; color:var(--sage)}
-.ls-q .ref.ar{font-family:"Scheherazade New","Amiri",serif; font-size:.98rem; letter-spacing:0}
+.ls-q .ref.ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:.98rem; font-weight:400; letter-spacing:0}
 .ls-verse{text-align:center}
 .ls-verse .en{white-space:pre-line; line-height:1.6}
 .ls-verse .ar{text-align:center; white-space:pre-line; line-height:1.9}
@@ -154,3 +156,22 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-en-only .ls-p .en{padding-left:0; border-left:0; margin-top:0; font-size:1.16rem; color:var(--ink)}
 .ls-en-only .ls-p{padding:8px 0}
 .ls-en-only .ls-p + .ls-p{border-top:0}
+/* a paragraph's English in more than one paragraph */
+.ls-p .en + .en{margin-top:0; padding-top:.6em}
+.ls-q .en + .en{margin-top:.55em}
+/* a paragraph's source, printed under it as a hadith's is */
+.ls-page .ls .ls-p .ref{margin-top:4px; font-family:"Montserrat",sans-serif; font-style:normal; font-size:.66rem; font-weight:600; letter-spacing:.04em; line-height:1.5; color:var(--sage)}
+.ls-page .ls .ls-p .ref.ar{margin-top:0; font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:.98rem; font-weight:400; letter-spacing:0; line-height:1.6}
+.ls-page .ls .ls-p .ref.en{margin-top:0; padding-top:4px}
+/* footnotes: a raised number in the English, and the notes after the text */
+.ls-fn{font-family:"Montserrat",sans-serif; font-style:normal; font-size:.62em; font-weight:700; line-height:0; vertical-align:super}
+.ls-fn a{display:inline-block; padding:4px 3px; margin:-4px -1px; color:var(--madder); text-decoration:none; scroll-margin-top:90px}
+.ls-fn a:hover, .ls-fn a:focus-visible{text-decoration:underline}
+.ls-notes{margin:36px 0 0; padding-top:14px; border-top:1px solid var(--paper-edge)}
+.ls-notes h2{margin:0 0 10px; font-family:"Montserrat",sans-serif; font-size:.68rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--sage)}
+.ls-notes ol{margin:0; padding-left:1.7em}
+.ls-notes li{margin:0 0 10px; padding:2px 6px; border-radius:8px; font-family:"Cormorant Garamond",Georgia,serif; font-size:1.04rem; line-height:1.5; color:var(--ink-soft); scroll-margin-top:90px}
+.ls-notes li::marker{font-family:"Montserrat",sans-serif; font-size:.78em; font-weight:700; color:var(--madder)}
+.ls-notes li:target{background:var(--paper-2); color:var(--ink)}
+.ls-notes .ar-in{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.15em}
+.ls-fn-back{display:inline-block; padding:2px 6px; margin:-2px 0; color:var(--madder); text-decoration:none; font-family:"Montserrat",sans-serif; font-size:.85em}

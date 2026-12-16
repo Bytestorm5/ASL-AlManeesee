@@ -74,7 +74,8 @@ export function hasArabic(doc: LectureText): boolean {
 /** What is wrong with a written lecture's text: every block has its English
     (no Arabic letters in it, ﷺ aside) and, in an 'ar+en' text, its Arabic
     above it; an āyah's Arabic sits in ﴿ ﴾; the text opens with a part, a
-    heading or its summary list. An English-only text names its translator.
+    heading or its summary list; each footnote is marked once. An English-only
+    text names its translator.
     The kicker and byline may be English alone in either kind. */
 export function lectureTextProblems(id: string, doc: LectureText): string[] {
   const out: string[] = [];
@@ -103,8 +104,20 @@ export function lectureTextProblems(id: string, doc: LectureText): string[] {
     pair(where, b);
     if (b.t === 'ayah' && b.ar && !/^﴿[^]*﴾$/.test(b.ar.trim())) out.push(`${id} ${where}: an āyah is written in ﴿ ﴾`);
     if ('quotes' in b && (b.t !== 'p' || b.quotes !== false)) out.push(`${id} ${where}: quotes can only be false, on a paragraph`);
-    if ((b.t === 'ayah' || b.t === 'quote') && b.ref) pair(where + ' ref', b.ref);
+    if ((b.t === 'ayah' || b.t === 'quote' || b.t === 'p') && b.ref) pair(where + ' ref', b.ref);
   });
+  // footnotes: every [^n] has its note, and every note is marked once
+  const marked = new Map<number, number>();
+  for (const b of doc.blocks ?? []) {
+    const texts = b.t === 'list' ? [b.title?.en, ...(b.items ?? []).map((it) => it.en)] : [b.en, 'ref' in b ? b.ref?.en : undefined];
+    for (const t of texts) for (const [, n] of (t ?? '').matchAll(/\[\^(\d+)\]/g)) marked.set(Number(n), (marked.get(Number(n)) ?? 0) + 1);
+  }
+  const notes = doc.notes ?? [];
+  notes.forEach((n, i) => {
+    if (typeof n !== 'string' || !n.trim()) out.push(`${id} note ${i + 1}: is empty`);
+    if (marked.get(i + 1) !== 1) out.push(`${id} note ${i + 1}: should be marked [^${i + 1}] once in the text, not ${marked.get(i + 1) ?? 0} times`);
+  });
+  for (const n of marked.keys()) if (n < 1 || n > notes.length) out.push(`${id}: [^${n}] has no note`);
   if (doc.blocks?.[0] && !['part', 'head', 'list'].includes(doc.blocks[0].t)) out.push(`${id}: should open with a part, a heading or its summary`);
   return out;
 }

@@ -4,7 +4,8 @@ The reader uses an arctic palette of deep blues, glacier teals and ice-white,
 chosen to stay calm and readable through long study sessions. This file
 covers what each colour is for, where it is defined, and the rules a change
 must keep. Typography, layout and components are as carried over from the
-Mutūn site and are not covered here.
+Mutūn site and are not covered here, except that Arabic other than the
+Qurʾān is set in Traditional Arabic (see CLAUDE.md, "Arabic type").
 
 ## The palette
 

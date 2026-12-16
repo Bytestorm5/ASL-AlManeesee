@@ -102,7 +102,7 @@ function shell(): void {
     '.apptop.apptop-matn{position:static;justify-content:center}',
     '.apptop-matn .apptop-matn-t{font-family:"Cormorant Garamond","Cinzel",serif;font-weight:600;color:var(--cream);',
     'font-size:1.04rem;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.25)}',
-    '.apptop-matn .apptop-matn-t .ar{font-family:"Scheherazade New","Amiri",serif;font-size:1.3rem;color:#C5DBE9;margin-inline-end:6px}',
+    '.apptop-matn .apptop-matn-t .ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif;font-size:1.3rem;color:#C5DBE9;margin-inline-end:6px}',
     /* bottom navigation */
     '.appnav{position:fixed;left:0;right:0;bottom:0;z-index:200;display:flex;',
     'background:rgba(244,249,253,.98);-webkit-backdrop-filter:saturate(1.2) blur(12px);backdrop-filter:saturate(1.2) blur(12px);',
@@ -167,7 +167,7 @@ function shell(): void {
     'border:1px solid var(--paper-edge,#CBDDEA);background:var(--surface,#fff);color:var(--madder,#0F63A8);',
     'font-family:"Cormorant Garamond",serif;font-weight:700;font-size:.95rem}',
     '.appsheet .as-names{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}',
-    '.appsheet .as-ar{font-family:"Scheherazade New","Amiri",serif;font-size:1.06rem;line-height:1.35;color:var(--ink,#0B3D6E);',
+    '.appsheet .as-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif;font-size:1.06rem;line-height:1.35;color:var(--ink,#0B3D6E);',
     'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.appsheet .as-en{font-family:"Montserrat",sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.05em;color:var(--sage)}',
     '.appsheet .as-acts{flex:0 0 auto;display:flex;gap:6px}',

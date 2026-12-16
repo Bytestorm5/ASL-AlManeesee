@@ -12,7 +12,7 @@
 html{scroll-behavior:smooth}
 body{margin:0; background:var(--paper); color:var(--ink); font-family:"Spectral",Georgia,serif;
   line-height:1.6; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
-.ar{font-family:"Scheherazade New","Amiri",serif; direction:rtl}
+.ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; direction:rtl}
 .label{font-family:"Montserrat",sans-serif}
 a{color:inherit}
 
@@ -43,7 +43,7 @@ header.hero::before{content:""; position:absolute; inset:0; opacity:.5;
 .eyebrow{font-family:"Montserrat",sans-serif; letter-spacing:.36em; text-transform:uppercase;
   font-size:.66rem; color:var(--gilt-hi); font-weight:500; margin-bottom:30px}
 .hero h1{margin:.05em 0 .1em; font-weight:700}
-.hero h1.ar{font-family:"Scheherazade New","Amiri"; font-size:clamp(2.4rem,8vw,4rem); line-height:1.15; color:var(--cream);
+.hero h1.ar{font-family:"Traditional Arabic","Scheherazade New","Amiri"; font-size:clamp(2.4rem,8vw,4rem); line-height:1.15; color:var(--cream);
   text-shadow:0 2px 18px rgba(0,0,0,.3);
   padding-bottom:.22em}  /* room for a deep final descender (the ي of المنيسي) above the romanised title */
 .hero .romantitle{font-family:"Cinzel"; font-weight:600; text-transform:uppercase; letter-spacing:.05em;
@@ -96,7 +96,7 @@ header.hero::before{content:""; position:absolute; inset:0; opacity:.5;
 .sec-tab{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-height:66px; padding:8px 6px;
   border:0; border-radius:10px; background:transparent; color:var(--ink-soft); cursor:pointer; font:inherit; text-align:center;
   -webkit-tap-highlight-color:transparent; transition:background .15s, color .15s, box-shadow .15s}
-.sec-tab .st-ar{font-family:"Scheherazade New","Amiri",serif; font-size:1.12rem; line-height:1.3; color:inherit}
+.sec-tab .st-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.12rem; line-height:1.3; color:inherit}
 .sec-tab .st-en{font-family:"Montserrat",sans-serif; font-size:.6rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; line-height:1.3}
 .sec-tab .st-n{margin-top:4px; min-width:22px; padding:1px 8px; border-radius:9px; font-family:"Montserrat",sans-serif;
   font-size:.6rem; font-weight:700; line-height:1.5; background:var(--surface); color:var(--sage); box-shadow:inset 0 0 0 1px var(--paper-edge)}
@@ -117,7 +117,7 @@ header.hero::before{content:""; position:absolute; inset:0; opacity:.5;
   background:linear-gradient(180deg,var(--surface),var(--paper-2)); border:1px solid var(--paper-edge)}
 @media (hover:hover){.lec-row:hover{border-color:var(--gilt)}}
 .lec-row .lr-top{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 12px}
-.lec-row .lr-ar{margin-left:auto; font-family:"Scheherazade New","Amiri",serif; font-size:1.15rem; line-height:1.5; color:var(--madder); text-align:right}
+.lec-row .lr-ar{margin-left:auto; font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.15rem; line-height:1.5; color:var(--madder); text-align:right}
 .lec-row .lr-en{font-family:"Cormorant Garamond"; font-weight:600; font-size:1.12rem; color:var(--ink)}
 .lec-row .lr-meta{font-family:"Montserrat",sans-serif; font-size:.7rem; color:var(--sage)}
 .sec-more{text-align:center; margin:16px 0 0}
@@ -131,7 +131,7 @@ header.hero::before{content:""; position:absolute; inset:0; opacity:.5;
 /* app-home banner (the web hero is hidden in app mode) */
 .app-banner{display:none}
 .apphome .app-banner{display:block; text-align:center; padding:8px 22px 0}
-.app-banner .ab-ar{font-family:"Scheherazade New","Amiri"; font-size:1.6rem; line-height:1.2; color:var(--madder);
+.app-banner .ab-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri"; font-size:1.6rem; line-height:1.2; color:var(--madder);
   padding-bottom:.32em}  /* same: keep the final ي clear of the line below */
 .app-banner .ab-en{font-family:"Cinzel","Cormorant Garamond",serif; font-weight:600; text-transform:uppercase;
   letter-spacing:.22em; font-size:.62rem; color:var(--gilt-deep); margin-top:2px}
@@ -205,7 +205,7 @@ header.hero::before{content:""; position:absolute; inset:0; opacity:.5;
 .bm-row .bm-body{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px}
 .bm-row .bm-t{font-family:"Montserrat",sans-serif; font-size:.72rem; font-weight:700; color:var(--ink)}
 .bm-row .bm-t b{color:var(--madder)}
-.bm-row .bm-ch{font-family:"Scheherazade New","Amiri"; direction:rtl; text-align:left; font-size:1.02rem; line-height:1.4; color:var(--ink-soft);
+.bm-row .bm-ch{font-family:"Traditional Arabic","Scheherazade New","Amiri"; direction:rtl; text-align:left; font-size:1.02rem; line-height:1.4; color:var(--ink-soft);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .bm-row .bm-n{flex:0 0 auto; font-family:"Cormorant Garamond",serif; font-weight:700; font-size:1.05rem; color:var(--gilt-deep)}
 @media (hover:hover){.bm-row:hover .bm-t{color:var(--madder)}}
@@ -229,7 +229,7 @@ header.hero::before{content:""; position:absolute; inset:0; opacity:.5;
 .mr-emblem .ord{position:relative; z-index:2; font-family:"Cormorant Garamond"; font-weight:700; font-size:.72rem; color:var(--madder);
   min-width:1.5em; height:1.5em; padding:0 .1em; border-radius:1em; background:var(--paper-2); display:grid; place-items:center;
   box-shadow:0 0 0 1px rgba(26,111,131,.3)}
-.mr-ar{font-family:"Scheherazade New","Amiri"; direction:rtl; font-size:1.44rem; line-height:1.25; color:var(--pnl-txt);
+.mr-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri"; direction:rtl; font-size:1.44rem; line-height:1.25; color:var(--pnl-txt);
   text-shadow:0 1px 0 rgba(255,255,255,.3)}
 .mr-body{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; padding:13px 15px 12px}
 .mr-en{font-family:"Cinzel","Cormorant Garamond",serif; font-weight:600; text-transform:uppercase; letter-spacing:.05em;

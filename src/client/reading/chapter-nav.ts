@@ -101,7 +101,7 @@ const CSS = [
   '.chnav-item:hover{background:var(--paper,#EDF5FB)}',
   '.chnav-item .n{flex:0 0 auto;min-width:26px;height:26px;border-radius:50%;display:grid;place-items:center;',
   'background:var(--paper-2,#E6F0F8);color:var(--madder,#0F63A8);font-family:"Cormorant Garamond",serif;font-weight:700;font-size:.82rem}',
-  '.chnav-item .ar{flex:1 1 auto;min-width:0;font-family:"Scheherazade New","Amiri",serif;direction:rtl;text-align:right;',
+  '.chnav-item .ar{flex:1 1 auto;min-width:0;font-family:"Traditional Arabic","Scheherazade New","Amiri",serif;direction:rtl;text-align:right;',
   'font-size:1.12rem;line-height:1.5;color:var(--ink,#0B3D6E);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
   '.chnav-item.on{background:var(--madder,#0F63A8)}',
   '.chnav-item.on .ar{color:#fff}',

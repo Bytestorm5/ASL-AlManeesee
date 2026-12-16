@@ -38,7 +38,8 @@ it, create-only, the first time the matn is asked for (`src/worker/seed.ts`).
 `src/lectures/registry.ts`: an entry goes to the section whose `list.kinds`
 holds its `kind` (khutbah, book, lesson/lecture). A written one, `written:
 true`, has its Arabic and English in `content/lectures/` and its own page,
-`/lectures/<id>`, whatever its section. Home and the app's sheets show **one
+`/lectures/<id>`, whatever its section; a translated one may carry its
+translator's footnotes (`notes`, each marked `[^n]` in the English). Home and the app's sheets show **one
 section at a time** behind a switch, never one list after another; keep it
 that way when adding to them. An empty section shows its "being prepared"
 text from `sections.ts`. Explanations (`shuruh`) and Lectures (`lectures`)
@@ -99,7 +100,8 @@ Qirāʾāt rumūz are marked up as `<span class="rmz ann" data-tp="ب">ب</span>
 around a word's first letter; the small letter above is drawn purely by CSS
 (`.hemi .ann::after` in `src/styles/reading.css`). It is absolutely positioned
 with `top:-.35em` against the span's content box, whose top already sits at
-Scheherazade New's full 1.34em ascent above the baseline. **Keep the letter
+the verse face's full ascent above the baseline (Traditional Arabic's 0.99em,
+scaled by its 128% size-adjust to about 1.27em). **Keep the letter
 snug to its word: small negative `top` offsets only (≈ -.35em).** Larger
 offsets like `-1em` push the ramz mid-air into the descenders of the line
 above. Use the same approach (and offset) for any new above-word annotation.
@@ -129,6 +131,19 @@ robots.txt or the sitemap (that would advertise them), and keep them
 `noindex, nofollow` and `no-referrer` (`integrations/site-output.ts`). The
 end-to-end test checks all of this. The password is still what protects
 them; the path only keeps them out of sight.
+
+## Arabic type
+Traditional Arabic (`public/fonts/TraditionalArabic.woff2`, from the font file
+the owner supplied, declared in `src/styles/fonts.css`) is named first in every
+Arabic font stack except the Qurʾān's. It draws about a quarter smaller than
+Scheherazade New, so its `@font-face` carries `size-adjust:128%` and the
+font-sizes elsewhere stay as they are; it covers Arabic only, so Latin, and
+the honorific signs it lacks (﵁ ﵂ ﵃), fall through to the fonts after it.
+Qurʾān text keeps its own face: KFGQPC Hafs on `/quran`, and Scheherazade New
+where it is quoted (`.qur` in a bayt, `.q` and āyah blocks on a written
+page, Home's āyah, the qirāʾāt panel's āyah, the sūrah band on a muṣḥaf
+page). A new Arabic stack starts `"Traditional Arabic","Scheherazade New",…`;
+a new place that shows the Qurʾān leaves Traditional Arabic out.
 
 ## Colours: tokens only, WCAG AA always
 The palette lives in `src/styles/tokens.css`; DESIGN.md says what each colour

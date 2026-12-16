@@ -102,8 +102,8 @@
      direction:rtl that reads sadr (right) → badge (middle) → ajuz (left),
      matching the old design's verse-number-in-the-middle layout. */
   .couplet { gap: 8px 10px; cursor: default; flex-wrap: wrap; align-content: flex-start }
-  /* font-family intentionally left as the page's own default (Scheherazade New
-     first) — the rumūz small-letter annotations (.hemi .ann::after, see
+  /* font-family intentionally left as the page's own default (Traditional
+     Arabic first) — the rumūz small-letter annotations (.hemi .ann::after, see
      CLAUDE.md) are positioned with a top offset calibrated to that font's
      ascent; switching the primary face here would knock them out of place.
 

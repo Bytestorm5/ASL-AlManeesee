@@ -79,7 +79,7 @@ function injectCSS(): void {
     '.explanation .exp-body{display:none}',
     '.explanation.show-en .exp-en,.explanation.show-ur .exp-ur,.explanation.show-ar .exp-ar{display:block}',
     '.explanation .exp-ur{font-family:"UrduNastaliq","Noto Nastaliq Urdu",serif;direction:rtl;text-align:right;line-height:2.05}',
-    '.explanation .exp-ar{font-family:"Amiri","Scheherazade New",serif;direction:rtl;text-align:right;line-height:1.95;font-size:1.05em}',
+    '.explanation .exp-ar{font-family:"Traditional Arabic","Amiri","Scheherazade New",serif;direction:rtl;text-align:right;line-height:1.95;font-size:1.05em}',
     /* A quoted bayt or āyah set apart from the prose around it — a class rather
        than an inline style, so stored content never carries CSS. */
     '.explanation .qline{text-align:center;font-size:1.15em;margin:10px 0}',

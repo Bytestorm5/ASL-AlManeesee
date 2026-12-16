@@ -71,7 +71,7 @@ html.qr-still .qr-pager{margin-top:0}
    about with a finger, any way, and a drag no longer turns it */
 html.qr-still.qr-zoomed, html.qr-still.qr-zoomed body{overflow:visible}
 html.qr-zoomed .qr-text[data-turned]{touch-action:auto}
-.qr-name{display:block; font-family:"Scheherazade New","Amiri",serif; font-weight:700; color:var(--madder);
+.qr-name{display:block; font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-weight:700; color:var(--madder);
   font-size:clamp(2.3rem,9vw,3.1rem); line-height:1.6}
 .qr-en{display:block; font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; font-size:1.42rem; line-height:1.25; color:var(--ink)}
 .qr-mean{display:block; font-weight:500; font-style:italic; font-size:1.05rem; color:var(--ink-soft)}
@@ -152,7 +152,7 @@ html.qr-zoomed .qr-text[data-turned]{touch-action:auto}
 .qr-sheet.odd .qr-page{padding-right:calc(var(--qr-pp) + var(--qr-mw))}
 .qr-sheet:not(.odd) .qr-page{padding-left:calc(var(--qr-pp) + var(--qr-mw))}
 .qr-run{display:flex; justify-content:space-between; align-items:center; gap:8px; height:var(--qr-rh); padding:0 6px;
-  font:400 1rem/1 "Scheherazade New","Amiri",serif; color:var(--ink-soft); white-space:nowrap}
+  font:400 1rem/1 "Traditional Arabic","Scheherazade New","Amiri",serif; color:var(--ink-soft); white-space:nowrap}
 .qr-jz{font:700 .58rem/1 "Montserrat",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--gilt-deep);
   border:1px solid var(--gilt); border-radius:20px; padding:4px 9px; font-variant-numeric:tabular-nums}
 
@@ -178,7 +178,7 @@ html.qr-zoomed .qr-text[data-turned]{touch-action:auto}
 .qr-folio{display:flex; align-items:center; justify-content:center; height:var(--qr-fh)}
 .qr-folio span{display:inline-flex; align-items:center; justify-content:center; min-width:2.5em; height:1.6em;
   padding:0 .6em; border:1px solid var(--gilt); border-radius:999px;
-  font:400 1.06rem/1 "Scheherazade New","Amiri",serif; color:var(--ink-soft); font-variant-numeric:tabular-nums}
+  font:400 1.06rem/1 "Traditional Arabic","Scheherazade New","Amiri",serif; color:var(--ink-soft); font-variant-numeric:tabular-nums}
 
 .qr-ls{font-size:var(--qf); width:calc(var(--measure) * 1em); max-width:100%; margin-inline:auto; line-height:2.05}
 .qr-pg{margin:0}
@@ -198,7 +198,7 @@ html.qr-zoomed .qr-text[data-turned]{touch-action:auto}
    begins on, turned to run down the margin as the printed muṣḥaf has it */
 .qr-mq{position:absolute; z-index:1; left:calc(100% + var(--qr-fb) + 5px + var(--qr-mw) / 2); margin-top:calc(var(--qf) * 1.025);
   transform:translate(-50%, -50%) rotate(-90deg); padding:0 .75em; white-space:nowrap; cursor:default;
-  font:400 var(--qr-mf)/1.55 "Scheherazade New","Amiri",serif; color:var(--gilt-deep);
+  font:400 var(--qr-mf)/1.55 "Traditional Arabic","Scheherazade New","Amiri",serif; color:var(--gilt-deep);
   background:var(--surface); border:1px solid var(--gilt); border-radius:1em; -webkit-user-select:none; user-select:none}
 .qr-sheet:not(.odd) .qr-mq{left:calc(-1 * (var(--qr-fb) + 5px + var(--qr-mw) / 2))}
 
@@ -381,7 +381,7 @@ a.qr-band:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
 .qi-m{display:block; font-family:"Montserrat",sans-serif; font-size:.66rem; font-weight:600; color:var(--sage); margin-top:2px;
   font-variant-numeric:tabular-nums}
 .qi-m .ok{color:var(--ok-text)}
-.qi-ar{font-family:"Scheherazade New","Amiri",serif; font-size:1.5rem; line-height:1.3; color:var(--madder); text-align:right}
+.qi-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.5rem; line-height:1.3; color:var(--madder); text-align:right}
 .qi-none{color:var(--ink-soft); text-align:center; padding:20px 0; font-size:1.02rem}
 .qp-of{color:var(--sage); font-weight:600}
 .qr-mean-i{font-weight:500; font-style:italic; color:var(--ink-soft); font-size:.92em}
@@ -524,7 +524,7 @@ a.qr-band:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
 .qg-tt b{font-weight:700; color:var(--madder)}
 .qg-tt i{font-weight:500; color:var(--ink-soft)}
 .qg-sub{display:block; font-size:.68rem; font-weight:600; color:var(--sage); margin-top:2px; font-variant-numeric:tabular-nums}
-.qg-ar{font-family:"Scheherazade New","Amiri",serif; font-size:1.3rem; line-height:1.3; color:var(--madder)}
+.qg-ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.3rem; line-height:1.3; color:var(--madder)}
 .qg-none{padding:18px 6px; color:var(--ink-soft); font-size:.86rem; text-align:center}
 /* the Āyah tab: the sūrahs, and beside them the āyāt of the one picked */
 .qg-two{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:12px}

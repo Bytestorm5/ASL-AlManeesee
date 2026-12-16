@@ -50,7 +50,7 @@ const CSS = [
   'border:1px solid var(--paper-edge,#CBDDEA);background:var(--surface,#fff);border-radius:22px;padding:7px 14px}',
   '.searchbar .field svg{width:16px;height:16px;color:var(--sage,#456E80);flex:0 0 auto}',
   '.searchbar input{flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;',
-  'font-size:1.05rem;color:var(--ink,#0B3D6E);direction:rtl;font-family:"Scheherazade New","Amiri",serif}',
+  'font-size:1.05rem;color:var(--ink,#0B3D6E);direction:rtl;font-family:"Traditional Arabic","Scheherazade New","Amiri",serif}',
   '.searchbar .cnt{font-family:"Montserrat",sans-serif;font-size:.66rem;font-weight:600;',
   'color:var(--sage,#456E80);white-space:nowrap;flex:0 0 auto;min-width:52px;text-align:center}',
   '.searchbar .cls{cursor:pointer;border:0;background:transparent;color:var(--madder,#0F63A8);',

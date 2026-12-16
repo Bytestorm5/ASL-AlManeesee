@@ -172,7 +172,7 @@ const none = ALL_POEMS.length === 0;
       <div class="hemiblock hidden" id="urBlock">
         <label for="urBox" style="margin-top:4px">Urdu translation</label>
         <textarea id="urBox" placeholder="اردو ترجمہ…" dir="rtl"
-          style="font-family:'Noto Nastaliq Urdu','Scheherazade New',serif;line-height:2.2"></textarea>
+          style="font-family:'Noto Nastaliq Urdu','Traditional Arabic','Scheherazade New',serif;line-height:2.2"></textarea>
       </div>
 
       <div class="row" style="margin-top:8px">
@@ -226,7 +226,7 @@ const none = ALL_POEMS.length === 0;
   input[type=password],input[type=number],input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--edge);
         border-radius:10px;font:inherit;background:var(--paper);color:var(--ink)}
   textarea{min-height:80px;resize:vertical}
-  textarea.ar{font-family:"Scheherazade New","Amiri",serif;font-size:1.5rem;line-height:2;direction:rtl;text-align:right}
+  textarea.ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif;font-size:1.5rem;line-height:2;direction:rtl;text-align:right}
   button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;background:var(--madder);color:#fff}
   button.ghost{background:var(--paper-2);color:var(--madder-deep)}
   button:disabled{opacity:.5;cursor:default}
@@ -239,7 +239,7 @@ const none = ALL_POEMS.length === 0;
   /* ---- Arabic rendering shared with the reading page ----
      Only the rules the preview needs, copied from src/styles/reading.css —
      that stylesheet styles the whole reading page and cannot be loaded here. */
-  .hemi{font-family:"Scheherazade New","Amiri",serif;font-weight:400;font-size:1.9rem;line-height:2;
+  .hemi{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif;font-weight:400;font-size:1.9rem;line-height:2;
         direction:rtl;color:#0B3D6E;padding:4px 2px}
   .ann{position:relative}
   .ann::after{content:attr(data-tp);position:absolute;top:-.35em;left:50%;transform:translateX(-50%);
@@ -287,7 +287,7 @@ const none = ALL_POEMS.length === 0;
   .tgrp + .tgrp{border-top:1px dashed var(--edge);margin-top:3px}
   .tgrp .glab{font-size:.68rem;color:var(--sage);text-transform:uppercase;letter-spacing:.03em;flex:0 0 100%}
   .tb{background:var(--paper-2);color:var(--ink);border-radius:8px;padding:6px 10px;font-weight:600;min-width:34px;line-height:1}
-  .tb.ar{font-family:"Scheherazade New","Amiri",serif;font-size:1.35rem;padding:2px 10px}
+  .tb.ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif;font-size:1.35rem;padding:2px 10px}
   .tb.sw{display:inline-flex;align-items:center;gap:6px}
   .tb .dot{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
   .tb.on{outline:2px solid var(--madder)}
@@ -301,7 +301,7 @@ const none = ALL_POEMS.length === 0;
   .cells{display:flex;flex-wrap:wrap;gap:8px;direction:rtl}
   .cell{border:1px solid var(--edge);border-radius:12px;background:var(--paper);padding:6px 8px 8px;min-width:110px;flex:0 1 auto}
   .cell.foc{border-color:var(--madder);box-shadow:0 0 0 2px rgba(15,99,168,.15)}
-  .cbox{font-family:"Scheherazade New","Amiri",serif;font-size:1.7rem;line-height:2.1;direction:rtl;color:#0B3D6E;
+  .cbox{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif;font-size:1.7rem;line-height:2.1;direction:rtl;color:#0B3D6E;
         min-width:60px;min-height:1.8em;padding:2px 6px;border-radius:8px;outline:none;white-space:nowrap}
   .cbox:focus{background:#fff}
   .cbox .ann::after{color:#8a4447}

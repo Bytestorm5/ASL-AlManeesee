@@ -38,7 +38,7 @@ const CSS = [
   '.bmitem .bmn{flex:0 0 auto;min-width:22px;height:22px;border-radius:50%;display:grid;place-items:center;',
   'background:var(--paper-2,#E6F0F8);color:var(--madder,#0F63A8);font-family:"Cormorant Garamond",serif;font-weight:700;font-size:.82rem}',
   '.bmitem .bmtxt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
-  'font-family:"Scheherazade New","Amiri",serif;font-size:.82rem;color:var(--ink,#0B3D6E);direction:rtl;text-align:right}',
+  'font-family:"Traditional Arabic","Scheherazade New","Amiri",serif;font-size:.82rem;color:var(--ink,#0B3D6E);direction:rtl;text-align:right}',
   '.bmempty{padding:14px 12px;font-family:"Montserrat",sans-serif;font-size:.72rem;color:var(--ink-soft,#33586F);line-height:1.55;text-align:center}',
   '.bmclear{width:100%;margin-top:4px;border:0;border-top:1px solid var(--paper-edge,#CBDDEA);background:transparent;',
   'color:var(--madder,#0F63A8);font-family:"Montserrat",sans-serif;font-size:.7rem;font-weight:600;padding:9px;cursor:pointer}',

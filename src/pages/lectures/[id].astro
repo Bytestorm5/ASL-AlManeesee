@@ -29,6 +29,14 @@ const both = hasArabic(doc);
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** Arabic with each ﴿ … ﴾ quotation set in the Qurʾān colour. */
 const arHtml = (s: string) => esc(s).replace(/﴿[^﴾]*﴾/g, (m) => `<span class="q">${m}</span>`);
+/** English, paragraph by paragraph (a blank line between), with each [^n]
+    a raised link to its note. */
+const enParas = (s: string) => s.split(/\n\s*\n/).map((para) => esc(para.trim()).replace(/\[\^(\d+)\]/g,
+  (_, n) => `<sup class="ls-fn"><a id="fnref-${n}" href="#fn-${n}" aria-label="Note ${n}">${n}</a></sup>`));
+/** A note: English, with any Arabic word in it set as Arabic. */
+const noteHtml = (s: string) => esc(s).replace(/[\u0600-\u06FF\u0750-\u077F]+(?:\s+[\u0600-\u06FF\u0750-\u077F]+)*/g,
+  (m) => `<span class="ar-in" lang="ar" dir="rtl">${m}</span>`);
+const notes = doc.notes ?? [];
 
 /* Section headings get an id, so a heading can be linked to. */
 let h = 0;
@@ -137,7 +145,7 @@ const description = lecture.description
       <blockquote class={`ls-q${b.verse ? ' ls-verse' : ''}`}>
         {b.ar && <p class="ar" lang="ar" dir="rtl" set:html={arHtml(b.ar)} />}
         {b.ar && b.ref?.ar && <p class="ref ar" lang="ar" dir="rtl">{b.ref.ar}</p>}
-        <p class="en">{b.en}</p>
+        {b.verse ? <p class="en">{b.en}</p> : enParas(b.en).map((h) => <p class="en" set:html={h} />)}
         {b.ref && <p class="ref en">{b.ref.en}</p>}
       </blockquote>
     );
@@ -146,13 +154,25 @@ const description = lecture.description
     return (
       <div class="ls-p">
         {b.ar && <p class="ar" lang="ar" dir="rtl" set:html={arHtml(b.ar)} />}
+        {b.ar && b.t === 'p' && b.ref?.ar && <p class="ref ar" lang="ar" dir="rtl">{b.ref.ar}</p>}
         {cited.length > 0 && (
           <div class="ls-inq" lang="ar" dir="rtl">{cited.map((c) => <p set:html={arHtml(c)} />)}</div>
         )}
-        <p class="en">{b.en}</p>
+        {enParas(b.en).map((h) => <p class="en" set:html={h} />)}
+        {b.t === 'p' && b.ref && <p class="ref en">{b.ref.en}</p>}
       </div>
     );
   })}
+  {notes.length > 0 && (
+    <section class="ls-notes en" aria-labelledby="ls-notes-t">
+      <h2 id="ls-notes-t">Notes</h2>
+      <ol>
+        {notes.map((n, i) => (
+          <li id={`fn-${i + 1}`}><span set:html={noteHtml(n)} /> <a class="ls-fn-back" href={`#fnref-${i + 1}`} aria-label={`Back to the text of note ${i + 1}`}>↩</a></li>
+        ))}
+      </ol>
+    </section>
+  )}
 </article>
 
 {/* only a translation that is not this site's own is credited */}
