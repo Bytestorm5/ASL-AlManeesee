@@ -3,6 +3,7 @@ import { ALL_POEMS, POEMS, audioSetsOf, getAudioSet, poemsIn, registryProblems }
 import { LECTURES, lectureDate, lectureHref, lectureKind, lectureProblems, lectureSection, lectureTextProblems, lecturesIn } from '../src/lectures/index.ts';
 import { LECTURE_TEXTS } from '../content/lectures/index.ts';
 import type { LectureText } from '../src/lectures/types.ts';
+import { parsePdfKey, pdfFileName } from '../src/shared/media.ts';
 import { SECTIONS, SHOWN_SECTIONS, isListSection, type TextSectionId } from '../src/config/sections.ts';
 import { REGISTRY } from '../src/poems/registry.ts';
 
@@ -60,11 +61,24 @@ describe('lectures', () => {
     expect(lectureDate('2015')).toBe('2015');
     expect(lectureKind(book)).toBe('Book');
   });
-  it('takes a PDF only from public/pdf/lectures/', () => {
+  it('takes a PDF only as the PDFs tool stores it, its own, with its size', () => {
     const book = { id: 'a-book', title: 'A Book', kind: 'book' as const, written: true };
-    expect(lectureProblems([{ ...book, pdf: '/pdf/lectures/A-Book.pdf' }])).toEqual([]);
-    for (const pdf of ['/pdf/a-book/a.pdf', 'https://example.com/a.pdf', '/pdf/lectures/../x.pdf', '/pdf/lectures/A Book.pdf', '/pdf/lectures/a.doc'])
-      expect(lectureProblems([{ ...book, pdf }]).join()).toMatch(/pdf must be/);
+    const url = '/media/pdf/lectures/a-book/v2/A-Book.pdf';
+    expect(lectureProblems([{ ...book, pdf: { url, bytes: 1234 } }])).toEqual([]);
+    for (const bad of ['/pdf/lectures/A-Book.pdf', 'https://example.com/a.pdf', '/media/pdf/lectures/a-book/A-Book.pdf',
+      '/media/pdf/lectures/a-book/v1/../x.pdf', '/media/pdf/lectures/a-book/v1/A Book.pdf', '/media/pdf/lectures/a-book/v1/a.doc'])
+      expect(lectureProblems([{ ...book, pdf: { url: bad, bytes: 1 } }]).join()).toMatch(/pdf\.url must be/);
+    expect(lectureProblems([{ ...book, pdf: { url: '/media/pdf/lectures/b-book/v1/B.pdf', bytes: 1 } }]).join()).toMatch(/b-book's PDF/);
+    expect(lectureProblems([{ ...book, pdf: { url, bytes: 0 } }]).join()).toMatch(/pdf\.bytes/);
+  });
+  it('names an uploaded PDF safely', () => {
+    expect(pdfFileName('The Ramadan Gatherings.PDF')).toBe('The-Ramadan-Gatherings.pdf');
+    expect(pdfFileName('al-Majālis (2nd ed.).pdf')).toBe('al-Majalis-2nd-ed.pdf');
+    expect(pdfFileName('../../etc/passwd')).toBe('etc-passwd.pdf');
+    expect(pdfFileName('المجالس.pdf')).toBeNull();
+    expect(parsePdfKey('pdf/lectures/a-book/v3/A-Book.pdf')).toEqual({ lecture: 'a-book', version: 3, file: 'A-Book.pdf' });
+    for (const k of ['pdf/lectures/a-book/v0/A.pdf', 'pdf/lectures/A_Book/v1/A.pdf', 'pdf/lectures/a-book/v1/sub/A.pdf', 'mutun/a/1/b/c.mp3'])
+      expect(parsePdfKey(k)).toBeNull();
   });
   it('puts every entry in the one section its kind belongs to', () => {
     for (const k of ['khutbah', 'lesson', 'lecture', 'book'] as const) {

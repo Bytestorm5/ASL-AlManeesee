@@ -139,8 +139,9 @@ sw.addEventListener('fetch', (event) => {
      fresh, and when offline the failed fetch is what the players fall back on. */
   if (sameOrigin && url.pathname.startsWith('/api/')) return;
 
-  /* Recitations: served from the audio cache first. A re-recorded bayt arrives
-     under a new key, so a cached URL is never stale. */
+  /* Recitations (and PDFs, which are never saved here): served from the audio
+     cache first. A re-recorded bayt, or a corrected PDF, arrives under a new
+     key, so a cached URL is never stale. */
   if (sameOrigin && url.pathname.startsWith('/media/')) {
     event.respondWith(serveAudio(req));
     return;

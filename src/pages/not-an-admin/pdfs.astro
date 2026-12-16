@@ -1,0 +1,111 @@
+---
+/* PDFs (/not-an-admin/pdfs): upload a PDF for a book, khuṭbah or lecture of
+   src/lectures/registry.ts, such as a book's printed edition. It is kept in
+   R2 for good, under that entry's next version (src/worker/routes/pdfs.ts),
+   and the page gives the line its registry entry needs to offer it. The page
+   logic is src/client/admin/pdfs.ts. */
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { LECTURES } from '../../lectures/index.ts';
+
+const none = LECTURES.length === 0;
+---
+<AdminLayout title="PDFs" back>
+<div class="card">
+  <h1>PDFs</h1>
+  <p class="sub">PDFs readers can download, such as a book’s printed edition. Each upload is kept for good
+  under its own version, so a corrected edition never replaces the one before it. A book’s page offers
+  the PDF its registry entry names: after uploading, put the line this page gives into the entry.</p>
+
+  {none ? (
+    <div class="msg warn">Nothing is in the registry yet (<code>src/lectures/registry.ts</code>), so there is nothing to
+      give a PDF to. Add the book there and deploy first.</div>
+  ) : (
+  <>
+  <div id="gate">
+    <label class="field" for="pw">Password</label>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Admin password">
+    <button class="btn-main" id="unlock">Unlock</button>
+    <div class="msg err" id="gateMsg"></div>
+  </div>
+
+  <div id="main" class="hidden">
+    <label class="field" for="entry">For</label>
+    <select id="entry"></select>
+
+    <label class="field" for="file">PDF</label>
+    <input type="file" id="file" accept=".pdf,application/pdf">
+
+    <label class="field" for="name">Saved as</label>
+    <input type="text" id="name" spellcheck="false" autocomplete="off">
+    <div class="hint">The name a reader’s download gets: latin letters, digits and dashes.</div>
+
+    <button class="btn-main" id="send" disabled>Upload</button>
+    <div class="prog hidden" id="prog"><i id="progBar"></i></div>
+    <div class="msg" id="msg"></div>
+
+    <div class="done hidden" id="done">
+      <div class="done-t" id="doneT"></div>
+      <p>For its entry in <code>src/lectures/registry.ts</code>:</p>
+      <div class="line"><code id="line"></code><button class="act" id="copy">Copy</button></div>
+      <p class="hint">Its page and its card in Books offer the PDF once the entry has this line and the site is deployed.</p>
+    </div>
+
+    <h2>Stored PDFs</h2>
+    <div class="stored" id="stored"><div class="msg-in">Reading…</div></div>
+  </div>
+  </>
+  )}
+</div>
+
+<style is:global>
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--cream); color:var(--ink);
+       font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:32px 16px}
+  .card{width:100%; max-width:760px; background:var(--surface); border:1px solid var(--paper-edge); border-radius:18px;
+        box-shadow:var(--shadow-card); padding:28px 26px}
+  @media (max-width:520px){ .card{padding:22px 16px} }
+  h1{margin:0 0 4px; font-size:1.35rem; color:var(--ink)}
+  h2{margin:30px 0 10px; font-size:.78rem; text-transform:uppercase; letter-spacing:.13em; color:var(--ink-soft)}
+  .sub{margin:0 0 20px; color:var(--ink-soft); font-size:.92rem}
+  code{background:var(--paper); padding:1px 5px; border-radius:5px; font-size:.85em}
+  label.field{display:block; font-weight:600; font-size:.9rem; margin:16px 0 6px}
+  input[type=password], input[type=text], select{width:100%; padding:10px 12px; border:1px solid var(--paper-edge); border-radius:10px;
+    font:inherit; background:var(--surface); color:var(--ink)}
+  input[type=file]{width:100%; font:inherit; font-size:.9rem; color:var(--ink)}
+  input:focus-visible, button:focus-visible, select:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+  .hint{margin-top:6px; font-size:.82rem; color:var(--ink-soft)}
+  button{font:inherit; font-weight:600; border:0; border-radius:999px; padding:11px 22px; cursor:pointer}
+  .btn-main{background:var(--madder); color:var(--on-accent); width:100%; margin-top:20px}
+  .btn-main:disabled{opacity:.5; cursor:default}
+  .act{background:var(--surface); color:var(--madder); border:1px solid var(--paper-edge); padding:7px 14px; font-size:.84rem; flex:none}
+  .msg{margin-top:14px; padding:10px 12px; border-radius:10px; font-size:.9rem; display:none}
+  .msg.err{display:block; background:var(--err-bg); color:var(--err-text)}
+  .msg.ok{display:block; background:var(--ok-bg); color:var(--ok-text)}
+  .msg.warn{display:block; background:var(--paper); color:var(--ink)}
+  .hidden{display:none !important}
+
+  .prog{height:6px; margin-top:14px; border-radius:3px; background:var(--paper); overflow:hidden}
+  .prog i{display:block; height:100%; width:0; background:var(--madder); transition:width .2s}
+
+  .done{margin-top:16px; padding:14px 16px; border:1px solid var(--paper-edge); border-radius:12px; background:var(--paper)}
+  .done-t{font-weight:700}
+  .done p{margin:8px 0 6px; font-size:.9rem}
+  .line{display:flex; gap:10px; align-items:center}
+  .line code{flex:1 1 auto; min-width:0; overflow-x:auto; white-space:nowrap; padding:8px 10px; background:var(--surface);
+             border:1px solid var(--paper-edge); font-size:.8rem}
+
+  /* every stored PDF: one list, held to a few screenfuls by its own scroll */
+  .stored{border:1px solid var(--paper-edge); border-radius:14px; max-height:420px; overflow:auto; background:var(--surface)}
+  .pdfs{list-style:none; margin:0; padding:0}
+  .pdfs li{padding:10px 14px; border-bottom:1px solid var(--paper-edge); font-size:.88rem}
+  .pdfs li:last-child{border-bottom:0}
+  .pdfs .pt{font-weight:600}
+  .pdfs .pm{color:var(--ink-soft); font-size:.82rem; font-variant-numeric:tabular-nums}
+  .pdfs a{color:var(--madder); font-weight:600; font-size:.84rem; overflow-wrap:anywhere}
+  .pill{display:inline-block; margin-left:6px; font-size:.7rem; font-weight:700; border-radius:999px; padding:1px 8px;
+        background:var(--ok-bg); color:var(--ok-text)}
+  .msg-in{padding:14px; font-size:.88rem; color:var(--ink-soft)}
+</style>
+<script>import '../../client/admin/pdfs.ts';</script>
+</AdminLayout>

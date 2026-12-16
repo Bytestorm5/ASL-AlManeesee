@@ -87,6 +87,12 @@ export const listFiles = (pw: string, prefix = 'mutun/') => call<{ ok: true; fil
 export const deleteFiles = (pw: string, keys: string[]) =>
   call<{ ok: true; deleted: number }>('/api/files', { pw, method: 'DELETE', json: { keys } });
 
+export interface StoredPdf { key: string; url: string; bytes: number; uploadedAt: string; lecture: string; version: number; file: string }
+export const listPdfs = (pw: string) => call<{ ok: true; files: StoredPdf[] }>('/api/pdfs', { pw });
+export interface PdfUploaded { ok: true; key: string; url: string; bytes: number; version: number }
+/** Upload path for a PDF (PUT, the file as the body); sent with XHR, for progress. */
+export const pdfUploadUrl = (lecture: string, file: string) => `/api/pdfs/${enc(lecture)}/${enc(file)}`;
+
 /** Upload query for one recording; the body is sent separately (XHR, for progress). */
 export function recordingUploadUrl(set: string, bayt: number, reciter: string, ext: string, mime: string): string {
   return `/api/recordings?poem=${enc(set)}&bayt=${bayt}&reciter=${enc(reciter)}&ext=${enc(ext)}&mime=${enc(mime)}`;

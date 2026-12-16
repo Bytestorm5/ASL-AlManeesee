@@ -202,6 +202,44 @@ describe('recordings', () => {
   });
 });
 
+describe('PDFs', () => {
+  const pdf = new TextEncoder().encode('%PDF-1.7\n' + 'x'.repeat(200) + '\n%%EOF');
+  const put = (path: string, body: Uint8Array = pdf, headers: Record<string, string> = PW) => call(`/api/pdfs/${path}`, {
+    method: 'PUT', body, headers: { ...headers, 'content-type': 'application/pdf', 'content-length': String(body.byteLength) },
+  });
+
+  it('stores each upload under the entry\'s next version, and serves it for good', async () => {
+    expect((await put('al-majalis-al-ramadaniyyah/A-Book.pdf', pdf, {})).status).toBe(401);
+    expect((await put('no-such-book/A-Book.pdf')).status).toBe(404);
+    expect((await put('al-majalis-al-ramadaniyyah/a%20b.pdf')).status).toBe(400);
+    expect((await put('al-majalis-al-ramadaniyyah/A-Book.pdf', new TextEncoder().encode('<html>not a pdf</html>'))).status).toBe(400);
+    expect(await env.STORE.list({ prefix: 'pdf/' }).then((l) => l.objects.length)).toBe(0);
+
+    const first = await put('al-majalis-al-ramadaniyyah/A-Book.pdf');
+    expect(first.status).toBe(200);
+    expect(await first.json()).toMatchObject({ version: 1, bytes: pdf.byteLength, url: '/media/pdf/lectures/al-majalis-al-ramadaniyyah/v1/A-Book.pdf' });
+    const again = await put('al-majalis-al-ramadaniyyah/A-Book.pdf', new TextEncoder().encode('%PDF-1.7 corrected'));
+    expect(await again.json()).toMatchObject({ version: 2, url: '/media/pdf/lectures/al-majalis-al-ramadaniyyah/v2/A-Book.pdf' });
+
+    const served = await call('/media/pdf/lectures/al-majalis-al-ramadaniyyah/v1/A-Book.pdf');
+    expect(served.status).toBe(200);
+    expect(served.headers.get('content-type')).toBe('application/pdf');
+    expect(served.headers.get('cache-control')).toContain('immutable');
+    expect([...new Uint8Array(await served.arrayBuffer())]).toEqual([...pdf]);
+
+    expect((await call('/api/pdfs')).status).toBe(401);
+    const list = (await (await call('/api/pdfs', { headers: PW })).json()) as { files: { version: number; bytes: number }[] };
+    expect(list.files.map((f) => f.version)).toEqual([2, 1]);
+    // a script can send the password as a bearer token
+    expect((await put('al-majalis-al-ramadaniyyah/A-Book.pdf', pdf, { authorization: 'Bearer test-password' })).status).toBe(200);
+  });
+
+  it('serves no other key under pdf/', async () => {
+    await env.STORE.put('pdf/lectures/a-book/notes.txt', 'x');
+    expect((await call('/media/pdf/lectures/a-book/notes.txt')).status).toBe(404);
+  });
+});
+
 describe('qirāʾāt', () => {
   const card = { word: 'مَٰلِكِ', sura: 'al-Fātiḥah', ayah: 4, ayahText: '<b>مَٰلِكِ</b> يَوۡمِ ٱلدِّينِ', readings: [{ who: 'ʿĀṣim', how: 'with an alif' }] };
   const save = (baseVersion: number, cards: unknown) =>

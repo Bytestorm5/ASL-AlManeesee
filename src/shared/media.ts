@@ -65,6 +65,36 @@ export function parseQuranKey(key: string): QuranKey | null {
   return { recitation: m[1]!, version: parseInt(m[2]!, 10), surah, ext: m[4]! };
 }
 
+/* PDFs to download, one folder per book (or other registry entry):
+   pdf/lectures/<lecture id>/v<k>/<Name>.pdf. Create-only, like the
+   recitation: a corrected edition goes to the next v<k>, so the bytes behind
+   a URL never change and it can be cached as immutable. Uploaded with
+   /not-an-admin/pdfs (src/worker/routes/pdfs.ts). */
+export const PDF_PREFIX = 'pdf/lectures/';
+/** A Worker takes a request body up to 100 MB. */
+export const MAX_PDF_BYTES = 95 * 1024 * 1024;
+const LECTURE_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const PDF_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.pdf$/;
+const PDF_KEY_RE = /^pdf\/lectures\/([^/]+)\/v([1-9]\d{0,3})\/([^/]+)$/;
+export interface PdfKey { lecture: string; version: number; file: string }
+export function parsePdfKey(key: string): PdfKey | null {
+  const m = PDF_KEY_RE.exec(String(key || ''));
+  if (!m || !LECTURE_ID_RE.test(m[1]!) || !PDF_NAME_RE.test(m[3]!)) return null;
+  return { lecture: m[1]!, version: parseInt(m[2]!, 10), file: m[3]! };
+}
+export function pdfKey(lecture: string, version: number, file: string): string {
+  return `${PDF_PREFIX}${lecture}/v${version}/${file}`;
+}
+/** A file's name as a PDF's stored name: "The Ramadan Gatherings.pdf" →
+    "The-Ramadan-Gatherings.pdf"; null when nothing usable is left. */
+export function pdfFileName(name: string): string | null {
+  const base = String(name ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\.pdf$/i, '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/-{2,}/g, '-')
+    .replace(/^[-._]+|[-._]+$/g, '').slice(0, 96);
+  const file = base ? `${base}.pdf` : '';
+  return PDF_NAME_RE.test(file) ? file : null;
+}
+
 /** The URL a stored object is served at. Keys are path-safe by construction. */
 export function mediaUrl(key: string): string {
   return '/media/' + key.split('/').map(encodeURIComponent).join('/');

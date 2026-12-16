@@ -99,8 +99,9 @@ tools reaches readers without a deploy.
 | `GET /api/audio/:set` | Recordings of a matn (or an edition's set), per reciter |
 | `GET/POST /api/recordings` | Next bayt to record · upload one |
 | `GET/DELETE /api/files` · `GET/PUT /api/reciters` | Recitation manager |
+| `GET /api/pdfs` · `PUT /api/pdfs/:lecture/:Name.pdf` | Stored PDFs · upload one as the entry's next version |
 | `GET /api/auth` | Password probe for the admin tools |
-| `GET /media/<key>` | A recording, with byte ranges |
+| `GET /media/<key>` | A recording or a PDF, with byte ranges |
 
 Writes need the `x-admin-password` header (`ADMIN_PASSWORD` secret). Every
 write is validated against `src/shared/poem-data.ts`, versioned, backs up what

@@ -40,10 +40,12 @@ holds its `kind` (khutbah, book, lesson/lecture). A written one, `written:
 true`, has its Arabic and English in `content/lectures/` and its own page,
 `/lectures/<id>`, whatever its section; a translated one may carry its
 translator's footnotes (`notes`, each marked `[^n]` in the English), and one
-may offer a PDF to download (`pdf`, a file in `public/pdf/lectures/`). Home
-and the app's sheets show **one section at a time** behind a switch, never one
-list after another; keep it that way when adding to them. An empty section shows its "being prepared"
-text from `sections.ts`. Explanations (`shuruh`) and Lectures (`lectures`)
+may offer a PDF to download (`pdf`: its URL and size). Those PDFs live in
+R2, never in the repository: `pdf/lectures/<id>/v<k>/<Name>.pdf`, uploaded
+with `/not-an-admin/pdfs`, served from `/media/`, each upload a new version.
+Home and the app's sheets show **one section at a time** behind a switch,
+never one list after another; keep it that way when adding to them. An empty
+section shows its "being prepared" text from `sections.ts`. Explanations (`shuruh`) and Lectures (`lectures`)
 are `hidden: true` for now: pages read `SHOWN_SECTIONS`, so they have no tab,
 menu link or guide entry until that line is removed (the tests refuse an
 entry in a hidden section), and a hidden list's page forwards to the first

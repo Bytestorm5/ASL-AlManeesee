@@ -284,13 +284,20 @@ try {
     check(!(await page.locator('.ls-p .en').first().isVisible()), 'its switch shows the Arabic alone');
   }
 
-  for (const l of LECTURES.filter((x) => x.pdf)) {
-    const res = await fetch(ORIGIN + l.pdf);
-    check(res.ok && /application\/pdf/.test(res.headers.get('content-type') ?? ''), `${l.pdf} is served as a PDF (${res.status} ${res.headers.get('content-type')})`);
-    await res.body?.cancel();
-    if (l.written) {
-      await open(page, lectureHref(l));
-      check(await page.locator(`.ls-dl a[download][href="${l.pdf}"]`).count() === 1, `${lectureHref(l)} offers its PDF`);
+  // ── PDFs: an upload is stored and served as a PDF; a book offers the one its entry names ──
+  const withPdf = LECTURES.find((x) => x.pdf);
+  if (withPdf) {
+    const body = new TextEncoder().encode('%PDF-1.4\n% e2e\n%%EOF\n');
+    const put = await fetch(`${ORIGIN}/api/pdfs/${withPdf.id}/E2E-Check.pdf`, {
+      method: 'PUT', body, headers: { 'x-admin-password': PASSWORD, 'content-type': 'application/pdf' },
+    });
+    const out = (await put.json().catch(() => ({}))) as { url?: string };
+    const got = out.url ? await fetch(ORIGIN + out.url) : null;
+    check(put.ok && got?.ok && /application\/pdf/.test(got.headers.get('content-type') ?? ''), `an uploaded PDF is served as a PDF (${put.status} ${got?.headers.get('content-type')})`);
+    await got?.body?.cancel();
+    if (withPdf.written) {
+      await open(page, lectureHref(withPdf));
+      check(await page.locator(`.ls-dl a[download][href="${withPdf.pdf!.url}"]`).count() === 1, `${lectureHref(withPdf)} offers its PDF`);
     }
   }
 
@@ -300,7 +307,7 @@ try {
   }
 
   // ── the admin tools load, and the password gate accepts the password ──
-  const TOOLS = ['', '/editor', '/content', '/import', '/recordings', '/upload', '/loader', '/orthography'];
+  const TOOLS = ['', '/editor', '/content', '/import', '/recordings', '/upload', '/loader', '/orthography', '/pdfs'];
   for (const url of TOOLS.map((t) => ADMIN_PATH + t)) {
     problems = await open(page, url);
     check(problems.length === 0, `${url} loads cleanly ${problems.join(' | ')}`);

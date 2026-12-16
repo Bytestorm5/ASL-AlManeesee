@@ -4,6 +4,7 @@
 import { LECTURES_PATH, SECTIONS, isListSection, type ListSection, type ListSectionId } from '../config/sections.ts';
 import { LECTURE_REGISTRY } from './registry.ts';
 import type { Lecture, LectureText } from './types.ts';
+import { mediaUrl, parsePdfKey } from '../shared/media.ts';
 
 export type { Bilingual, Lecture, LectureBlock, LectureText, Para } from './types.ts';
 
@@ -61,7 +62,13 @@ export function lectureProblems(list: readonly Lecture[] = LECTURE_REGISTRY): st
       if (!(u.startsWith('https://') || u.startsWith('/media/'))) out.push(`${l.id}: media.url must be https:// or /media/…`);
       if (l.media.kind === 'youtube' && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(u)) out.push(`${l.id}: a youtube lecture needs a YouTube link`);
     }
-    if (l.pdf !== undefined && !/^\/pdf\/lectures\/[A-Za-z0-9][A-Za-z0-9._-]*\.pdf$/.test(l.pdf)) out.push(`${l.id}: pdf must be /pdf/lectures/<Name>.pdf, a file in public/pdf/lectures/`);
+    if (l.pdf !== undefined) {
+      const url = String(l.pdf?.url ?? '');
+      const k = url.startsWith('/media/') ? parsePdfKey(url.slice(7)) : null;
+      if (!k || mediaUrl(url.slice(7)) !== url) out.push(`${l.id}: pdf.url must be /media/pdf/lectures/${l.id}/v<k>/<Name>.pdf, as the PDFs tool gives it`);
+      else if (k.lecture !== l.id) out.push(`${l.id}: pdf.url is ${k.lecture}'s PDF`);
+      if (!Number.isInteger(l.pdf?.bytes) || l.pdf.bytes <= 0) out.push(`${l.id}: pdf.bytes must be the file's size in bytes`);
+    }
   }
   return out;
 }
