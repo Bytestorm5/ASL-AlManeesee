@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_POEMS, POEMS, audioSetsOf, getAudioSet, poemsIn, registryProblems } from '../src/poems/index.ts';
-import { LECTURES, lectureDate, lectureHref, lectureKind, lectureProblems, lectureSection, lectureTextProblems, lecturesIn } from '../src/lectures/index.ts';
+import { LECTURES, lectureDate, lectureHref, lectureKind, lectureProblems, lectureSection, lectureTextProblems, lecturesIn, stanzas } from '../src/lectures/index.ts';
 import { LECTURE_TEXTS } from '../content/lectures/index.ts';
 import type { LectureText } from '../src/lectures/types.ts';
 import { parsePdfKey, pdfFileName } from '../src/shared/media.ts';
@@ -120,6 +120,18 @@ describe('lectures', () => {
     expect(lectureTextProblems('x', { ...doc, translator: 'A Translator' })).toEqual([]);
     expect(lectureTextProblems('x', doc).join()).toMatch(/names its translator/);
     expect(lectureTextProblems('x', { ...doc, translator: 'T', languages: undefined }).join()).toMatch(/needs its Arabic/);
+  });
+  it('sets verse bayt by bayt: two hemistichs, a blank line, and the English in as many stanzas', () => {
+    expect(stanzas('صدر أول\nعجز أول\n\n\nصدر ثان\n عجز ثان \n')).toEqual([['صدر أول', 'عجز أول'], ['صدر ثان', 'عجز ثان']]);
+    const verse = (ar: string, en: string) => ({
+      title: { ar: 'عُنْوَانٌ', en: 'A Title' }, byline: [],
+      blocks: [{ t: 'head', ar: 'بَابٌ', en: 'A Section' }, { t: 'quote', verse: true, ar, en }],
+    } as LectureText);
+    expect(lectureTextProblems('x', verse('صدر أول\nعجز أول\n\nصدر ثان\nعجز ثان', 'One…\n…two\n\nThree…\n…four'))).toEqual([]);
+    // a bayt run into one line, or two bayts with no blank line between
+    expect(lectureTextProblems('x', verse('صدر أولعجز أول\n\nصدر ثان\nعجز ثان', 'One\n\nTwo')).join()).toMatch(/bayt by bayt/);
+    expect(lectureTextProblems('x', verse('صدر أول\nعجز أول\nصدر ثان\nعجز ثان', 'One\n\nTwo')).join()).toMatch(/bayt by bayt/);
+    expect(lectureTextProblems('x', verse('صدر أول\nعجز أول\n\nصدر ثان\nعجز ثان', 'One…\n…two\nThree…\n…four')).join()).toMatch(/1 stanzas for 2 bayts/);
   });
   it('matches each footnote with its one mark in the English', () => {
     const doc = {

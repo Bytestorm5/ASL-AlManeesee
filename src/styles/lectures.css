@@ -153,9 +153,23 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 /* a hadith's source, and a quotation set as verse */
 .ls-q .ref{margin-top:4px; font-family:"Montserrat",sans-serif; font-style:normal; font-size:.66rem; font-weight:600; letter-spacing:.04em; color:var(--sage)}
 .ls-q .ref.ar{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:.98rem; font-weight:400; letter-spacing:0}
-.ls-verse{text-align:center}
+/* verse, bayt by bayt: one hemistich under the other and a space after each
+   bayt; where the box holds both side by side, ṣadr on the right and ʿajuz
+   on the left, every ṣadr justified to one width and every ʿajuz to another,
+   as a printed dīwān sets them */
+.ls-verse{text-align:center; container-type:inline-size}
 .ls-verse .en{white-space:pre-line; line-height:1.6}
-.ls-verse .ar{text-align:center; white-space:pre-line; line-height:1.9}
+.ls-verse .en + .en{margin-top:.7em}
+.ls-verse .ls-poem{text-align:center; line-height:1.85}
+.ls-poem + .en, .ls-poem + .ref + .en{margin-top:.6em}
+.ls-bayt + .ls-bayt{margin-top:.5em}
+.ls-bayt > span{display:block}
+@container (min-width:38.5rem){
+  .ls-poem{display:grid; grid-template-columns:auto auto; justify-content:center; column-gap:2.6em; row-gap:.3em}
+  .ls-bayt{display:grid; grid-column:1 / -1; grid-template-columns:subgrid}
+  .ls-bayt + .ls-bayt{margin-top:0}
+  .ls-verse .ls-bayt > span{text-align:justify; text-align-last:justify}
+}
 /* an āyah with no Arabic above its English */
 .ls-ayah .en-side:first-child{margin-top:0; padding-top:0; border-top:0}
 /* English alone: the translation's softer colour and tight spacing under its Arabic go */

@@ -75,6 +75,12 @@ export function lectureProblems(list: readonly Lecture[] = LECTURE_REGISTRY): st
 
 const ARABIC = /[\u0600-\u06EF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDF9\uFE70-\uFEFF]/;
 const BLOCKS = ['part', 'head', 'sub', 'p', 'ayah', 'quote', 'list'];
+/** A verse quote's text, stanza by stanza: they are parted by a blank line
+    and each line of a stanza is one hemistich (in the Arabic, a bayt is its
+    two hemistichs, ṣadr then ʿajuz) or one line of the English. */
+export function stanzas(s: string): string[][] {
+  return s.split(/\n[ \t]*\n/).map((st) => st.split('\n').map((l) => l.trim()).filter(Boolean)).filter((st) => st.length);
+}
 /** Whether a written text carries the Shaykh's Arabic (else it is English alone). */
 export function hasArabic(doc: LectureText): boolean {
   return doc.languages !== 'en';
@@ -82,7 +88,9 @@ export function hasArabic(doc: LectureText): boolean {
 /** What is wrong with a written lecture's text: every block has its English
     (no Arabic letters in it, ﷺ aside) and, in an 'ar+en' text, its Arabic
     above it; an āyah's Arabic sits in ﴿ ﴾; the text opens with a part, a
-    heading or its summary list; each footnote is marked once. An English-only
+    heading or its summary list; verse is set bayt by bayt (two hemistichs,
+    then a blank line), its English in as many stanzas; each footnote is
+    marked once. An English-only
     text names its translator.
     The kicker and byline may be English alone in either kind. */
 export function lectureTextProblems(id: string, doc: LectureText): string[] {
@@ -112,6 +120,11 @@ export function lectureTextProblems(id: string, doc: LectureText): string[] {
     pair(where, b);
     if (b.t === 'ayah' && b.ar && !/^﴿[^]*﴾$/.test(b.ar.trim())) out.push(`${id} ${where}: an āyah is written in ﴿ ﴾`);
     if ('quotes' in b && (b.t !== 'p' || b.quotes !== false)) out.push(`${id} ${where}: quotes can only be false, on a paragraph`);
+    if (b.t === 'quote' && b.verse && typeof b.ar === 'string' && b.ar.trim()) {
+      const bayts = stanzas(b.ar);
+      if (bayts.some((h) => h.length !== 2)) out.push(`${id} ${where}: verse is written bayt by bayt, its two hemistichs on two lines and a blank line after it`);
+      else if (typeof b.en === 'string' && stanzas(b.en).length !== bayts.length) out.push(`${id} ${where}: the English has ${stanzas(b.en).length} stanzas for ${bayts.length} bayts; part them with a blank line`);
+    }
     if ((b.t === 'ayah' || b.t === 'quote' || b.t === 'p') && b.ref) pair(where + ' ref', b.ref);
   });
   // footnotes: every [^n] has its note, and every note is marked once

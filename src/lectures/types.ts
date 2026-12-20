@@ -61,7 +61,8 @@ export type LectureBlock =
   | ({ t: 'p'; quotes?: false; ref?: Para } & Para)
   /** an āyah (its Arabic in ﴿ ﴾), with its reference (sūrah and verse) */
   | ({ t: 'ayah'; ref?: Para } & Para)
-  /** a hadith or a saying, with its source; `verse` sets it as poetry, one line per hemistich */
+  /** a hadith or a saying, with its source; `verse` sets it as poetry: one line per hemistich,
+      a blank line after each bayt, and the English in as many stanzas */
   | ({ t: 'quote'; ref?: Para; verse?: boolean } & Para)
   /** a short list, e.g. the khuṭbah's own summary of its points */
   | { t: 'list'; title?: Para; items: Para[] };

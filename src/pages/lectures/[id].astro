@@ -8,7 +8,7 @@
    translator. One with a `pdf` offers it for download under its byline. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../config/site.ts';
-import { LECTURES, hasArabic, lectureDate, lectureKind, lectureSection, type LectureBlock } from '../../lectures/index.ts';
+import { LECTURES, hasArabic, lectureDate, lectureKind, lectureSection, stanzas, type LectureBlock } from '../../lectures/index.ts';
 import { LECTURE_TEXTS } from '../../../content/lectures/index.ts';
 import '../../styles/guide.css';
 import '../../styles/lectures.css';
@@ -152,9 +152,13 @@ const description = lecture.description
     );
     if (b.t === 'quote') return (
       <blockquote class={`ls-q${b.verse ? ' ls-verse' : ''}`}>
-        {b.ar && <p class="ar" lang="ar" dir="rtl" set:html={arHtml(b.ar)} />}
+        {b.ar && (b.verse
+          ? <div class="ar ls-poem" lang="ar" dir="rtl">{stanzas(b.ar).map((bayt) => (
+              <p class="ls-bayt">{bayt.map((h, k) => <span class={k % 2 ? 'ajuz' : 'sadr'} set:html={arHtml(h)} />)}</p>
+            ))}</div>
+          : <p class="ar" lang="ar" dir="rtl" set:html={arHtml(b.ar)} />)}
         {b.ar && b.ref?.ar && <p class="ref ar" lang="ar" dir="rtl">{b.ref.ar}</p>}
-        {b.verse ? <p class="en">{b.en}</p> : enParas(b.en).map((h) => <p class="en" set:html={h} />)}
+        {b.verse ? stanzas(b.en).map((st) => <p class="en">{st.join('\n')}</p>) : enParas(b.en).map((h) => <p class="en" set:html={h} />)}
         {b.ref && <p class="ref en">{b.ref.en}</p>}
       </blockquote>
     );
