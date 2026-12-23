@@ -124,7 +124,7 @@ const description = `${title} (${s.meaning}), ${s.ayat} āyāt`
 <main id="qrMain" data-s={n}>
   <header class="qr-sr">
     <h1>{title}{s.meaning !== s.en && ` (${s.meaning})`}</h1>
-    <p>Sūrah {n} · {s.place} · {s.ayat} āyāt · {juzSpan}.</p>
+    <p>Sūrah {n} · {s.revealed} · {s.ayat} āyāt · {juzSpan}.</p>
     <p>{audio ? `Recited by ${RECITATION.reciter} · ${RECITATION.riwayah} · ${duration(audio.dur)}.` : 'The Shaykh’s recitation of this sūrah is being prepared. Its text is here to read.'}</p>
   </header>
 

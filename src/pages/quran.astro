@@ -23,7 +23,7 @@ const rows = SURAHS.map((s, i) => {
     s,
     audio: a,
     juzHead: i === 0 || SURAHS[i - 1]!.juz !== s.juz ? s.juz : 0,
-    meta: [`${s.ayat} āyāt`, s.place, a ? duration(a.dur) : 'text only for now'].join(' · '),
+    meta: [`${s.ayat} āyāt`, s.revealed, a ? duration(a.dur) : 'text only for now'].join(' · '),
   };
 });
 const description = `The whole Qurʾān recited by ${RECITATION.reciter} (${RECITATION.riwayah}), with the text following the recitation āyah by āyah.`;

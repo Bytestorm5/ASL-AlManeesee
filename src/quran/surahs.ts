@@ -18,13 +18,13 @@ export interface Surah {
   meaning: string;
   /** How many āyāt it has. */
   ayat: number;
-  /** Revealed in Makkah or in Madinah. */
-  place: 'Makkah' | 'Madinah';
+  /** Makkī (revealed before the Hijrah) or Madanī (after it). */
+  revealed: 'Makkī' | 'Madanī';
   /** The juzʾ its first āyah is in. */
   juz: number;
 }
 
-type Row = [ar: string, en: string, meaning: string, ayat: number, place: 'm' | 'd', juz: number];
+type Row = [ar: string, en: string, meaning: string, ayat: number, revealed: 'm' | 'd', juz: number];
 const ROWS: Row[] = [
   ['الْفَاتِحَة', 'al-Fātiḥah', 'The Opening', 7, 'm', 1],
   ['الْبَقَرَة', 'al-Baqarah', 'The Cow', 286, 'd', 1],
@@ -142,8 +142,8 @@ const ROWS: Row[] = [
   ['النَّاس', 'al-Nās', 'Mankind', 6, 'm', 30],
 ];
 
-export const SURAHS: readonly Surah[] = ROWS.map(([ar, en, meaning, ayat, place, juz], i) => (
-  { n: i + 1, ar, en, meaning, ayat, place: place === 'm' ? 'Makkah' : 'Madinah', juz }));
+export const SURAHS: readonly Surah[] = ROWS.map(([ar, en, meaning, ayat, revealed, juz], i) => (
+  { n: i + 1, ar, en, meaning, ayat, revealed: revealed === 'm' ? 'Makkī' : 'Madanī', juz }));
 
 /** Where each juzʾ begins: JUZ_STARTS[k-1] is juzʾ k's first [sūrah, āyah]. */
 export const JUZ_STARTS: readonly (readonly [number, number])[] = [
