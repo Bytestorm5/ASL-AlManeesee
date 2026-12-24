@@ -195,14 +195,21 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-bn-en{margin-right:.15em; font-family:"Montserrat",sans-serif; font-style:normal; font-size:.7em; font-weight:700; color:var(--madder)}
 .ls-page[data-show="ar"] .ls-verse-n .ls-bayt + .ls-bayt-en + .ls-bayt{margin-top:.6em}
 @container (min-width:38.5rem){
-  .ls-poem{display:grid; grid-template-columns:auto auto; justify-content:center; column-gap:2.6em; row-gap:.3em}
+  /* the two halves of a bayt in equal columns, so every bayt is centred on
+     the same line: as wide as the longest hemistich, and never wider than
+     the quote */
+  .ls-poem{display:grid; grid-template-columns:1fr 1fr; width:max-content; max-width:100%; margin-inline:auto; column-gap:2.6em; row-gap:.3em}
   .ls-bayt{display:grid; grid-column:1 / -1; grid-template-columns:subgrid}
   .ls-bayt + .ls-bayt{margin-top:0}
   .ls-verse .ls-bayt > span{text-align:justify; text-align-last:justify}
-  .ls-verse-n .ls-poem{grid-template-columns:auto auto auto; column-gap:1.4em; row-gap:0}
+  /* numbered: the same, either side of the medallion, so every medallion
+     on the page stands on one line down its middle. The English under each
+     bayt gives the columns no width of its own (it would widen one more than
+     the other) and runs the whole width of the quote. */
+  .ls-verse-n .ls-poem{grid-template-columns:1fr auto 1fr; column-gap:1.4em; row-gap:0}
   .ls-verse-n .ls-bayt{align-items:center}
   .ls-verse .ls-bayt > .ls-bn{width:46px; height:46px; margin:0; text-align:center; text-align-last:center}
-  .ls-verse-n .ls-bayt-en{grid-column:1 / -1}
+  .ls-verse-n .ls-bayt-en{grid-column:1 / -1; contain:inline-size; margin-inline:calc(50% - 50cqi)}
   .ls-page[data-show="ar"] .ls-verse-n .ls-bayt + .ls-bayt-en + .ls-bayt{margin-top:.45em}
 }
 /* an āyah with no Arabic above its English */
