@@ -13,7 +13,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../config/site.ts';
 import { LECTURES, hasArabic, lectureDate, lectureKind, lectureSection, stanzas, type LectureBlock } from '../../lectures/index.ts';
 import { LECTURE_TEXTS } from '../../../content/lectures/index.ts';
-import { arabicDigits } from '../../quran/surahs.ts';
 import '../../styles/guide.css';
 import '../../styles/lectures.css';
 import '../../styles/theme.css';
@@ -180,7 +179,7 @@ const description = lecture.description
             {stanzas(b.en).map((en, k) => (
               <>
                 {ar[k] && (
-                  <p class="ar ls-bayt" lang="ar"><span class="sadr" set:html={arHtml(ar[k]![0]!)} /><span class="ls-bn" aria-hidden="true">{arabicDigits(b.start! + k)}</span><span class="ajuz" set:html={arHtml(ar[k]![1]!)} /></p>
+                  <p class="ar ls-bayt" lang="ar"><span class="sadr" set:html={arHtml(ar[k]![0]!)} /><span class="ls-bn" aria-hidden="true"><span class="vn">{b.start! + k}</span></span><span class="ajuz" set:html={arHtml(ar[k]![1]!)} /></p>
                 )}
                 <p class="en ls-bayt-en" dir="ltr"><span class="ls-bn-en">{b.start! + k}.</span> <span set:html={enHtml(en.join(' '))} /></p>
               </>

@@ -51,6 +51,7 @@
 }
 :root[data-theme="dark"] .toc-num span,
 :root[data-theme="dark"] .medallion .vn,
+:root[data-theme="dark"] .ls-bn > .vn,
 :root[data-theme="dark"] .mc-emblem .ord { background:var(--surface-2); }
 :root[data-theme="dark"] .mc-emblem { background:var(--emblem) center/82% no-repeat, var(--paper-2); }
 /* home list rows + continue card */

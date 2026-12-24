@@ -2,8 +2,6 @@
    guide's bar (guide.css) over the sūrah list, or over a sūrah's text with
    the recitation player docked at the bottom. Colours are tokens only; dark
    mode follows from them, with the few overrides in theme.css. */
-@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ScheherazadeNew.woff2") format("woff2");}
-@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ScheherazadeNewB.woff2") format("woff2");}
 /* The Qurʾān's own typeface: the King Fahd Complex's Uthmanic Ḥafṣ, which its
    text (content/quran/kfgqpc-hafs.json) is written for. Its licence allows it
    to be used and passed on but never altered, so the file is served exactly

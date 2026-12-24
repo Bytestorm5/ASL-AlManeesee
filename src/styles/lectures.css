@@ -180,11 +180,15 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-poem + .en, .ls-poem + .ref + .en{margin-top:.6em}
 .ls-bayt + .ls-bayt{margin-top:.5em}
 .ls-bayt > span{display:block}
-/* a numbered poem (the matn a book explains): each bayt's number in a ring
-   between its two halves, and its English, numbered too, under it */
-.ls-verse .ls-bayt > .ls-bn{display:flex; align-items:center; justify-content:center; width:1.75em; height:1.75em; margin:.15em auto;
-  border:1.5px solid var(--gilt); border-radius:50%; background:var(--surface);
-  font-family:"Traditional Arabic","Scheherazade New",serif; font-size:.8em; line-height:1; color:var(--madder)}
+/* a numbered poem (the matn a book explains): each bayt's number on the
+   rosette between its two halves, as the mutūn number theirs (reading.css
+   .medallion) and the printed book does, and its English, numbered too,
+   under it */
+.ls-verse .ls-bayt > .ls-bn{display:grid; place-items:center; width:40px; height:40px; margin:.12em auto;
+  background:var(--emblem) center/contain no-repeat}
+.ls-bn > .vn{font-family:"Cormorant Garamond",serif; font-weight:700; font-size:.76rem; line-height:1;
+  font-variant-numeric:lining-nums tabular-nums; color:var(--madder); min-width:1.55em; height:1.55em; padding:0 .12em;
+  border-radius:1em; background:var(--paper-2); display:grid; place-items:center; box-shadow:0 0 0 1px rgba(26,111,131,.3)}
 .ls .ls-verse-n .ar.ls-bayt{text-align:center}
 .ls-verse-n .ls-bayt-en{margin:.2em 0 .95em}
 .ls-verse-n .ls-bayt-en:last-child{margin-bottom:0}
@@ -197,7 +201,7 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
   .ls-verse .ls-bayt > span{text-align:justify; text-align-last:justify}
   .ls-verse-n .ls-poem{grid-template-columns:auto auto auto; column-gap:1.4em; row-gap:0}
   .ls-verse-n .ls-bayt{align-items:center}
-  .ls-verse .ls-bayt > .ls-bn{margin:0; text-align:center; text-align-last:center}
+  .ls-verse .ls-bayt > .ls-bn{width:46px; height:46px; margin:0; text-align:center; text-align-last:center}
   .ls-verse-n .ls-bayt-en{grid-column:1 / -1}
   .ls-page[data-show="ar"] .ls-verse-n .ls-bayt + .ls-bayt-en + .ls-bayt{margin-top:.45em}
 }

@@ -1,8 +1,6 @@
 /* Home page (src/pages/index.astro). Accent palettes for the matn rows are in
    theme.css (.matn-row.m-<accent>), dark mode too; theme.css is imported after
    this file. */
-@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ScheherazadeNew.woff2") format("woff2");}
-@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ScheherazadeNewB.woff2") format("woff2");}
 
 :root{
   /* colours come from tokens.css; this page only sets its measure */

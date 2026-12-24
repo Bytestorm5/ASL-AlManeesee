@@ -1,7 +1,5 @@
 /* Reading page — the stylesheet every matn shares (src/pages/[poem].astro).
    Accent palettes are in theme.css (body.matn-<accent>), dark mode too. */
-@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ScheherazadeNew.woff2") format("woff2");}
-@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ScheherazadeNewB.woff2") format("woff2");}
 @font-face{font-family:'UrduNastaliq';font-display:swap;src:local('Jameel Noori Nastaleeq'),local('Jameel Noori Nastaleeq Regular'),local('JameelNooriNastaleeq'),url("/fonts/NotoNastaliqUrdu.woff2") format("woff2");}
 
 :root{
