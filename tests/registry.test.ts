@@ -133,6 +133,18 @@ describe('lectures', () => {
     expect(lectureTextProblems('x', verse('صدر أول\nعجز أول\nصدر ثان\nعجز ثان', 'One\n\nTwo')).join()).toMatch(/bayt by bayt/);
     expect(lectureTextProblems('x', verse('صدر أول\nعجز أول\n\nصدر ثان\nعجز ثان', 'One…\n…two\nThree…\n…four')).join()).toMatch(/1 stanzas for 2 bayts/);
   });
+  it('numbers a poem\'s bayts, and links a book\'s contents only to the pages it marks', () => {
+    const book = (blocks: unknown[]) => ({ title: { ar: 'عُنْوَانٌ', en: 'A Title' }, byline: [], blocks } as LectureText);
+    const contents = (page: number) => ({ t: 'list', title: { ar: 'المحتويات', en: 'Contents' }, items: [{ ar: 'بَابٌ', en: 'A Section', page }] });
+    const poem = (start: unknown) => ({ t: 'quote', verse: true, start, ar: 'صدر أول\nعجز أول\n\nصدر ثان\nعجز ثان', en: 'One\n\nTwo' });
+    expect(lectureTextProblems('x', book([contents(3), { t: 'page', n: 3 }, poem(1), { t: 'page', n: 4 }, poem(3)]))).toEqual([]);
+    expect(lectureTextProblems('x', book([contents(5), { t: 'page', n: 3 }, poem(1)])).join()).toMatch(/page 5 has no page marker/);
+    expect(lectureTextProblems('x', book([contents(3), { t: 'page', n: 3 }, { t: 'page', n: 3 }])).join()).toMatch(/each after the one before/);
+    expect(lectureTextProblems('x', book([contents(3), { t: 'page', n: 3 }, poem(0)])).join()).toMatch(/start numbers a verse quote/);
+    expect(lectureTextProblems('x', book([contents(3), { t: 'page', n: 3 }, { t: 'p', ar: 'كَلَامٌ', en: 'Words.', start: 2 }])).join()).toMatch(/start numbers a verse quote/);
+    // an Arabic word quoted in the English is fine
+    expect(lectureTextProblems('x', book([contents(3), { t: 'page', n: 3 }, { t: 'p', ar: 'كَلَامٌ', en: 'The word (كَلَام, kalām) means speech.' }]))).toEqual([]);
+  });
   it('matches each footnote with its one mark in the English', () => {
     const doc = {
       title: { ar: 'عُنْوَانٌ', en: 'A Title' }, byline: [],

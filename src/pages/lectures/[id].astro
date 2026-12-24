@@ -5,11 +5,15 @@
    and the bar's switch shows both, Arabic only or English only
    (src/client/lesson.ts; the choice is kept on the device). An 'en' text is
    an English translation alone, so it has no switch and credits its
-   translator. One with a `pdf` offers it for download under its byline. */
+   translator. One with a `pdf` offers it for download under its byline.
+   A book's long contents fold away behind their title, its items linking to
+   the printed pages they cite; the bayts of a poem it explains carry their
+   numbers. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../config/site.ts';
 import { LECTURES, hasArabic, lectureDate, lectureKind, lectureSection, stanzas, type LectureBlock } from '../../lectures/index.ts';
 import { LECTURE_TEXTS } from '../../../content/lectures/index.ts';
+import { arabicDigits } from '../../quran/surahs.ts';
 import '../../styles/guide.css';
 import '../../styles/lectures.css';
 import '../../styles/theme.css';
@@ -29,13 +33,18 @@ const both = hasArabic(doc);
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** Arabic with each ﴿ … ﴾ quotation set in the Qurʾān colour. */
 const arHtml = (s: string) => esc(s).replace(/﴿[^﴾]*﴾/g, (m) => `<span class="q">${m}</span>`);
+/** English, escaped, with any Arabic in it (a word it quotes, an honorific
+    sign such as ﷺ) set as Arabic, in an Arabic face. */
+const AR_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[ \u200c]+[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g;
+const enHtml = (s: string) => esc(s).replace(AR_RUN, (m) => `<span class="ar-in" lang="ar" dir="rtl">${m}</span>`);
 /** English, paragraph by paragraph (a blank line between), with each [^n]
     a raised link to its note. */
-const enParas = (s: string) => s.split(/\n\s*\n/).map((para) => esc(para.trim()).replace(/\[\^(\d+)\]/g,
+const enParas = (s: string) => s.split(/\n\s*\n/).map((para) => enHtml(para.trim()).replace(/\[\^(\d+)\]/g,
   (_, n) => `<sup class="ls-fn"><a id="fnref-${n}" href="#fn-${n}" aria-label="Note ${n}">${n}</a></sup>`));
 /** A note: English, with any Arabic word in it set as Arabic. */
-const noteHtml = (s: string) => esc(s).replace(/[\u0600-\u06FF\u0750-\u077F]+(?:\s+[\u0600-\u06FF\u0750-\u077F]+)*/g,
-  (m) => `<span class="ar-in" lang="ar" dir="rtl">${m}</span>`);
+const noteHtml = enHtml;
+/* a list this long (a book's contents) folds away behind its title */
+const LONG_LIST = 24;
 const notes = doc.notes ?? [];
 
 /* Section headings get an id, so a heading can be linked to. */
@@ -49,7 +58,8 @@ for (const { b, anchor } of blocks) {
   if (!anchor || (b.t !== 'head' && b.t !== 'part')) continue;
   for (const k of [key(b.ar), key(b.en)]) if (k && !anchorOf.has(k)) anchorOf.set(k, anchor);
 }
-const itemAnchor = (it: { ar?: string; en: string }) => anchorOf.get(key(it.en)) ?? anchorOf.get(key(it.ar));
+const itemAnchor = (it: { ar?: string; en: string; page?: number }) =>
+  anchorOf.get(key(it.en)) ?? anchorOf.get(key(it.ar)) ?? (it.page ? `page-${it.page}` : undefined);
 /* the date, unless the byline already gives it */
 const year = lecture.date?.slice(0, 4);
 const dateLine = year && !doc.byline.some((b) => b.en.includes(year)) ? lectureDate(lecture.date, 'long') : '';
@@ -87,7 +97,7 @@ const description = lecture.description
     {doc.byline.map((b) => (
       <div class="ls-by-line">
         {b.ar && <span class="ar" lang="ar" dir="rtl">{b.ar}</span>}
-        <span class="en">{b.en}</span>
+        <span class="en" set:html={enHtml(b.en)} />
       </div>
     ))}
     {dateLine && <div class="ls-by-line"><span class="en">{dateLine}</span></div>}
@@ -101,39 +111,50 @@ const description = lecture.description
 
 <article class="ls" aria-label={doc.title.en}>
   {blocks.map(({ b, anchor }) => {
-    if (b.t === 'list') return (
-      <nav class="ls-list" aria-label={b.title?.en ?? 'Summary'}>
-        {b.title && (
-          <div class="ls-list-t">
-            {b.title.ar && <span class="ar" lang="ar" dir="rtl">{b.title.ar}</span>}
-            <span class="en">{b.title.en}</span>
-          </div>
-        )}
+    if (b.t === 'page') return <span class="ls-pg" id={`page-${b.n}`} />;
+    if (b.t === 'list') {
+      const title = b.title && (
+        <span class="ls-list-t">
+          {b.title.ar && <span class="ar" lang="ar" dir="rtl">{b.title.ar}</span>}
+          <span class="en">{b.title.en}</span>
+        </span>
+      );
+      const items = (
         <ol>
           {b.items.map((it) => {
             const to = itemAnchor(it);
-            const inner = <>{it.ar && <span class="ar" lang="ar" dir="rtl" set:html={arHtml(it.ar)} />}<span class="en">{it.en}</span></>;
+            const inner = <>{it.ar && <span class="ar" lang="ar" dir="rtl" set:html={arHtml(it.ar)} />}<span class="en" set:html={enHtml(it.en)} /></>;
             return <li>{to ? <a class="ls-list-a" href={`#${to}`}>{inner}</a> : inner}</li>;
           })}
         </ol>
-      </nav>
-    );
+      );
+      return b.items.length > LONG_LIST ? (
+        <nav class="ls-list ls-list-long" aria-label={b.title?.en ?? 'Summary'}>
+          <details>
+            <summary>{title ?? <span class="ls-list-t"><span class="en">{b.title?.en ?? 'Summary'}</span></span>}<span class="ls-list-more" aria-hidden="true"><span class="sh">Show all {b.items.length}</span><span class="hd">Hide</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+            {items}
+          </details>
+        </nav>
+      ) : (
+        <nav class="ls-list" aria-label={b.title?.en ?? 'Summary'}>{title}{items}</nav>
+      );
+    }
     if (b.t === 'part') return (
       <div class="ls-part" id={anchor}>
         {b.ar && <div class="ar" lang="ar" dir="rtl">{b.ar}</div>}
-        <div class="en">{b.en}</div>
+        <div class="en" set:html={enHtml(b.en)} />
       </div>
     );
     if (b.t === 'head') return (
       <h2 class="ls-h" id={anchor}>
         {b.ar && <span class="ar" lang="ar" dir="rtl" set:html={arHtml(b.ar)} />}
-        <span class="en">{b.en}</span>
+        <span class="en" set:html={enHtml(b.en)} />
       </h2>
     );
     if (b.t === 'sub') return (
       <h3 class="ls-sub">
         {b.ar && <span class="ar" lang="ar" dir="rtl" set:html={arHtml(b.ar)} />}
-        <span class="en">{b.en}</span>
+        <span class="en" set:html={enHtml(b.en)} />
       </h3>
     );
     if (b.t === 'ayah') return (
@@ -145,11 +166,30 @@ const description = lecture.description
           </div>
         )}
         <div class="en-side en">
-          <p>{b.en}</p>
+          <p set:html={enHtml(b.en)} />
           {b.ref && <p class="ref">{b.ref.en}</p>}
         </div>
       </figure>
     );
+    /* a numbered poem: each bayt (ṣadr, its number, ʿajuz) with its English under it */
+    if (b.t === 'quote' && b.verse && b.start) {
+      const ar = stanzas(b.ar ?? '');
+      return (
+        <blockquote class="ls-q ls-verse ls-verse-n">
+          <div class="ls-poem" dir="rtl">
+            {stanzas(b.en).map((en, k) => (
+              <>
+                {ar[k] && (
+                  <p class="ar ls-bayt" lang="ar"><span class="sadr" set:html={arHtml(ar[k]![0]!)} /><span class="ls-bn" aria-hidden="true">{arabicDigits(b.start! + k)}</span><span class="ajuz" set:html={arHtml(ar[k]![1]!)} /></p>
+                )}
+                <p class="en ls-bayt-en" dir="ltr"><span class="ls-bn-en">{b.start! + k}.</span> <span set:html={enHtml(en.join(' '))} /></p>
+              </>
+            ))}
+          </div>
+          {b.ref && <p class="ref en">{b.ref.en}</p>}
+        </blockquote>
+      );
+    }
     if (b.t === 'quote') return (
       <blockquote class={`ls-q${b.verse ? ' ls-verse' : ''}`}>
         {b.ar && (b.verse
@@ -158,7 +198,7 @@ const description = lecture.description
             ))}</div>
           : <p class="ar" lang="ar" dir="rtl" set:html={arHtml(b.ar)} />)}
         {b.ar && b.ref?.ar && <p class="ref ar" lang="ar" dir="rtl">{b.ref.ar}</p>}
-        {b.verse ? stanzas(b.en).map((st) => <p class="en">{st.join('\n')}</p>) : enParas(b.en).map((h) => <p class="en" set:html={h} />)}
+        {b.verse ? stanzas(b.en).map((st) => <p class="en" set:html={enHtml(st.join('\n'))} />) : enParas(b.en).map((h) => <p class="en" set:html={h} />)}
         {b.ref && <p class="ref en">{b.ref.en}</p>}
       </blockquote>
     );

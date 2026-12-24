@@ -13,6 +13,7 @@ import sunanEidAlFitr from './sunan-eid-al-fitr.json';
 import alQabul from './al-qabul.json';
 import qaswatAlQalb from './qaswat-al-qalb.json';
 import alMajalisAlRamadaniyyah from './al-majalis-al-ramadaniyyah.json';
+import alFutuhatAlRahmaniyyah from './al-futuhat-al-rahmaniyyah.json';
 import alImanBilYawmAlAkhir from './al-iman-bil-yawm-al-akhir.json';
 import tayyAlKawn from './tayy-al-kawn.json';
 import nafkhatAlBath from './nafkhat-al-bath.json';
@@ -33,6 +34,7 @@ export const LECTURE_TEXTS: Readonly<Record<string, LectureText>> = {
   'al-qabul': alQabul as LectureText,
   'qaswat-al-qalb': qaswatAlQalb as LectureText,
   'al-majalis-al-ramadaniyyah': alMajalisAlRamadaniyyah as LectureText,
+  'al-futuhat-al-rahmaniyyah': alFutuhatAlRahmaniyyah as LectureText,
   'al-iman-bil-yawm-al-akhir': alImanBilYawmAlAkhir as LectureText,
   'tayy-al-kawn': tayyAlKawn as LectureText,
   'nafkhat-al-bath': nafkhatAlBath as LectureText,

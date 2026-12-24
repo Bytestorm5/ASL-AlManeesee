@@ -62,10 +62,16 @@ export type LectureBlock =
   /** an āyah (its Arabic in ﴿ ﴾), with its reference (sūrah and verse) */
   | ({ t: 'ayah'; ref?: Para } & Para)
   /** a hadith or a saying, with its source; `verse` sets it as poetry: one line per hemistich,
-      a blank line after each bayt, and the English in as many stanzas */
-  | ({ t: 'quote'; ref?: Para; verse?: boolean } & Para)
-  /** a short list, e.g. the khuṭbah's own summary of its points */
-  | { t: 'list'; title?: Para; items: Para[] };
+      a blank line after each bayt, and the English in as many stanzas. `start`
+      numbers its bayts from that number on, as a poem a book explains numbers
+      them, and sets each bayt's English under it */
+  | ({ t: 'quote'; ref?: Para; verse?: boolean; start?: number } & Para)
+  /** a short list, e.g. the khuṭbah's own summary of its points, or a book's
+      contents; an item with a `page` links to where that printed page begins */
+  | { t: 'list'; title?: Para; items: (Para & { page?: number })[] }
+  /** where page n of the printed book begins, for its contents to link to;
+      it shows nothing */
+  | { t: 'page'; n: number };
 
 /** The written text of a lecture: content/lectures/<id>.json. */
 export interface LectureText {

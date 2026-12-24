@@ -82,6 +82,16 @@ export const LECTURE_REGISTRY: Lecture[] = [
     written: true,
   },
   {
+    id: 'al-futuhat-al-rahmaniyyah',
+    title: 'The Openings from the All-Merciful',
+    titleAr: 'الْفُتُوحَاتُ الرَّحْمَانِيَّةُ',
+    kind: 'book',
+    date: '2018', // first edition, 1440 AH / 2018; this bilingual edition 1448 AH / 2026
+    dateHijri: '1440 AH',
+    description: 'al-Futūḥāt al-Raḥmāniyyah: a commentary, bayt by bayt, on Imam Ibn Abī al-ʿIzz al-Ḥanafī’s hundred-verse poem on the life of the Prophet ﷺ, from his birth and the first revelation to the Hijrah, the expeditions, the Farewell Pilgrimage and his final days. With the poem’s text and the poet’s biography. Translated by Naila Firdaus.',
+    written: true,
+  },
+  {
     id: 'al-majalis-al-ramadaniyyah',
     title: 'The Ramadan Gatherings',
     titleAr: 'الْمَجَالِسُ الرَّمَضَانِيَّةُ',

@@ -91,7 +91,9 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-p .ar{font-size:clamp(1.3rem,3.6vw,1.5rem); line-height:1.95; color:var(--ink)}
 .ls-p .en{margin-top:3px;
   font-family:"Cormorant Garamond",Georgia,serif; font-size:1.12rem; line-height:1.55; color:var(--ink-soft)}
-.ls-p + .ls-p{border-top:1px dashed var(--paper-edge)}
+.ls-p + .ls-p, .ls-p + .ls-pg + .ls-p{border-top:1px dashed var(--paper-edge)}
+/* where a printed page begins, for a book's contents to link to */
+.ls-pg{display:block; height:0; scroll-margin-top:64px}
 /* a part: the first or the second khuṭbah */
 .ls-part{margin:34px 0 6px; padding:20px 12px 18px; text-align:center; border-top:1px solid var(--paper-edge); border-bottom:1px solid var(--paper-edge); scroll-margin-top:64px}
 .ls-part:first-child{margin-top:10px}
@@ -149,6 +151,20 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-page[data-show="ar"] .ls-list-a .ar{text-decoration:underline; text-decoration-color:var(--paper-edge); text-underline-offset:.5em; text-decoration-thickness:1px}
 .ls-page[data-show="ar"] .ls-list-a:hover .ar{text-decoration-color:currentColor}
 .ls-list-a:focus-visible{outline:2px solid var(--madder); outline-offset:1px}
+/* a long list (a book's contents) folds away behind its title */
+.ls-list-long details > summary{display:flex; align-items:center; gap:12px; margin:-14px -18px -12px; padding:14px 18px 12px;
+  border-radius:14px; cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent}
+.ls-list-long details > summary::-webkit-details-marker{display:none}
+.ls-list-long details[open] > summary{margin-bottom:0}
+.ls-list-long summary .ls-list-t{margin-bottom:0}
+.ls-list-long summary:focus-visible{outline:2px solid var(--madder); outline-offset:-2px}
+.ls-list-more{margin-left:auto; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  font-family:"Montserrat",sans-serif; font-size:.68rem; font-weight:700; letter-spacing:.04em; color:var(--madder)}
+.ls-list-more svg{width:16px; height:16px}
+.ls-list-more .hd, .ls-list-long details[open] .ls-list-more .sh{display:none}
+.ls-list-long details[open] .ls-list-more .hd{display:inline}
+.ls-list-long details[open] .ls-list-more svg{transform:rotate(180deg)}
+.ls-list-long ol{margin-top:12px}
 @media (prefers-reduced-motion:no-preference){ html:has(.ls-page){scroll-behavior:smooth} }
 /* a hadith's source, and a quotation set as verse */
 .ls-q .ref{margin-top:4px; font-family:"Montserrat",sans-serif; font-style:normal; font-size:.66rem; font-weight:600; letter-spacing:.04em; color:var(--sage)}
@@ -164,18 +180,33 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-poem + .en, .ls-poem + .ref + .en{margin-top:.6em}
 .ls-bayt + .ls-bayt{margin-top:.5em}
 .ls-bayt > span{display:block}
+/* a numbered poem (the matn a book explains): each bayt's number in a ring
+   between its two halves, and its English, numbered too, under it */
+.ls-verse .ls-bayt > .ls-bn{display:flex; align-items:center; justify-content:center; width:1.75em; height:1.75em; margin:.15em auto;
+  border:1.5px solid var(--gilt); border-radius:50%; background:var(--surface);
+  font-family:"Traditional Arabic","Scheherazade New",serif; font-size:.8em; line-height:1; color:var(--madder)}
+.ls .ls-verse-n .ar.ls-bayt{text-align:center}
+.ls-verse-n .ls-bayt-en{margin:.2em 0 .95em}
+.ls-verse-n .ls-bayt-en:last-child{margin-bottom:0}
+.ls-bn-en{margin-right:.15em; font-family:"Montserrat",sans-serif; font-style:normal; font-size:.7em; font-weight:700; color:var(--madder)}
+.ls-page[data-show="ar"] .ls-verse-n .ls-bayt + .ls-bayt-en + .ls-bayt{margin-top:.6em}
 @container (min-width:38.5rem){
   .ls-poem{display:grid; grid-template-columns:auto auto; justify-content:center; column-gap:2.6em; row-gap:.3em}
   .ls-bayt{display:grid; grid-column:1 / -1; grid-template-columns:subgrid}
   .ls-bayt + .ls-bayt{margin-top:0}
   .ls-verse .ls-bayt > span{text-align:justify; text-align-last:justify}
+  .ls-verse-n .ls-poem{grid-template-columns:auto auto auto; column-gap:1.4em; row-gap:0}
+  .ls-verse-n .ls-bayt{align-items:center}
+  .ls-verse .ls-bayt > .ls-bn{margin:0; text-align:center; text-align-last:center}
+  .ls-verse-n .ls-bayt-en{grid-column:1 / -1}
+  .ls-page[data-show="ar"] .ls-verse-n .ls-bayt + .ls-bayt-en + .ls-bayt{margin-top:.45em}
 }
 /* an āyah with no Arabic above its English */
 .ls-ayah .en-side:first-child{margin-top:0; padding-top:0; border-top:0}
 /* English alone: the translation's softer colour and tight spacing under its Arabic go */
 .ls-en-only .ls-p .en{margin-top:0; font-size:1.16rem; color:var(--ink)}
 .ls-en-only .ls-p{padding:8px 0}
-.ls-en-only .ls-p + .ls-p{border-top:0}
+.ls-en-only .ls-p + .ls-p, .ls-en-only .ls-p + .ls-pg + .ls-p{border-top:0}
 /* a paragraph's English in more than one paragraph */
 .ls-p .en + .en{margin-top:0; padding-top:.6em}
 .ls-q .en + .en{margin-top:.55em}
@@ -193,5 +224,6 @@ video.lc-media{background:var(--midnight); aspect-ratio:16/9}
 .ls-notes li{margin:0 0 10px; padding:2px 6px; border-radius:8px; font-family:"Cormorant Garamond",Georgia,serif; font-size:1.04rem; line-height:1.5; color:var(--ink-soft); scroll-margin-top:90px}
 .ls-notes li::marker{font-family:"Montserrat",sans-serif; font-size:.78em; font-weight:700; color:var(--madder)}
 .ls-notes li:target{background:var(--paper-2); color:var(--ink)}
-.ls-notes .ar-in{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-size:1.15em}
+/* Arabic quoted in the English, and the honorific signs (ﷺ), in an Arabic face */
+.ls-page .ar-in{font-family:"Traditional Arabic","Scheherazade New","Amiri",serif; font-style:normal; font-size:1.12em; line-height:1}
 .ls-fn-back{display:inline-block; padding:2px 6px; margin:-2px 0; color:var(--madder); text-decoration:none; font-family:"Montserrat",sans-serif; font-size:.85em}
